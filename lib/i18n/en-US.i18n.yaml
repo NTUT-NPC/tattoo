@@ -37,7 +37,7 @@ campusMap:
   refresh: Refresh map data
   resetOrientation: Reset map orientation
   facility:
-    periodProducts: Period product pickup
+    periodProducts: Period products
     floorOnly: Map shows the floor only
     buildingOnly: Map shows the building only
     pinGroup: $building · $count pickup points

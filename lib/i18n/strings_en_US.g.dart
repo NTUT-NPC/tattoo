@@ -644,7 +644,7 @@ class _Translations$campusMap$facility$en_US extends Translations$campusMap$faci
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get periodProducts => 'Period product pickup';
+	@override String get periodProducts => 'Period products';
 	@override String get floorOnly => 'Map shows the floor only';
 	@override String get buildingOnly => 'Map shows the building only';
 	@override String pinGroup({required Object building, required Object count}) => '${building} · ${count} pickup points';
@@ -1373,7 +1373,7 @@ extension on TranslationsEnUs {
 			'campusMap.loadFailed' => 'Map data could not be loaded. Check your connection and try again.',
 			'campusMap.refresh' => 'Refresh map data',
 			'campusMap.resetOrientation' => 'Reset map orientation',
-			'campusMap.facility.periodProducts' => 'Period product pickup',
+			'campusMap.facility.periodProducts' => 'Period products',
 			'campusMap.facility.floorOnly' => 'Map shows the floor only',
 			'campusMap.facility.buildingOnly' => 'Map shows the building only',
 			'campusMap.facility.pinGroup' => ({required Object building, required Object count}) => '${building} · ${count} pickup points',
