@@ -16,6 +16,8 @@ MVVM pattern with Riverpod for DI and reactive state (manual providers, no codeg
 
 **Page scrolling:** Prefer `AppPageScrollPhysics` (`lib/utils/app_page_scroll_physics.dart`) for swipeable page views such as `TabBarView` and `PageView` to reduce long settling tails that can delay subsequent vertical scrolling.
 
+**Campus map sheets:** Search and facility exploration share a non-modal `smooth_sheets` panel with `AppSheetPhysics`. The floating campus/floor controls follow the panel edge. Keep published facility locations in `campus_map_facilities.dart`; resolve rooms through the existing search index and use the published building or floor when only that location can be confirmed.
+
 **Code generation:** Run `dart run build_runner build` (Drift) and `dart run slang` (i18n) after modifying annotated source files or i18n YAMLs. Commit generated files (`.g.dart`) alongside source changes.
 
 **Credentials:** `tool/credentials.dart` manages encrypted credentials from the `tattoo-credentials` Git repo. Run `dart run tool/credentials.dart fetch` to populate both flavors through a static source-to-destination mapping. Firebase configs live under `firebase/staging/` and `firebase/production/` in the credentials repository and decrypt to flavor-specific ignored paths; signing files are shared. Config comes from env vars or `.env`.

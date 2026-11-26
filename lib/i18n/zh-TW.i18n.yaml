@@ -36,6 +36,22 @@ campusMap:
   loadFailed: 無法載入地圖資料，請檢查網路後重試。
   refresh: 更新地圖資料
   resetOrientation: 回正地圖
+  facility:
+    periodProducts: 生理用品取用處
+    floorOnly: 地圖僅顯示樓層
+    buildingOnly: 地圖僅顯示建築
+    pinGroup: $building · $count處
+    locations(map):
+      healthCenter: 學務處衛生保健組
+      engineeringOffice: 工程學院辦公室
+      industrialManagementOffice: 工管系辦公室
+      industrialDesignOffice: 工設系辦公室
+      designLobby: 電梯門廳置物櫃
+      culturalVocationsPantry: 文發系茶水間
+      innovationOffice: 創新前瞻科技研究學院辦公室
+      mechanicalEngineeringOffice: 機電學院辦公室
+      electricalEngineeringOffice: 電資學院辦公室
+      libraryDesk: 圖書資訊處服務櫃台
   campusNames(map):
     '1': 西校區
     '2': 東校區

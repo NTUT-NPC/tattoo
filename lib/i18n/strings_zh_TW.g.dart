@@ -151,6 +151,7 @@ class Translations$campusMap$zh_TW {
 	/// zh-TW: '回正地圖'
 	String get resetOrientation => '回正地圖';
 
+	late final Translations$campusMap$facility$zh_TW facility = Translations$campusMap$facility$zh_TW.internal(_root);
 	Map<String, String> get campusNames => {
 		'1': '西校區',
 		'2': '東校區',
@@ -1006,6 +1007,40 @@ class Translations$newFeatures$ntutSu$zh_TW {
 
 	/// zh-TW: '提供學生權益相關連結，與學生會一起陪你解決校園大小事。'
 	String get description => '提供學生權益相關連結，與學生會一起陪你解決校園大小事。';
+}
+
+// Path: campusMap.facility
+class Translations$campusMap$facility$zh_TW {
+	Translations$campusMap$facility$zh_TW.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// zh-TW: '生理用品取用處'
+	String get periodProducts => '生理用品取用處';
+
+	/// zh-TW: '地圖僅顯示樓層'
+	String get floorOnly => '地圖僅顯示樓層';
+
+	/// zh-TW: '地圖僅顯示建築'
+	String get buildingOnly => '地圖僅顯示建築';
+
+	/// zh-TW: '$building · $count處'
+	String pinGroup({required Object building, required Object count}) => '${building} · ${count}處';
+
+	Map<String, String> get locations => {
+		'healthCenter': '學務處衛生保健組',
+		'engineeringOffice': '工程學院辦公室',
+		'industrialManagementOffice': '工管系辦公室',
+		'industrialDesignOffice': '工設系辦公室',
+		'designLobby': '電梯門廳置物櫃',
+		'culturalVocationsPantry': '文發系茶水間',
+		'innovationOffice': '創新前瞻科技研究學院辦公室',
+		'mechanicalEngineeringOffice': '機電學院辦公室',
+		'electricalEngineeringOffice': '電資學院辦公室',
+		'libraryDesk': '圖書資訊處服務櫃台',
+	};
 }
 
 // Path: preferences.startWithCourseTable
@@ -2206,6 +2241,20 @@ extension on Translations {
 			'campusMap.loadFailed' => '無法載入地圖資料，請檢查網路後重試。',
 			'campusMap.refresh' => '更新地圖資料',
 			'campusMap.resetOrientation' => '回正地圖',
+			'campusMap.facility.periodProducts' => '生理用品取用處',
+			'campusMap.facility.floorOnly' => '地圖僅顯示樓層',
+			'campusMap.facility.buildingOnly' => '地圖僅顯示建築',
+			'campusMap.facility.pinGroup' => ({required Object building, required Object count}) => '${building} · ${count}處',
+			'campusMap.facility.locations.healthCenter' => '學務處衛生保健組',
+			'campusMap.facility.locations.engineeringOffice' => '工程學院辦公室',
+			'campusMap.facility.locations.industrialManagementOffice' => '工管系辦公室',
+			'campusMap.facility.locations.industrialDesignOffice' => '工設系辦公室',
+			'campusMap.facility.locations.designLobby' => '電梯門廳置物櫃',
+			'campusMap.facility.locations.culturalVocationsPantry' => '文發系茶水間',
+			'campusMap.facility.locations.innovationOffice' => '創新前瞻科技研究學院辦公室',
+			'campusMap.facility.locations.mechanicalEngineeringOffice' => '機電學院辦公室',
+			'campusMap.facility.locations.electricalEngineeringOffice' => '電資學院辦公室',
+			'campusMap.facility.locations.libraryDesk' => '圖書資訊處服務櫃台',
 			'campusMap.campusNames."1"' => '西校區',
 			'campusMap.campusNames."2"' => '東校區',
 			'campusMap.campusNames."3"' => '南側校區',

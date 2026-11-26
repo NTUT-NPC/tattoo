@@ -367,6 +367,14 @@ class CampusMapRepository {
     if (normalizeCampusMapSearchText(query).isEmpty) {
       return const CampusMapSearchResult([]);
     }
+    return (await searchPlaceQueries([query])).single;
+  }
+
+  /// Matches several queries against one complete metadata snapshot.
+  Future<List<CampusMapSearchResult>> searchPlaceQueries(
+    List<String> queries,
+  ) async {
+    if (queries.isEmpty) return [];
     final namesZh = AppLocale.zhTw.translations.campusMap.buildingNames;
     // English translations are deferred. Build them directly if needed, since
     // Slang can return the base locale while another caller is loading English.
@@ -452,12 +460,15 @@ class CampusMapRepository {
         );
       }
     }
-    return matchCampusMapPlaces(
-      query,
-      buildings: searchableBuildings,
-      rooms: rooms,
-      roomAliases: campusMapRoomAliases,
-    );
+    return [
+      for (final query in queries)
+        matchCampusMapPlaces(
+          query,
+          buildings: searchableBuildings,
+          rooms: rooms,
+          roomAliases: campusMapRoomAliases,
+        ),
+    ];
   }
 
   Future<void> _refreshRoomIndex() => _coalesce('index', () async {
