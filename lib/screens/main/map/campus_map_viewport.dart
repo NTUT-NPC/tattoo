@@ -9,6 +9,13 @@ import 'package:tattoo/screens/main/map/campus_map_space_style.dart';
 import 'package:tattoo/screens/main/map/campus_map_tile_provider.dart';
 import 'package:tattoo/utils/launch_url.dart';
 
+typedef CampusMapFacilityPin = ({
+  List<CampusMapPolygon> polygons,
+  String label,
+  int count,
+  VoidCallback onTap,
+});
+
 /// Renders campus outlines and the currently selected building-floor only.
 ///
 /// The renderer owns projection, polygon hit testing, viewport culling, and
@@ -26,12 +33,14 @@ class CampusMapViewport extends StatefulWidget {
     required this.onRoomSelected,
     this.onSelectedRoomLongPress,
     required this.onReady,
-    required this.onSelectionCleared,
+    required this.onBackgroundTap,
     required this.onUserCameraChanged,
     this.tileProvider,
     this.campuses = const [],
     this.focusedCampusCode,
     this.campusFocusRequest = 0,
+    this.facilityRoomIds = const {},
+    this.facilityPins = const [],
   });
 
   final MapController controller;
@@ -42,11 +51,13 @@ class CampusMapViewport extends StatefulWidget {
   final List<CampusMapRoom> rooms;
   final String? selectedBuildingCode;
   final String? selectedRoomId;
+  final Set<String> facilityRoomIds;
+  final List<CampusMapFacilityPin> facilityPins;
   final ValueChanged<CampusMapBuilding> onBuildingSelected;
   final ValueChanged<CampusMapRoom> onRoomSelected;
   final ValueChanged<CampusMapRoom>? onSelectedRoomLongPress;
   final VoidCallback onReady;
-  final VoidCallback onSelectionCleared;
+  final VoidCallback onBackgroundTap;
   final ValueChanged<MapCamera> onUserCameraChanged;
   final TileProvider? tileProvider;
 
@@ -86,7 +97,7 @@ class _CampusMapViewportState extends State<CampusMapViewport> {
         ),
         onMapReady: widget.onReady,
         // Polygon gesture detectors consume building and room taps first.
-        onTap: (_, _) => widget.onSelectionCleared(),
+        onTap: (_, _) => widget.onBackgroundTap(),
         onPositionChanged: (camera, hasGesture) {
           if (hasGesture) widget.onUserCameraChanged(camera);
         },
@@ -150,19 +161,7 @@ class _CampusMapViewportState extends State<CampusMapViewport> {
           child: PolygonLayer<CampusMapRoom>(
             hitNotifier: _roomHits,
             polygons: [
-              for (final room in widget.rooms)
-                for (final polygon in room.polygons)
-                  _polygon(
-                    polygon,
-                    hitValue: room,
-                    fill: room.id == widget.selectedRoomId
-                        ? colors.tertiaryContainer
-                        : campusMapSpaceFill(campusMapSpaceKind(room), colors),
-                    border: room.id == widget.selectedRoomId
-                        ? colors.tertiary
-                        : colors.outlineVariant,
-                    strokeWidth: room.id == widget.selectedRoomId ? 2.5 : 1,
-                  ),
+              for (final room in widget.rooms) ..._roomPolygons(room, colors),
             ],
           ),
         ),
@@ -170,7 +169,67 @@ class _CampusMapViewportState extends State<CampusMapViewport> {
           rooms: widget.rooms,
           selectedRoomId: widget.selectedRoomId,
         ),
+        if (widget.facilityPins.isNotEmpty)
+          MarkerLayer(
+            rotate: true,
+            markers: widget.facilityPins
+                .map((pin) => _marker(pin, colors))
+                .nonNulls
+                .toList(),
+          ),
       ],
+    );
+  }
+
+  Iterable<Polygon<CampusMapRoom>> _roomPolygons(
+    CampusMapRoom room,
+    ColorScheme colors,
+  ) {
+    final selected = room.id == widget.selectedRoomId;
+    final facility = widget.facilityRoomIds.contains(room.id);
+    final fill = switch ((facility, selected)) {
+      (true, _) => colors.secondaryContainer,
+      (_, true) => colors.tertiaryContainer,
+      _ => campusMapSpaceFill(campusMapSpaceKind(room), colors),
+    };
+    final border = switch ((facility, selected)) {
+      (_, true) => colors.tertiary,
+      (true, _) => colors.secondary,
+      _ => colors.outlineVariant,
+    };
+    return room.polygons.map(
+      (polygon) => _polygon(
+        polygon,
+        hitValue: room,
+        fill: fill,
+        border: border,
+        strokeWidth: selected ? 2.5 : 1,
+      ),
+    );
+  }
+
+  Marker? _marker(CampusMapFacilityPin pin, ColorScheme colors) {
+    final points = [
+      for (final polygon in pin.polygons) ...polygon.rings.first.map(_point),
+    ];
+    if (points.isEmpty) return null;
+    return Marker(
+      point: LatLngBounds.fromPoints(points).center,
+      width: 44,
+      height: 44,
+      child: IconButton.filled(
+        tooltip: pin.label,
+        onPressed: pin.onTap,
+        style: IconButton.styleFrom(
+          foregroundColor: colors.onSecondary,
+          backgroundColor: colors.secondary,
+        ),
+        icon: Badge.count(
+          isLabelVisible: pin.count > 1,
+          count: pin.count,
+          child: const Icon(Icons.water_drop, size: 20),
+        ),
+      ),
     );
   }
 

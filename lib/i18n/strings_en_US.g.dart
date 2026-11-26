@@ -119,6 +119,7 @@ class _Translations$campusMap$en_US extends Translations$campusMap$zh_TW {
 	@override String get copyDetails => 'Copy details';
 	@override String get copyDart => 'Copy Dart';
 	@override String get close => 'Close';
+	@override late final _Translations$campusMap$facility$en_US facility = _Translations$campusMap$facility$en_US._(_root);
 	@override Map<String, String> get campusNames => {
 		'1': 'West Campus',
 		'2': 'East Campus',
@@ -639,6 +640,31 @@ class _Translations$newFeatures$ntutSu$en_US extends Translations$newFeatures$nt
 	// Translations
 	@override String get title => 'Student Union';
 	@override String get description => 'Find links to student rights resources and get help from the Student Union with everyday campus issues.';
+}
+
+// Path: campusMap.facility
+class _Translations$campusMap$facility$en_US extends Translations$campusMap$facility$zh_TW {
+	_Translations$campusMap$facility$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+
+	final TranslationsEnUs _root; // ignore: unused_field
+
+	// Translations
+	@override String get periodProducts => 'Period product pickup';
+	@override String get floorOnly => 'Map shows the floor only';
+	@override String get buildingOnly => 'Map shows the building only';
+	@override String pinGroup({required Object building, required Object count}) => '${building} · ${count} pickup points';
+	@override Map<String, String> get locations => {
+		'healthCenter': 'Health Services Office',
+		'engineeringOffice': 'College of Engineering Office',
+		'industrialManagementOffice': 'Industrial Engineering and Management Office',
+		'industrialDesignOffice': 'Industrial Design Office',
+		'designLobby': 'Elevator lobby locker',
+		'culturalVocationsPantry': 'Cultural Vocation Development pantry',
+		'innovationOffice': 'Innovation Frontier Institute Office',
+		'mechanicalEngineeringOffice': 'College of Mechanical and Electrical Engineering Office',
+		'electricalEngineeringOffice': 'College of Electrical Engineering and Computer Science Office',
+		'libraryDesk': 'Library service desk',
+	};
 }
 
 // Path: preferences.startWithCourseTable
@@ -1357,6 +1383,20 @@ extension on TranslationsEnUs {
 			'campusMap.copyDetails' => 'Copy details',
 			'campusMap.copyDart' => 'Copy Dart',
 			'campusMap.close' => 'Close',
+			'campusMap.facility.periodProducts' => 'Period product pickup',
+			'campusMap.facility.floorOnly' => 'Map shows the floor only',
+			'campusMap.facility.buildingOnly' => 'Map shows the building only',
+			'campusMap.facility.pinGroup' => ({required Object building, required Object count}) => '${building} · ${count} pickup points',
+			'campusMap.facility.locations.healthCenter' => 'Health Services Office',
+			'campusMap.facility.locations.engineeringOffice' => 'College of Engineering Office',
+			'campusMap.facility.locations.industrialManagementOffice' => 'Industrial Engineering and Management Office',
+			'campusMap.facility.locations.industrialDesignOffice' => 'Industrial Design Office',
+			'campusMap.facility.locations.designLobby' => 'Elevator lobby locker',
+			'campusMap.facility.locations.culturalVocationsPantry' => 'Cultural Vocation Development pantry',
+			'campusMap.facility.locations.innovationOffice' => 'Innovation Frontier Institute Office',
+			'campusMap.facility.locations.mechanicalEngineeringOffice' => 'College of Mechanical and Electrical Engineering Office',
+			'campusMap.facility.locations.electricalEngineeringOffice' => 'College of Electrical Engineering and Computer Science Office',
+			'campusMap.facility.locations.libraryDesk' => 'Library service desk',
 			'campusMap.campusNames."1"' => 'West Campus',
 			'campusMap.campusNames."2"' => 'East Campus',
 			'campusMap.campusNames."3"' => 'South Campus',
