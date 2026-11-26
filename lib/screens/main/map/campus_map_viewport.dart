@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tattoo/models/campus_map.dart';
 import 'package:tattoo/screens/main/map/campus_map_building_labels.dart';
 import 'package:tattoo/screens/main/map/campus_map_campus_layer.dart';
+import 'package:tattoo/screens/main/map/campus_map_facilities.dart';
 import 'package:tattoo/screens/main/map/campus_map_room_labels.dart';
 import 'package:tattoo/screens/main/map/campus_map_space_style.dart';
 import 'package:tattoo/screens/main/map/campus_map_tile_provider.dart';
@@ -13,6 +14,7 @@ typedef CampusMapFacilityPin = ({
   List<CampusMapPolygon> polygons,
   String label,
   int count,
+  IconData icon,
   VoidCallback onTap,
 });
 
@@ -41,6 +43,7 @@ class CampusMapViewport extends StatefulWidget {
     this.campusFocusRequest = 0,
     this.facilityRoomIds = const {},
     this.facilityPins = const [],
+    this.facilityCategory,
   });
 
   final MapController controller;
@@ -53,6 +56,7 @@ class CampusMapViewport extends StatefulWidget {
   final String? selectedRoomId;
   final Set<String> facilityRoomIds;
   final List<CampusMapFacilityPin> facilityPins;
+  final CampusMapFacilityCategory? facilityCategory;
   final ValueChanged<CampusMapBuilding> onBuildingSelected;
   final ValueChanged<CampusMapRoom> onRoomSelected;
   final ValueChanged<CampusMapRoom>? onSelectedRoomLongPress;
@@ -82,6 +86,7 @@ class _CampusMapViewportState extends State<CampusMapViewport> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final facilityColors = widget.facilityCategory?.colors(colors.brightness);
     return FlutterMap(
       mapController: widget.controller,
       options: MapOptions(
@@ -161,7 +166,8 @@ class _CampusMapViewportState extends State<CampusMapViewport> {
           child: PolygonLayer<CampusMapRoom>(
             hitNotifier: _roomHits,
             polygons: [
-              for (final room in widget.rooms) ..._roomPolygons(room, colors),
+              for (final room in widget.rooms)
+                ..._roomPolygons(room, colors, facilityColors),
             ],
           ),
         ),
@@ -173,7 +179,7 @@ class _CampusMapViewportState extends State<CampusMapViewport> {
           MarkerLayer(
             rotate: true,
             markers: widget.facilityPins
-                .map((pin) => _marker(pin, colors))
+                .map((pin) => _marker(pin, colors, facilityColors))
                 .nonNulls
                 .toList(),
           ),
@@ -184,19 +190,20 @@ class _CampusMapViewportState extends State<CampusMapViewport> {
   Iterable<Polygon<CampusMapRoom>> _roomPolygons(
     CampusMapRoom room,
     ColorScheme colors,
+    CampusMapFacilityColors? facilityColors,
   ) {
     final selected = room.id == widget.selectedRoomId;
-    final facility = widget.facilityRoomIds.contains(room.id);
-    final fill = switch ((facility, selected)) {
-      (true, _) => colors.secondaryContainer,
-      (_, true) => colors.tertiaryContainer,
-      _ => campusMapSpaceFill(campusMapSpaceKind(room), colors),
-    };
-    final border = switch ((facility, selected)) {
-      (_, true) => colors.tertiary,
-      (true, _) => colors.secondary,
-      _ => colors.outlineVariant,
-    };
+    final facility = widget.facilityRoomIds.contains(room.id)
+        ? facilityColors
+        : null;
+    final fill =
+        facility?.roomFill ??
+        (selected
+            ? colors.tertiaryContainer
+            : campusMapSpaceFill(campusMapSpaceKind(room), colors));
+    final border =
+        facility?.accent ??
+        (selected ? colors.tertiary : colors.outlineVariant);
     return room.polygons.map(
       (polygon) => _polygon(
         polygon,
@@ -208,7 +215,11 @@ class _CampusMapViewportState extends State<CampusMapViewport> {
     );
   }
 
-  Marker? _marker(CampusMapFacilityPin pin, ColorScheme colors) {
+  Marker? _marker(
+    CampusMapFacilityPin pin,
+    ColorScheme colors,
+    CampusMapFacilityColors? facilityColors,
+  ) {
     final points = [
       for (final polygon in pin.polygons) ...polygon.rings.first.map(_point),
     ];
@@ -221,13 +232,15 @@ class _CampusMapViewportState extends State<CampusMapViewport> {
         tooltip: pin.label,
         onPressed: pin.onTap,
         style: IconButton.styleFrom(
-          foregroundColor: colors.onSecondary,
-          backgroundColor: colors.secondary,
+          foregroundColor: facilityColors?.onAccent ?? colors.onSecondary,
+          backgroundColor: facilityColors?.accent ?? colors.secondary,
         ),
         icon: Badge.count(
           isLabelVisible: pin.count > 1,
           count: pin.count,
-          child: const Icon(Icons.water_drop, size: 20),
+          backgroundColor: facilityColors?.onAccent,
+          textColor: facilityColors?.accent,
+          child: Icon(pin.icon, size: 20),
         ),
       ),
     );

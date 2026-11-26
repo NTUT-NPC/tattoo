@@ -16,7 +16,7 @@ MVVM pattern with Riverpod for DI and reactive state (manual providers, no codeg
 
 **Page scrolling:** Prefer `AppPageScrollPhysics` (`lib/utils/app_page_scroll_physics.dart`) for swipeable page views such as `TabBarView` and `PageView` to reduce long settling tails that can delay subsequent vertical scrolling.
 
-**Campus map sheets:** Search and facility exploration share a non-modal `smooth_sheets` panel with `AppSheetPhysics`. The floating campus/floor controls follow the panel edge. Keep published facility locations in `campus_map_facilities.dart`; resolve rooms through the existing search index and use the published building or floor when only that location can be confirmed.
+**Campus map sheets:** Search and facility exploration share a non-modal `smooth_sheets` panel with `AppSheetPhysics`, a fixed drag handle, and compact, half, and full stops. The floating campus/floor controls follow the panel edge. Facility categories supply their label, icon, palette, and published locations in `campus_map_facilities.dart`; resolve rooms through the existing search index and use the published building or floor when only that location can be confirmed. Show building-level pins and highlight indoor rooms without covering their labels.
 
 **Code generation:** Run `dart run build_runner build` (Drift) and `dart run slang` (i18n) after modifying annotated source files or i18n YAMLs. Commit generated files (`.g.dart`) alongside source changes.
 

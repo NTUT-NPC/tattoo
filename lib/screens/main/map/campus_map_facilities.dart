@@ -6,6 +6,42 @@ import 'package:tattoo/repositories/campus_map_repository.dart';
 import 'package:tattoo/screens/main/map/campus_map_labels.dart';
 import 'package:tattoo/utils/auto_spacing.dart';
 
+typedef CampusMapFacilityColors = ({
+  Color accent,
+  Color onAccent,
+  Color roomFill,
+});
+
+enum CampusMapFacilityCategory {
+  periodProducts;
+
+  IconData get icon => switch (this) {
+    .periodProducts => Icons.water_drop_outlined,
+  };
+
+  String get label => switch (this) {
+    .periodProducts => t.campusMap.facility.periodProducts,
+  };
+
+  List<CampusMapFacility> get locations => switch (this) {
+    .periodProducts => periodProductLocations,
+  };
+
+  CampusMapFacilityColors colors(Brightness brightness) =>
+      switch ((this, brightness)) {
+        (.periodProducts, .light) => (
+          accent: const Color(0xFFA32960),
+          onAccent: Colors.white,
+          roomFill: const Color(0xFFF9D5E5),
+        ),
+        (.periodProducts, .dark) => (
+          accent: const Color(0xFFFF9BC3),
+          onAccent: const Color(0xFF421026),
+          roomFill: const Color(0xFF57233B),
+        ),
+      };
+}
+
 class CampusMapFacility {
   const CampusMapFacility(
     this.nameKey,
@@ -96,11 +132,12 @@ const periodProductLocations = [
   CampusMapFacility('libraryDesk', 'LB', '1F'),
 ];
 
-final periodProductRoomsProvider =
-    FutureProvider.autoDispose<Map<CampusMapFacility, CampusMapRoom>>((
+final campusMapFacilityRoomsProvider = FutureProvider.autoDispose
+    .family<Map<CampusMapFacility, CampusMapRoom>, CampusMapFacilityCategory>((
       ref,
+      category,
     ) async {
-      final locations = periodProductLocations
+      final locations = category.locations
           .where((location) => location.roomName != null)
           .toList();
       final results = await ref
@@ -118,25 +155,34 @@ final periodProductRoomsProvider =
 class CampusMapFacilityList extends StatelessWidget {
   const CampusMapFacilityList({
     super.key,
+    required this.category,
     required this.buildings,
     required this.roomMatches,
-    required this.selectedRoomId,
+    required this.selectedLocation,
     required this.onSelected,
     required this.onRetry,
   });
 
+  final CampusMapFacilityCategory category;
   final Map<String, CampusMapBuilding> buildings;
   final AsyncValue<Map<CampusMapFacility, CampusMapRoom>> roomMatches;
-  final String? selectedRoomId;
+  final CampusMapFacility? selectedLocation;
   final ValueChanged<CampusMapFacility> onSelected;
   final VoidCallback onRetry;
+
+  Widget get compactPreview => switch (selectedLocation) {
+    final location? => Builder(
+      builder: (context) => _buildLocation(context, location, compact: true),
+    ),
+    null => ListTile(dense: true, title: Text(category.label)),
+  };
 
   @override
   Widget build(BuildContext context) => SliverList.list(
     children: [
       ListTile(
         title: Text(
-          t.campusMap.facility.periodProducts,
+          category.label,
           style: Theme.of(context).textTheme.titleMedium,
         ),
       ),
@@ -147,11 +193,16 @@ class CampusMapFacilityList extends StatelessWidget {
           subtitle: Text(t.general.retry),
           onTap: onRetry,
         ),
-      for (final location in periodProductLocations) _buildLocation(location),
+      for (final location in category.locations)
+        _buildLocation(context, location),
     ],
   );
 
-  Widget _buildLocation(CampusMapFacility location) {
+  Widget _buildLocation(
+    BuildContext context,
+    CampusMapFacility location, {
+    bool compact = false,
+  }) {
     final building = buildings[location.buildingCode];
     final room = roomMatches.value?[location];
     final mapDetail = switch ((building, location.floorIn(building), room)) {
@@ -170,10 +221,20 @@ class CampusMapFacilityList extends StatelessWidget {
       ?location.roomNumber,
     ].join(' · ').spaced;
     return ListTile(
+      dense: compact,
       leading: const Icon(Icons.location_on_outlined),
-      title: Text(location.label),
-      subtitle: Text(mapDetail == null ? address : '$address\n$mapDetail'),
-      selected: room != null && room.id == selectedRoomId,
+      title: Text(
+        location.label,
+        maxLines: compact ? 1 : null,
+        overflow: compact ? TextOverflow.ellipsis : null,
+      ),
+      subtitle: Text(
+        compact || mapDetail == null ? address : '$address\n$mapDetail',
+        maxLines: compact ? 1 : null,
+        overflow: compact ? TextOverflow.ellipsis : null,
+      ),
+      selected: location == selectedLocation,
+      selectedColor: category.colors(Theme.of(context).brightness).accent,
       enabled: building != null,
       onTap: () => onSelected(location),
     );

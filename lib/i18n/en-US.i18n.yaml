@@ -42,7 +42,7 @@ campusMap:
   copyDart: Copy Dart
   close: Close
   facility:
-    periodProducts: Period product pickup
+    periodProducts: Period products
     floorOnly: Map shows the floor only
     buildingOnly: Map shows the building only
     pinGroup: $building · $count pickup points
