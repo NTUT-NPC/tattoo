@@ -30,7 +30,16 @@ class CampusMapControls extends StatelessWidget {
         ),
       LayoutId(id: _Control.bar, child: bar),
       if (shortcuts case final shortcuts?)
-        LayoutId(id: _Control.shortcuts, child: shortcuts),
+        LayoutId(
+          id: _Control.shortcuts,
+          child: Visibility(
+            visible: sheet == null,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: shortcuts,
+          ),
+        ),
     ],
   );
 }
@@ -51,6 +60,14 @@ class _ControlsLayout extends MultiChildLayoutDelegate {
     );
     final bar = layoutChild(_Control.bar, controlConstraints);
     var barBottom = size.height - 12;
+    if (hasChild(_Control.shortcuts)) {
+      final shortcuts = layoutChild(_Control.shortcuts, controlConstraints);
+      positionChild(
+        _Control.shortcuts,
+        Offset(sideMargin, barBottom - shortcuts.height),
+      );
+      barBottom -= shortcuts.height + gap;
+    }
     if (hasChild(_Control.sheet)) {
       final topClearance = math.min(size.height, bar.height + 2 * gap);
       final viewportHeight = size.height - topClearance;
@@ -61,14 +78,7 @@ class _ControlsLayout extends MultiChildLayoutDelegate {
       positionChild(_Control.sheet, Offset(0, topClearance));
       // Keep the bar below the top edge even when the sheet overdrags.
       final offset = (controller.value ?? 0).clamp(0, viewportHeight);
-      barBottom = size.height - gap - offset;
-    } else if (hasChild(_Control.shortcuts)) {
-      final shortcuts = layoutChild(_Control.shortcuts, controlConstraints);
-      positionChild(
-        _Control.shortcuts,
-        Offset(sideMargin, barBottom - shortcuts.height),
-      );
-      barBottom -= shortcuts.height + gap;
+      barBottom = math.min(barBottom, size.height - gap - offset);
     }
     positionChild(
       _Control.bar,
@@ -81,12 +91,13 @@ class _ControlsLayout extends MultiChildLayoutDelegate {
       controller != oldDelegate.controller;
 }
 
-class CampusMapSheet extends StatelessWidget {
+class CampusMapSheet extends StatefulWidget {
   const CampusMapSheet({
     super.key,
     required this.controller,
     required this.onDismissed,
     required this.slivers,
+    this.animateIn = true,
   });
 
   static const half = _HalfSheetOffset();
@@ -96,6 +107,7 @@ class CampusMapSheet extends StatelessWidget {
   final SheetController controller;
   final VoidCallback onDismissed;
   final List<Widget> slivers;
+  final bool animateIn;
 
   static Future<void> moveTo(
     SheetController controller,
@@ -114,18 +126,46 @@ class CampusMapSheet extends StatelessWidget {
   }
 
   @override
+  State<CampusMapSheet> createState() => _CampusMapSheetState();
+}
+
+class _CampusMapSheetState extends State<CampusMapSheet> {
+  bool _hasOpened = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.animateIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !MediaQuery.disableAnimationsOf(context)) {
+          CampusMapSheet.moveTo(
+            widget.controller,
+            CampusMapSheet.half,
+            animate: true,
+          );
+        }
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final handle = theme.bottomSheetTheme.dragHandleSize ?? const Size(32, 4);
+    final animateIn =
+        widget.animateIn && !MediaQuery.disableAnimationsOf(context);
+    final onDismissed = widget.onDismissed;
     return NotificationListener<SheetNotification>(
       onNotification: (notification) {
-        if (notification.metrics.offset <= 0.5 &&
+        if (notification.metrics.offset > 0.5) _hasOpened = true;
+        if (_hasOpened &&
+            notification.metrics.offset <= 0.5 &&
             (notification is SheetUpdateNotification ||
                 notification is SheetDragEndNotification ||
                 notification is SheetDragCancelNotification)) {
           // A layout change can also send a notification during a frame.
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted && (controller.value ?? 0) <= 0.5) {
+            if (mounted && (widget.controller.value ?? 0) <= 0.5) {
               onDismissed();
             }
           });
@@ -135,9 +175,11 @@ class CampusMapSheet extends StatelessWidget {
       },
       child: SheetViewport(
         child: Sheet(
-          controller: controller,
-          physics: _physics,
-          initialOffset: half,
+          controller: widget.controller,
+          physics: CampusMapSheet._physics,
+          initialOffset: animateIn
+              ? CampusMapSheet.closed
+              : CampusMapSheet.half,
           snapGrid: const _CampusMapSnapGrid(),
           decoration: MaterialSheetDecoration(
             size: SheetSize.stretch,
@@ -170,7 +212,7 @@ class CampusMapSheet extends StatelessWidget {
                   ),
                 ),
               ),
-              ...slivers,
+              ...widget.slivers,
               const SliverToBoxAdapter(child: SizedBox(height: 12)),
             ],
           ),

@@ -52,6 +52,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
   ({MapCamera start, MapCamera target})? _cameraMove;
   _MapSheet? _sheet;
   bool _sheetClosing = false;
+  bool _animateSheetIn = true;
   int _sheetRevision = 0;
   int? _sheetLocationOperation;
   Timer? _searchTimer;
@@ -318,6 +319,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     setState(() {
       _cancelSheetLocation();
       _sheetClosing = false;
+      _animateSheetIn = _sheet == null;
       _sheet = sheet;
     });
   }
@@ -889,6 +891,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
                         child: CampusMapSheet(
                           key: ValueKey(sheet),
                           controller: _sheetController,
+                          animateIn: _animateSheetIn,
                           onDismissed: () {
                             if (revision == _sheetRevision) _setSheet(null);
                           },
@@ -912,21 +915,19 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
                           },
                         ),
                       ),
-                shortcuts: sheet == null
-                    ? SingleChildScrollView(
-                        scrollDirection: .horizontal,
-                        child: Row(
-                          spacing: 8,
-                          children: [
-                            ElevatedButton.icon(
-                              onPressed: () => _setSheet(.facilities),
-                              icon: const Icon(Icons.water_drop_outlined),
-                              label: Text(t.campusMap.facility.periodProducts),
-                            ),
-                          ],
-                        ),
-                      )
-                    : null,
+                shortcuts: SingleChildScrollView(
+                  scrollDirection: .horizontal,
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      ElevatedButton.icon(
+                        onPressed: () => _setSheet(.facilities),
+                        icon: const Icon(Icons.water_drop_outlined),
+                        label: Text(t.campusMap.facility.periodProducts),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
