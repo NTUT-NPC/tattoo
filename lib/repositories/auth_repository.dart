@@ -587,9 +587,8 @@ class AuthRepository {
     // Re-login to refresh login-level fields and establish a fresh session.
     // This makes the subsequent withAuth call's inner SSO unlikely to need
     // re-authentication, since the session was just established.
-    final UserDto userDto;
     try {
-      userDto = await _reauthenticate();
+      await _reauthenticate();
     } on _AuthFailedException {
       return Completer<void>().future;
     }
@@ -608,10 +607,8 @@ class AuthRepository {
         _database.users,
       )..where((t) => t.id.equals(user.id))).write(
         UsersCompanion(
-          avatarFilename: Value(userDto.avatarFilename ?? ''),
-          nameZh: Value(userDto.name ?? ''),
-          email: Value(userDto.email ?? ''),
-          nameEn: Value(profile.englishName),
+          nameZh: Value.absentIfNull(profile.chineseName),
+          nameEn: Value.absentIfNull(profile.englishName),
           dateOfBirth: Value(profile.dateOfBirth),
           programZh: Value(profile.programZh),
           programEn: Value(profile.programEn),
