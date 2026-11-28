@@ -450,16 +450,27 @@ class AuthRepository {
       _ssoCache.clear();
       _ssoInFlight.clear();
       if (userBeforeLogin case final user? when user.studentId == username) {
+        final days = userDto.passwordExpiresInDays;
+        final avatarFilename = userDto.avatarFilename;
+        final email = userDto.email;
         // A manual login creates a new row, even for the same account.
-        await (_database.update(
-          _database.users,
-        )..where((u) => u.id.equals(user.id))).write(
-          UsersCompanion(
-            passwordExpiresInDays: Value(userDto.passwordExpiresInDays),
-            avatarFilename: Value.absentIfNull(userDto.avatarFilename),
-            email: Value.absentIfNull(userDto.email),
-          ),
-        );
+        await (_database.update(_database.users)..where((u) {
+              // An unchanged write would notify watchUser() and could retry a failed refresh.
+              final fieldsChanged = Expression.or([
+                u.passwordExpiresInDays.isNotExp(Variable<int>(days)),
+                if (avatarFilename case final filename?)
+                  u.avatarFilename.isNotValue(filename),
+                if (email case final address?) u.email.isNotValue(address),
+              ]);
+              return u.id.equals(user.id) & fieldsChanged;
+            }))
+            .write(
+              UsersCompanion(
+                passwordExpiresInDays: Value(days),
+                avatarFilename: Value.absentIfNull(avatarFilename),
+                email: Value.absentIfNull(email),
+              ),
+            );
       }
       completer.complete(userDto);
       return userDto;
