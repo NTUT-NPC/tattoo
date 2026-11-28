@@ -1,14 +1,41 @@
 import 'dart:io';
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tattoo/services/map/campus_map_service.dart';
 import 'package:tattoo/services/map/ntut_campus_map_service.dart';
+import 'package:tattoo/utils/dio_http_client.dart';
+import 'package:tattoo/utils/http.dart';
 
 const _runCampusMapIntegration = bool.fromEnvironment('TEST_CAMPUS_MAP');
 const _campusMapTimeout = Timeout(Duration(minutes: 3));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'OSM tiles load through shared Dio with cache metadata',
+    () async {
+      await HttpOverrides.runWithHttpOverrides(() async {
+        final client = DioHttpClient(createDio());
+        try {
+          final response = await client.get(
+            Uri.parse('https://tile.openstreetmap.org/0/0/0.png'),
+            headers: {'User-Agent': 'flutter_map (club.ntut.tattoo)'},
+          );
+          expect(response.statusCode, 200);
+          expect(response.headers['content-type'], contains('image/png'));
+          expect(response.headers['cache-control'], isNotEmpty);
+          final image = await decodeImageFromList(response.bodyBytes);
+          image.dispose();
+        } finally {
+          client.close();
+        }
+      }, _RealHttpOverrides());
+    },
+    skip: !_runCampusMapIntegration,
+    timeout: _campusMapTimeout,
+  );
 
   test(
     'validated public GeoServer supports catalog, floor, and metadata index requests',
