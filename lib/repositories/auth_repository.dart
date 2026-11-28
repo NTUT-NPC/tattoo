@@ -451,13 +451,15 @@ class AuthRepository {
       _ssoInFlight.clear();
       if (userBeforeLogin case final user? when user.studentId == username) {
         // A manual login creates a new row, even for the same account.
-        final days = userDto.passwordExpiresInDays;
-        await (_database.update(_database.users)..where(
-              (u) =>
-                  u.id.equals(user.id) &
-                  u.passwordExpiresInDays.isNotExp(Variable<int>(days)),
-            ))
-            .write(UsersCompanion(passwordExpiresInDays: Value(days)));
+        await (_database.update(
+          _database.users,
+        )..where((u) => u.id.equals(user.id))).write(
+          UsersCompanion(
+            passwordExpiresInDays: Value(userDto.passwordExpiresInDays),
+            avatarFilename: Value.absentIfNull(userDto.avatarFilename),
+            email: Value.absentIfNull(userDto.email),
+          ),
+        );
       }
       completer.complete(userDto);
       return userDto;
