@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tattoo/services/map/campus_map_service.dart';
 import 'package:tattoo/services/map/ntut_campus_map_service.dart';
@@ -25,7 +26,8 @@ void main() {
           expect(response.statusCode, 200);
           expect(response.headers['content-type'], contains('image/png'));
           expect(response.headers['cache-control'], isNotEmpty);
-          expect(response.bodyBytes.take(8), [137, 80, 78, 71, 13, 10, 26, 10]);
+          final image = await decodeImageFromList(response.bodyBytes);
+          image.dispose();
         } finally {
           client.close();
         }
