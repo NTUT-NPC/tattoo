@@ -429,6 +429,7 @@ class AuthRepository {
     final completer = Completer<UserDto>();
     _reauthenticateInFlight = completer;
     try {
+      final userBeforeLogin = await getLocalUser();
       var username = await _secureStorage.read(key: _usernameKey);
       var password = await _secureStorage.read(key: _passwordKey);
 
@@ -448,6 +449,29 @@ class AuthRepository {
       final userDto = await _portalService.login(username, password);
       _ssoCache.clear();
       _ssoInFlight.clear();
+      if (userBeforeLogin case final user? when user.studentId == username) {
+        final days = userDto.passwordExpiresInDays;
+        final avatarFilename = userDto.avatarFilename;
+        final email = userDto.email;
+        // A manual login creates a new row, even for the same account.
+        await (_database.update(_database.users)..where((u) {
+              // An unchanged write would notify watchUser() and could retry a failed refresh.
+              final fieldsChanged = Expression.or([
+                u.passwordExpiresInDays.isNotExp(Variable<int>(days)),
+                if (avatarFilename case final filename?)
+                  u.avatarFilename.isNotValue(filename),
+                if (email case final address?) u.email.isNotValue(address),
+              ]);
+              return u.id.equals(user.id) & fieldsChanged;
+            }))
+            .write(
+              UsersCompanion(
+                passwordExpiresInDays: Value(days),
+                avatarFilename: Value.absentIfNull(avatarFilename),
+                email: Value.absentIfNull(email),
+              ),
+            );
+      }
       completer.complete(userDto);
       return userDto;
     } on DioException catch (e, st) {
@@ -574,9 +598,8 @@ class AuthRepository {
     // Re-login to refresh login-level fields and establish a fresh session.
     // This makes the subsequent withAuth call's inner SSO unlikely to need
     // re-authentication, since the session was just established.
-    final UserDto userDto;
     try {
-      userDto = await _reauthenticate();
+      await _reauthenticate();
     } on _AuthFailedException {
       return Completer<void>().future;
     }
@@ -595,11 +618,8 @@ class AuthRepository {
         _database.users,
       )..where((t) => t.id.equals(user.id))).write(
         UsersCompanion(
-          avatarFilename: Value(userDto.avatarFilename ?? ''),
-          nameZh: Value(userDto.name ?? ''),
-          email: Value(userDto.email ?? ''),
-          passwordExpiresInDays: Value(userDto.passwordExpiresInDays),
-          nameEn: Value(profile.englishName),
+          nameZh: Value.absentIfNull(profile.chineseName),
+          nameEn: Value.absentIfNull(profile.englishName),
           dateOfBirth: Value(profile.dateOfBirth),
           programZh: Value(profile.programZh),
           programEn: Value(profile.programEn),
