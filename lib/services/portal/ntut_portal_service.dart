@@ -109,33 +109,27 @@ class NtutPortalService implements PortalService {
 
   @override
   Future<void> changePassword({
+    required String currentPassword,
     required String newPassword,
-    String? currentPassword,
-    bool isExpired = false,
   }) async {
     final response = await _portalDio.post(
-      !isExpired ? 'passwordMdy.do' : 'passwordFirstMdy.do',
-      // TODO: Move credentials to form data
-      queryParameters: !isExpired
-          ? {
-              "oldPassword": currentPassword,
-              "userPassword": newPassword,
-              "pwdForceMdy": "profile",
-            }
-          : null,
-      data: isExpired
-          ? {
-              'pwdForceMdy': 'expired',
-              'userPassword': newPassword,
-              'confirmPassword': newPassword,
-            }
-          : null,
+      'passwordMdy.do',
+      data: {
+        'oldPassword': currentPassword,
+        'userPassword': newPassword,
+        'pwdForceMdy': 'profile',
+      },
+      options: Options(
+        contentType: Headers.formUrlEncodedContentType,
+        responseType: .plain,
+        extra: {RedirectInterceptor.followRedirects: false},
+      ),
     );
 
     final body = jsonDecode(response.data);
 
     // API returns "success": "false" on failure (note the string "false")
-    if (body['success'] != true) {
+    if (!_isTrue(body['success'])) {
       throw Exception(
         body['returnMsg'] ?? 'Password change failed. Please try again.',
       );

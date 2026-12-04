@@ -202,14 +202,14 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.changePassword,
+        redirect: (context, state) =>
+            container.read(sessionProvider) || state.extra is String
+            ? null
+            : AppRoutes.login,
         builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>?;
-          final isExpired = extra?['isExpired'] as bool? ?? false;
-          final username = extra?['username'] as String?;
           return _framed(
             ChangePasswordScreen(
-              isExpired: isExpired,
-              username: username,
+              loginUsername: state.extra as String?,
             ),
           );
         },
