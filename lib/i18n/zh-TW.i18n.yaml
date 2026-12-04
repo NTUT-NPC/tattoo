@@ -534,13 +534,12 @@ regedit:
 
 changePassword:
   title: 變更密碼
-  titleExpired: 變更過期密碼
-  expiredNotice: 您的密碼已過期，請設定新密碼以繼續使用。
   currentPassword: 目前密碼
   newPassword: 新密碼
   confirmPassword: 確認新密碼
   submit: 變更密碼
   success: 密碼變更成功
+  signInWithNewPassword: 密碼已變更，請使用新密碼登入
   errors:
     emptyFields: 請填寫所有欄位
     mismatch: 兩次輸入的密碼不一致

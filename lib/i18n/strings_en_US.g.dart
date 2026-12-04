@@ -555,13 +555,12 @@ class _Translations$changePassword$en_US extends Translations$changePassword$zh_
 
 	// Translations
 	@override String get title => 'Change Password';
-	@override String get titleExpired => 'Change Expired Password';
-	@override String get expiredNotice => 'Your password has expired. Please set a new password to continue.';
 	@override String get currentPassword => 'Current Password';
 	@override String get newPassword => 'New Password';
 	@override String get confirmPassword => 'Confirm New Password';
 	@override String get submit => 'Change Password';
 	@override String get success => 'Password changed successfully';
+	@override String get signInWithNewPassword => 'Password changed. Sign in with your new password.';
 	@override late final _Translations$changePassword$errors$en_US errors = _Translations$changePassword$errors$en_US._(_root);
 }
 
@@ -1731,13 +1730,12 @@ extension on TranslationsEnUs {
 			'regedit.status.remoteOverride' => 'Forced (Remote)',
 			'regedit.invalidInput' => 'Invalid input',
 			'changePassword.title' => 'Change Password',
-			'changePassword.titleExpired' => 'Change Expired Password',
-			'changePassword.expiredNotice' => 'Your password has expired. Please set a new password to continue.',
 			'changePassword.currentPassword' => 'Current Password',
 			'changePassword.newPassword' => 'New Password',
 			'changePassword.confirmPassword' => 'Confirm New Password',
 			'changePassword.submit' => 'Change Password',
 			'changePassword.success' => 'Password changed successfully',
+			'changePassword.signInWithNewPassword' => 'Password changed. Sign in with your new password.',
 			'changePassword.errors.emptyFields' => 'Please fill in all fields',
 			'changePassword.errors.mismatch' => 'New passwords do not match',
 			'changePassword.errors.failed' => ({required Object error}) => 'Password change failed: ${error}',
