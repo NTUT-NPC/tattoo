@@ -6,7 +6,7 @@ enum LoginFailure {
   /// Account locked after too many failed attempts (`已被鎖住`).
   accountLocked,
 
-  /// Password has expired and must be changed (`密碼已過期` + `resetPwd: true`).
+  /// A password change is required.
   passwordExpired,
 
   /// Mobile phone verification is required (`驗證手機`).
