@@ -156,6 +156,7 @@ class AuthRepository {
   final _ssoCache = <PortalServiceCode>{};
   final _ssoInFlight = <PortalServiceCode, Completer<void>>{};
   Completer<UserDto>? _reauthenticateInFlight;
+  final _userRefreshes = <int, Future<void>>{};
 
   static const _usernameKey = 'username';
   static const _passwordKey = 'password';
@@ -329,6 +330,19 @@ class AuthRepository {
           );
     });
 
+    // Register the refresh before screens can start watching the new user.
+    unawaited(
+      _refreshUserOnce(user, reusePortalSession: true).catchError(
+        (Object error, StackTrace stackTrace) {
+          log(
+            'Failed to refresh student profile after login',
+            name: 'AuthRepository',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        },
+      ),
+    );
     _onSessionCreated();
     if (!isDemo) {
       await _maybeRefreshNtut8021x(
@@ -582,10 +596,9 @@ class AuthRepository {
     }
   }
 
-  /// Refreshes login-level fields (avatar, name, email) via Portal login,
+  /// Refreshes login-level fields (avatar, email, password expiry) via Portal login,
   /// and academic data (profile, registrations) via the student query service.
-  /// The login call also establishes a fresh session for the subsequent SSO
-  /// calls.
+  /// Joins any profile refresh already running for the current user.
   ///
   /// On missing or rejected credentials, destroys the session and returns a
   /// never-completing future (router guard handles redirect).
@@ -594,16 +607,23 @@ class AuthRepository {
     if (user == null) {
       throw StateError('Cannot fetch user profile when not logged in');
     }
+    await _refreshUserOnce(user, reusePortalSession: false);
+  }
 
-    // Re-login to refresh login-level fields and establish a fresh session.
-    // This makes the subsequent withAuth call's inner SSO unlikely to need
-    // re-authentication, since the session was just established.
-    try {
-      await _reauthenticate();
-    } on _AuthFailedException {
-      return Completer<void>().future;
-    }
+  Future<void> _refreshUserOnce(User user, {required bool reusePortalSession}) {
+    return _userRefreshes.putIfAbsent(user.id, () async {
+      try {
+        if (!reusePortalSession) await _reauthenticate();
+        await _refreshStudentProfile(user);
+      } on _AuthFailedException {
+        return Completer<void>().future;
+      } finally {
+        _userRefreshes.remove(user.id);
+      }
+    });
+  }
 
+  Future<void> _refreshStudentProfile(User user) async {
     final (profile, records) = await withAuth(
       () async {
         final profileFuture = _studentQueryService.getStudentProfile();
@@ -614,20 +634,22 @@ class AuthRepository {
     );
 
     await _database.transaction(() async {
-      await (_database.update(
-        _database.users,
-      )..where((t) => t.id.equals(user.id))).write(
-        UsersCompanion(
-          nameZh: Value.absentIfNull(profile.chineseName),
-          nameEn: Value.absentIfNull(profile.englishName),
-          dateOfBirth: Value(profile.dateOfBirth),
-          programZh: Value(profile.programZh),
-          programEn: Value(profile.programEn),
-          departmentZh: Value(profile.departmentZh),
-          departmentEn: Value(profile.departmentEn),
-          fetchedAt: Value(DateTime.now()),
-        ),
-      );
+      final updated =
+          await (_database.update(
+            _database.users,
+          )..where((t) => t.id.equals(user.id))).write(
+            UsersCompanion(
+              nameZh: Value.absentIfNull(profile.chineseName),
+              nameEn: Value.absentIfNull(profile.englishName),
+              dateOfBirth: Value(profile.dateOfBirth),
+              programZh: Value(profile.programZh),
+              programEn: Value(profile.programEn),
+              departmentZh: Value(profile.departmentZh),
+              departmentEn: Value(profile.departmentEn),
+              fetchedAt: Value(DateTime.now()),
+            ),
+          );
+      if (updated == 0) return;
 
       for (final record in records) {
         if (record.semester.year == null || record.semester.term == null) {
