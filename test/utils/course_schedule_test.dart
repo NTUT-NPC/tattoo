@@ -24,9 +24,23 @@ void main() {
     });
 
     test('keeps separate ranges across missing periods including noon', () {
+      final actual = formatPeriodTimeRanges([
+        Period.fourth,
+        Period.fifth,
+        Period.seventh,
+      ]);
+
       _expectTimeString(
-        formatPeriodTimeRanges([Period.fourth, Period.fifth, Period.seventh]),
+        actual,
         '11:10 - 12:00、13:10 - 14:00、15:10 - 16:00',
+      );
+      expect(
+        actual,
+        '11\u2060:\u206010\u2060 \u2060-\u2060 \u206012\u2060:\u206000'
+        '、\u200B'
+        '13\u2060:\u206010\u2060 \u2060-\u2060 \u206014\u2060:\u206000'
+        '、\u200B'
+        '15\u2060:\u206010\u2060 \u2060-\u2060 \u206016\u2060:\u206000',
       );
     });
 

@@ -86,6 +86,11 @@ String _formatScheduleTime(CourseScheduleTime time) =>
     '${time.hour.toString().padLeft(2, '0')}\u{2060}:\u{2060}'
     '${time.minute.toString().padLeft(2, '0')}';
 
+String _formatScheduleTimeRange(Period start, Period end) =>
+    '${_formatScheduleTime(start.startTime)}'
+    '\u2060 \u2060-\u2060 \u2060'
+    '${_formatScheduleTime(end.endTime)}';
+
 /// Formats consecutive [periods] as merged time ranges in schedule order.
 ///
 /// Duplicate periods are ignored. Missing periods, including noon, separate
@@ -102,18 +107,11 @@ String formatPeriodTimeRanges(Iterable<Period> periods) {
     if (period.index == end.index + 1) {
       end = period;
     } else {
-      ranges.add(
-        '${_formatScheduleTime(start.startTime)} - '
-        '${_formatScheduleTime(end.endTime)}',
-      );
+      ranges.add(_formatScheduleTimeRange(start, end));
       start = end = period;
     }
   }
-  ranges.add(
-    '${_formatScheduleTime(start.startTime)}'
-    '\u2060 \u2060-\u2060 \u2060'
-    '${_formatScheduleTime(end.endTime)}',
-  );
+  ranges.add(_formatScheduleTimeRange(start, end));
   return ranges.join('、\u{200B}'); // Prevent line breaks within time ranges.
 }
 
