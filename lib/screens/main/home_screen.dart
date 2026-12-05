@@ -18,7 +18,10 @@ final _passwordWarningShownProvider =
 
 class _PasswordWarningShown extends Notifier<bool> {
   @override
-  bool build() => false;
+  bool build() {
+    ref.watch(sessionProvider);
+    return false;
+  }
 
   void markShown() => state = true;
 }
