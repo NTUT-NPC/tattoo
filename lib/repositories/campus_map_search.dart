@@ -16,6 +16,7 @@ CampusMapSearchResult matchCampusMapPlaces(
 
   final exact = <(String, String?), CampusMapSearchMatch>{};
   final zeroPaddingFallback = <(String, String?), CampusMapSearchMatch>{};
+  final subrooms = <(String, String?), CampusMapSearchMatch>{};
   final suggestions = <(String, String?), CampusMapSearchMatch>{};
   final qualified = <String, ({Set<String> after, Set<String> before})>{};
   for (final entry in buildings.entries) {
@@ -62,6 +63,7 @@ CampusMapSearchResult matchCampusMapPlaces(
         )];
     final names = _searchTerms([room.nameZh, room.nameEn, ...?aliases]);
     final number = normalizeCampusMapSearchText(room.number);
+    final mainNumber = _subroomNumber.firstMatch(number)?.group(1);
     final match = (
       buildingCode: room.buildingCode,
       buildingName: room.buildingName,
@@ -78,6 +80,9 @@ CampusMapSearchResult matchCampusMapPlaces(
       (part) => _matchesZeroPaddedNumber(part, number),
     )) {
       zeroPaddingFallback[key] = match;
+    } else if (mainNumber != null &&
+        parts.after.any((part) => _matchesNumber(part, mainNumber))) {
+      subrooms[key] = match;
     } else if (names.any(
       (name) =>
           _isNameFragment(normalized, name) ||
@@ -89,7 +94,8 @@ CampusMapSearchResult matchCampusMapPlaces(
   }
 
   final complete = exact.isNotEmpty ? exact : zeroPaddingFallback;
-  final matches = (complete.isNotEmpty ? complete : suggestions).values.toList()
+  final partial = subrooms.isNotEmpty ? subrooms : suggestions;
+  final matches = (complete.isNotEmpty ? complete : partial).values.toList()
     ..sort(_compareMatches);
   return CampusMapSearchResult(matches, isExact: complete.isNotEmpty);
 }
@@ -98,6 +104,7 @@ final _leadingSeparator = RegExp(r'^[_/-]+');
 final _trailingSeparator = RegExp(r'[_/-]+$');
 final _roomNumber = RegExp(r'^[a-z0-9-]*[0-9][a-z0-9-]*室?$');
 final _numericRoomNumber = RegExp(r'^0*([0-9]+)$');
+final _subroomNumber = RegExp(r'^([0-9]+)-[0-9]+$');
 final _whitespace = RegExp(r'\s+');
 
 Set<String> _searchTerms(Iterable<String> values) => {

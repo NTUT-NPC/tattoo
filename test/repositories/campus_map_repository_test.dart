@@ -600,7 +600,7 @@ void main() {
       },
     );
 
-    test('粽科207-3 selects only the full hyphenated room number', () async {
+    test('粽科207 suggests a subroom and 粽科207-3 selects it', () async {
       const cbFirst = 'gis_room:CB_1F';
       const cbSecond = 'gis_room:CB_2F';
       service.layers = [
@@ -608,9 +608,7 @@ void main() {
         (name: cbSecond, buildingCode: 'CB', floor: '2F'),
       ];
       service.index = [
-        _room(cbSecond, '207-2'),
         _room(cbSecond, '207-3'),
-        _room(cbSecond, '207-4'),
         _room(cbSecond, '2073'),
       ];
 
@@ -618,7 +616,9 @@ void main() {
         final result = await repository.searchPlaces(query);
         expect(result.uniqueExactMatch?.room?.id, 'CB_2F.207-3', reason: query);
       }
-      expect((await repository.searchPlaces('粽科207')).matches, isEmpty);
+      final suggestion = await repository.searchPlaces('粽科207');
+      expect(suggestion.matches.single.room?.id, 'CB_2F.207-3');
+      expect(suggestion.uniqueExactMatch, isNull);
       expect(
         (await repository.searchPlaces('粽科2073'))
             .uniqueExactMatch

@@ -110,7 +110,7 @@ void main() {
       expect(search('宏裕205A').uniqueExactMatch?.room, room205A);
       expect(search('宏裕0935').uniqueExactMatch?.room, leadingZero);
       expect(search('CB-417-2').uniqueExactMatch?.room, hyphenated);
-      for (final query in ['CB4172', 'CB417', 'CB417-3', '935', '05']) {
+      for (final query in ['CB4172', 'CB417-3', '935', '05']) {
         expect(search(query).matches, isEmpty, reason: query);
       }
       expect(
@@ -120,6 +120,39 @@ void main() {
       expect(search('宏裕205', spaces: [basement, room205A]).matches, isEmpty);
     },
   );
+
+  test('numeric room queries offer subrooms in the specified building', () {
+    final first = _room('CB', '7F', '702-1', '教室');
+    final second = _room('CB', '7F', '702-2', '教室');
+    final third = _room('CB', '7F', '702-3', '教室');
+    final spaces = [
+      third,
+      first,
+      second,
+      _room('AD', '7F', '702-1', '教室'),
+      _room('CB', '7F', '7020', '教室'),
+      _room('CB', '7F', '702A', '教室'),
+    ];
+
+    for (final query in ['綜科702', 'CB（７０２室）']) {
+      final result = search(query, spaces: spaces);
+      expect(result.matches.map((match) => match.room), [first, second, third]);
+      expect(result.uniqueExactMatch, isNull);
+    }
+    expect(search('702', spaces: spaces).matches, isEmpty);
+    expect(search('綜科702-2', spaces: spaces).uniqueExactMatch?.room, second);
+
+    final full = _room('CB', '7F', '702', '教室');
+    final padded = _room('CB', '7F', '0702', '教室');
+    expect(
+      search('綜科702', spaces: [...spaces, full]).uniqueExactMatch?.room,
+      full,
+    );
+    expect(
+      search('綜科702', spaces: [...spaces, padded]).uniqueExactMatch?.room,
+      padded,
+    );
+  });
 
   test(
     'qualified numeric room numbers fall back to ignoring leading zeros',
