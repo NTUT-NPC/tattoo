@@ -25,9 +25,8 @@ class MockPortalService implements PortalService {
 
   @override
   Future<void> changePassword({
+    required String currentPassword,
     required String newPassword,
-    String? currentPassword,
-    bool isExpired = false,
   }) async {}
 
   @override

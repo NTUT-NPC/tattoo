@@ -534,13 +534,12 @@ regedit:
 
 changePassword:
   title: Change Password
-  titleExpired: Change Expired Password
-  expiredNotice: Your password has expired. Please set a new password to continue.
   currentPassword: Current Password
   newPassword: New Password
   confirmPassword: Confirm New Password
   submit: Change Password
   success: Password changed successfully
+  signInWithNewPassword: Password changed. Sign in with your new password.
   errors:
     emptyFields: Please fill in all fields
     mismatch: New passwords do not match

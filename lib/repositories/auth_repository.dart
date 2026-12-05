@@ -760,41 +760,59 @@ class AuthRepository {
 
   /// Changes the user's NTUT Portal password.
   ///
-  /// Requires an active session. Updates stored credentials so auto-login
-  /// continues to work, then re-logins to refresh the session and clear
-  /// the password expiry warning.
-  ///
+  /// Pass [loginUsername] when starting from the sign-in screen. Otherwise
+  /// the cached user identifies the account and keeps the existing session.
   Future<void> changePassword(
     String currentPassword,
-    String newPassword,
-  ) async {
-    final user = await _database.select(_database.users).getSingleOrNull();
-    if (user == null) {
-      throw StateError('Cannot change password when not logged in');
+    String newPassword, {
+    String? loginUsername,
+  }) async {
+    final user = loginUsername == null ? await getLocalUser() : null;
+    final username = user?.studentId ?? loginUsername;
+    if (username == null || username.isEmpty) {
+      throw StateError('Missing account for password change');
     }
 
-    await withAuth(
-      () => _portalService.changePassword(
-        currentPassword: currentPassword,
-        newPassword: newPassword,
-      ),
+    if (isDemoCredentials(username, currentPassword)) {
+      if (user == null) await login(username, newPassword);
+      return;
+    }
+
+    try {
+      await _portalService.login(username, currentPassword);
+    } on LoginException catch (e) {
+      // The expiry response still establishes the session used by passwordMdy.
+      if (e.failure != .passwordExpired) rethrow;
+    }
+    // The server may have changed the password even if the response is lost
+    // or malformed. Send this request once, outside withAuth's retry path.
+    await _portalService.changePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
     );
 
-    // Update stored credentials so auto-login uses the new password
-    await _secureStorage.write(key: _passwordKey, value: newPassword);
+    if (user == null) {
+      try {
+        await login(username, newPassword);
+      } catch (error) {
+        log(
+          'Sign-in after password change failed (${error.runtimeType})',
+          name: 'AuthRepository',
+        );
+      }
+      return;
+    }
 
+    await _secureStorage.write(key: _passwordKey, value: newPassword);
     await _maybeRefreshNtut8021x(
-      username: user.studentId,
+      username: username,
       password: newPassword,
-      previousUsername: user.studentId,
+      previousUsername: username,
       previousPassword: currentPassword,
     );
-
-    // Best-effort re-login to refresh session and passwordExpiresInDays.
-    // The password is already changed at this point, so don't fail if
-    // the re-login hits a transient error.
+    // A transient refresh failure does not undo the successful change.
     try {
-      final userDto = await _portalService.login(user.studentId, newPassword);
+      final userDto = await _portalService.login(username, newPassword);
       await (_database.update(
         _database.users,
       )..where((u) => u.id.equals(user.id))).write(
@@ -803,29 +821,6 @@ class AuthRepository {
         ),
       );
     } catch (_) {}
-  }
-
-  /// Changes the user's expired NTUT Portal password.
-  ///
-  /// This must be called when the password has expired (e.g. login failed with
-  /// [LoginFailure.passwordExpired]). It uses the established session to
-  /// change the password, writes the new password to secure storage, and
-  /// performs a full login to establish a valid session.
-  Future<void> changeExpiredPassword(
-    String username,
-    String newPassword,
-  ) async {
-    if (username.trim().isEmpty) {
-      throw ArgumentError.value(username, 'username', 'Username is required');
-    }
-
-    await _portalService.changePassword(
-      newPassword: newPassword,
-      isExpired: true,
-    );
-
-    // Perform a full login with the new password to establish a valid session
-    await login(username, newPassword);
   }
 
   /// Watches the user's active registration (where enrollment status is "在學").
