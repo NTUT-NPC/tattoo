@@ -100,6 +100,8 @@ void main() {
         '３ＴＢ（３０３）',
         '3TB-303',
         '三教303室',
+        '303 三教',
+        '（３０３室）-３ＴＢ',
       ]) {
         expect(search(query).uniqueExactMatch?.room, third303, reason: query);
       }
@@ -109,7 +111,9 @@ void main() {
       expect(search('宏裕205').uniqueExactMatch?.room, room205);
       expect(search('宏裕205A').uniqueExactMatch?.room, room205A);
       expect(search('宏裕0935').uniqueExactMatch?.room, leadingZero);
-      expect(search('CB-417-2').uniqueExactMatch?.room, hyphenated);
+      for (final query in ['CB-417-2', '417-2-CB']) {
+        expect(search(query).uniqueExactMatch?.room, hyphenated, reason: query);
+      }
       for (final query in ['CB4172', 'CB417-3', '935', '05']) {
         expect(search(query).matches, isEmpty, reason: query);
       }
@@ -134,10 +138,14 @@ void main() {
       _room('CB', '7F', '702A', '教室'),
     ];
 
-    for (final query in ['綜科702', 'CB（７０２室）']) {
+    for (final query in ['綜科702', 'CB（７０２室）', '702 綜科']) {
       final result = search(query, spaces: spaces);
-      expect(result.matches.map((match) => match.room), [first, second, third]);
-      expect(result.uniqueExactMatch, isNull);
+      expect(result.matches.map((match) => match.room), [
+        first,
+        second,
+        third,
+      ], reason: query);
+      expect(result.isExact, isFalse, reason: query);
     }
     expect(search('702', spaces: spaces).matches, isEmpty);
     expect(search('綜科702-2', spaces: spaces).uniqueExactMatch?.room, second);
@@ -164,7 +172,7 @@ void main() {
       final suffix = _room('EL', '6F', '612A', '教室');
       final hyphen = _room('EL', '6F', '612-2', '教室');
 
-      for (final query in ['億光0612', 'ＥＢ（０６１２室）']) {
+      for (final query in ['億光0612', 'ＥＢ（０６１２室）', '0612 億光']) {
         final result = search(query, spaces: [room612, otherBuilding]);
         expect(result.uniqueExactMatch?.room, room612, reason: query);
       }

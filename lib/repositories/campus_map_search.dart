@@ -18,7 +18,7 @@ CampusMapSearchResult matchCampusMapPlaces(
   final zeroPaddingFallback = <(String, String?), CampusMapSearchMatch>{};
   final subrooms = <(String, String?), CampusMapSearchMatch>{};
   final suggestions = <(String, String?), CampusMapSearchMatch>{};
-  final qualified = <String, ({Set<String> after, Set<String> before})>{};
+  final qualified = <String, Set<String>>{};
   for (final entry in buildings.entries) {
     final code = entry.key;
     final building = entry.value;
@@ -30,26 +30,22 @@ CampusMapSearchResult matchCampusMapPlaces(
       suggestions[(code, null)] = match;
     }
 
-    qualified[code] = (
-      after: {
-        for (final name in names)
-          if (normalized.startsWith(name) && normalized.length > name.length)
-            _unwrap(
-              normalized
-                  .substring(name.length)
-                  .replaceFirst(_leadingSeparator, ''),
-            ),
-      }..remove(''),
-      before: {
-        for (final name in names)
-          if (normalized.endsWith(name) && normalized.length > name.length)
-            _unwrap(
-              normalized
-                  .substring(0, normalized.length - name.length)
-                  .replaceFirst(_trailingSeparator, ''),
-            ),
-      }..remove(''),
-    );
+    qualified[code] = {
+      for (final name in names)
+        if (normalized.startsWith(name) && normalized.length > name.length)
+          _unwrap(
+            normalized
+                .substring(name.length)
+                .replaceFirst(_leadingSeparator, ''),
+          ),
+      for (final name in names)
+        if (normalized.endsWith(name) && normalized.length > name.length)
+          _unwrap(
+            normalized
+                .substring(0, normalized.length - name.length)
+                .replaceFirst(_trailingSeparator, ''),
+          ),
+    }..remove('');
   }
 
   for (final room in rooms) {
@@ -71,23 +67,21 @@ CampusMapSearchResult matchCampusMapPlaces(
     );
     final key = (room.buildingCode, room.id);
     if (names.contains(normalized) ||
-        parts.after.any(names.contains) ||
-        parts.before.any(names.contains) ||
+        parts.any(names.contains) ||
         _matchesNumber(normalized, number) ||
-        parts.after.any((part) => _matchesNumber(part, number))) {
+        parts.any((part) => _matchesNumber(part, number))) {
       exact[key] = match;
-    } else if (parts.after.any(
+    } else if (parts.any(
       (part) => _matchesZeroPaddedNumber(part, number),
     )) {
       zeroPaddingFallback[key] = match;
     } else if (mainNumber != null &&
-        parts.after.any((part) => _matchesNumber(part, mainNumber))) {
+        parts.any((part) => _matchesNumber(part, mainNumber))) {
       subrooms[key] = match;
     } else if (names.any(
       (name) =>
           _isNameFragment(normalized, name) ||
-          parts.after.any((part) => _isNameFragment(part, name)) ||
-          parts.before.any((part) => _isNameFragment(part, name)),
+          parts.any((part) => _isNameFragment(part, name)),
     )) {
       suggestions[key] = match;
     }
