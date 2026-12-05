@@ -2,10 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tattoo/screens/main/map/campus_map_tile_provider.dart';
 import 'package:tattoo/services/map/campus_map_service.dart';
 import 'package:tattoo/services/map/ntut_campus_map_service.dart';
-import 'package:tattoo/utils/dio_http_client.dart';
-import 'package:tattoo/utils/http.dart';
 
 const _runCampusMapIntegration = bool.fromEnvironment('TEST_CAMPUS_MAP');
 const _campusMapTimeout = Timeout(Duration(minutes: 3));
@@ -14,10 +13,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'OSM tiles load through shared Dio with cache metadata',
+    'OSM tiles load through the tile HTTP client with cache metadata',
     () async {
       await HttpOverrides.runWithHttpOverrides(() async {
-        final client = DioHttpClient(createDio());
+        final client = CampusMapTileProvider.createHttpClient();
         try {
           final response = await client.get(
             Uri.parse('https://tile.openstreetmap.org/0/0/0.png'),
