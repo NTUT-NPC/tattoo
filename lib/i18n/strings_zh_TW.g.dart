@@ -151,6 +151,7 @@ class Translations$campusMap$zh_TW {
 	/// zh-TW: '回正地圖'
 	String get resetOrientation => '回正地圖';
 
+	late final Translations$campusMap$facility$zh_TW facility = Translations$campusMap$facility$zh_TW.internal(_root);
 	Map<String, String> get campusNames => {
 		'1': '西校區',
 		'2': '東校區',
@@ -1006,6 +1007,68 @@ class Translations$newFeatures$ntutSu$zh_TW {
 
 	/// zh-TW: '提供學生權益相關連結，與學生會一起陪你解決校園大小事。'
 	String get description => '提供學生權益相關連結，與學生會一起陪你解決校園大小事。';
+}
+
+// Path: campusMap.facility
+class Translations$campusMap$facility$zh_TW {
+	Translations$campusMap$facility$zh_TW.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// zh-TW: '生理用品取用處'
+	String get periodProducts => '生理用品取用處';
+
+	/// zh-TW: '針對生理期間有緊急需求或未隨身攜帶生理用品者，提供多元生理用品，採免實名登記方式領取。以${announcement(學校公告)}為準。'
+	TextSpan periodProductsNotice({required InlineSpanBuilder announcement}) => TextSpan(children: [
+		const TextSpan(text: '針對生理期間有緊急需求或未隨身攜帶生理用品者，提供多元生理用品，採免實名登記方式領取。以'),
+		announcement('學校公告'),
+		const TextSpan(text: '為準。'),
+	]);
+
+	/// zh-TW: 'AED'
+	String get aed => 'AED';
+
+	/// zh-TW: '請持續壓胸，並立即請旁人撥打119。取得AED後依語音執行「開、貼、插、電」：開啟電源、將貼片貼在右上與左下胸、插入導線，確認無人碰觸患者後依指示按下電擊鈕，電擊後請立即持續壓胸直到救護人員接手。位置以${announcement(學校公告)}為準。'
+	TextSpan aedNotice({required InlineSpanBuilder announcement}) => TextSpan(children: [
+		const TextSpan(text: '請持續壓胸，並立即請旁人撥打119。取得AED後依語音執行「開、貼、插、電」：開啟電源、將貼片貼在右上與左下胸、插入導線，確認無人碰觸患者後依指示按下電擊鈕，電擊後請立即持續壓胸直到救護人員接手。位置以'),
+		announcement('學校公告'),
+		const TextSpan(text: '為準。'),
+	]);
+
+	/// zh-TW: '$building · $count台AED'
+	String aedPinGroup({required Object building, required Object count}) => '${building} · ${count}台AED';
+
+	/// zh-TW: '地圖僅顯示樓層'
+	String get floorOnly => '地圖僅顯示樓層';
+
+	/// zh-TW: '地圖僅顯示建築'
+	String get buildingOnly => '地圖僅顯示建築';
+
+	/// zh-TW: '$building · $count處'
+	String pinGroup({required Object building, required Object count}) => '${building} · ${count}處';
+
+	Map<String, String> get locations => {
+		'healthCenter': '學務處衛生保健組',
+		'engineeringOffice': '工程學院辦公室',
+		'industrialManagementOffice': '工管系辦公室',
+		'industrialDesignOffice': '工設系辦公室',
+		'designLobby': '電梯門廳置物櫃',
+		'culturalVocationsPantry': '文發系茶水間',
+		'innovationOffice': '創新前瞻科技研究學院辦公室',
+		'mechanicalEngineeringOffice': '機電學院辦公室',
+		'electricalEngineeringOffice': '電資學院辦公室',
+		'libraryDesk': '圖書資訊處服務櫃台',
+		'aedNearElevator': '電梯旁',
+		'aedNearTimeClock': '打卡機旁',
+		'aedHealthCenter': '衛生保健組',
+		'aedCourtyard': '中庭',
+		'aedEntrance': '出入口',
+		'aedPerformanceHall': '世雄感恩演藝廳',
+		'aedNearAtm': 'ATM旁',
+		'aedMailroom': '信箱室',
+	};
 }
 
 // Path: preferences.startWithCourseTable
@@ -2206,6 +2269,32 @@ extension on Translations {
 			'campusMap.loadFailed' => '無法載入地圖資料，請檢查網路後重試。',
 			'campusMap.refresh' => '更新地圖資料',
 			'campusMap.resetOrientation' => '回正地圖',
+			'campusMap.facility.periodProducts' => '生理用品取用處',
+			'campusMap.facility.periodProductsNotice' => ({required InlineSpanBuilder announcement}) => TextSpan(children: [ const TextSpan(text: '針對生理期間有緊急需求或未隨身攜帶生理用品者，提供多元生理用品，採免實名登記方式領取。以'), announcement('學校公告'), const TextSpan(text: '為準。'), ]), 
+			'campusMap.facility.aed' => 'AED',
+			'campusMap.facility.aedNotice' => ({required InlineSpanBuilder announcement}) => TextSpan(children: [ const TextSpan(text: '請持續壓胸，並立即請旁人撥打119。取得AED後依語音執行「開、貼、插、電」：開啟電源、將貼片貼在右上與左下胸、插入導線，確認無人碰觸患者後依指示按下電擊鈕，電擊後請立即持續壓胸直到救護人員接手。位置以'), announcement('學校公告'), const TextSpan(text: '為準。'), ]), 
+			'campusMap.facility.aedPinGroup' => ({required Object building, required Object count}) => '${building} · ${count}台AED',
+			'campusMap.facility.floorOnly' => '地圖僅顯示樓層',
+			'campusMap.facility.buildingOnly' => '地圖僅顯示建築',
+			'campusMap.facility.pinGroup' => ({required Object building, required Object count}) => '${building} · ${count}處',
+			'campusMap.facility.locations.healthCenter' => '學務處衛生保健組',
+			'campusMap.facility.locations.engineeringOffice' => '工程學院辦公室',
+			'campusMap.facility.locations.industrialManagementOffice' => '工管系辦公室',
+			'campusMap.facility.locations.industrialDesignOffice' => '工設系辦公室',
+			'campusMap.facility.locations.designLobby' => '電梯門廳置物櫃',
+			'campusMap.facility.locations.culturalVocationsPantry' => '文發系茶水間',
+			'campusMap.facility.locations.innovationOffice' => '創新前瞻科技研究學院辦公室',
+			'campusMap.facility.locations.mechanicalEngineeringOffice' => '機電學院辦公室',
+			'campusMap.facility.locations.electricalEngineeringOffice' => '電資學院辦公室',
+			'campusMap.facility.locations.libraryDesk' => '圖書資訊處服務櫃台',
+			'campusMap.facility.locations.aedNearElevator' => '電梯旁',
+			'campusMap.facility.locations.aedNearTimeClock' => '打卡機旁',
+			'campusMap.facility.locations.aedHealthCenter' => '衛生保健組',
+			'campusMap.facility.locations.aedCourtyard' => '中庭',
+			'campusMap.facility.locations.aedEntrance' => '出入口',
+			'campusMap.facility.locations.aedPerformanceHall' => '世雄感恩演藝廳',
+			'campusMap.facility.locations.aedNearAtm' => 'ATM旁',
+			'campusMap.facility.locations.aedMailroom' => '信箱室',
 			'campusMap.campusNames."1"' => '西校區',
 			'campusMap.campusNames."2"' => '東校區',
 			'campusMap.campusNames."3"' => '南側校區',
