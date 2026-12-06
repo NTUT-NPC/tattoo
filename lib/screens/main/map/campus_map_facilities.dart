@@ -159,30 +159,38 @@ class CampusMapFacilityList extends StatelessWidget {
     required this.buildings,
     required this.roomMatches,
     required this.selectedLocation,
+    required this.selectedRow,
     required this.onSelected,
     required this.onRetry,
+    this.group,
+    this.onClearGroup,
   });
 
   final CampusMapFacilityCategory category;
   final Map<String, CampusMapBuilding> buildings;
   final AsyncValue<Map<CampusMapFacility, CampusMapRoom>> roomMatches;
   final CampusMapFacility? selectedLocation;
+  final GlobalKey? selectedRow;
   final ValueChanged<CampusMapFacility> onSelected;
   final VoidCallback onRetry;
-
-  Widget get compactPreview => switch (selectedLocation) {
-    final location? => Builder(
-      builder: (context) => _buildLocation(context, location, compact: true),
-    ),
-    null => ListTile(dense: true, title: Text(category.label)),
-  };
+  final CampusMapBuilding? group;
+  final VoidCallback? onClearGroup;
 
   @override
-  Widget build(BuildContext context) => SliverList.list(
+  Widget build(BuildContext context) => Column(
     children: [
       ListTile(
+        leading: onClearGroup == null
+            ? null
+            : BackButton(onPressed: onClearGroup),
         title: Text(
-          category.label,
+          switch (group) {
+            final building? => campusMapBuildingName(
+              building.code,
+              fallbackName: building.name,
+            ).spaced,
+            null => category.label,
+          },
           style: Theme.of(context).textTheme.titleMedium,
         ),
       ),
@@ -194,15 +202,15 @@ class CampusMapFacilityList extends StatelessWidget {
           onTap: onRetry,
         ),
       for (final location in category.locations)
-        _buildLocation(context, location),
+        if (group == null || location.buildingCode == group?.code)
+          _buildLocation(context, location),
     ],
   );
 
   Widget _buildLocation(
     BuildContext context,
-    CampusMapFacility location, {
-    bool compact = false,
-  }) {
+    CampusMapFacility location,
+  ) {
     final building = buildings[location.buildingCode];
     final room = roomMatches.value?[location];
     final mapDetail = switch ((building, location.floorIn(building), room)) {
@@ -221,18 +229,10 @@ class CampusMapFacilityList extends StatelessWidget {
       ?location.roomNumber,
     ].join(' · ').spaced;
     return ListTile(
-      dense: compact,
+      key: location == selectedLocation ? selectedRow : null,
       leading: const Icon(Icons.location_on_outlined),
-      title: Text(
-        location.label,
-        maxLines: compact ? 1 : null,
-        overflow: compact ? TextOverflow.ellipsis : null,
-      ),
-      subtitle: Text(
-        compact || mapDetail == null ? address : '$address\n$mapDetail',
-        maxLines: compact ? 1 : null,
-        overflow: compact ? TextOverflow.ellipsis : null,
-      ),
+      title: Text(location.label),
+      subtitle: Text(mapDetail == null ? address : '$address\n$mapDetail'),
       selected: location == selectedLocation,
       selectedColor: category.colors(Theme.of(context).brightness).accent,
       enabled: building != null,

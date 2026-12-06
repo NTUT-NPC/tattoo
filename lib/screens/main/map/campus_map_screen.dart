@@ -50,6 +50,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     with SingleTickerProviderStateMixin {
   final _controller = MapController();
   final _sheetController = SheetController();
+  final _facilityRowKeys = <CampusMapFacility, GlobalKey>{};
   final _searchFocus = FocusNode();
   late final TextEditingController _searchText;
   late final AnimationController _cameraAnimation;
@@ -68,6 +69,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
   CampusMapFloor? _floor;
   CampusMapRoom? _selectedRoom;
   CampusMapFacility? _selectedFacility;
+  CampusMapBuilding? _facilityGroup;
   bool _mapReady = false;
   bool _busy = false;
   int _operation = 0;
@@ -390,6 +392,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
       _sheetClosing = false;
       _animateSheetIn = _sheet == null;
       _sheet = sheet;
+      _facilityGroup = null;
     });
   }
 
@@ -432,7 +435,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
 
   void _openFacilities(CampusMapFacilityCategory category) {
     if (_sheet?.facilityCategory == category && !_sheetClosing) {
-      _moveSheetTo(CampusMapSheet.half);
+      _moveSheetTo(CampusMapSheet.choices);
     } else {
       _setSheet((facilityCategory: category));
     }
@@ -589,6 +592,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
       _floor = floor;
       _selectedRoom = room;
       _selectedFacility = facility;
+      _facilityGroup = null;
     });
     if (room == null && match != null) {
       _showMessage(
@@ -604,10 +608,18 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     final target = switch (_sheetController.metrics) {
       final metrics? when CampusMapSheet.isCompact(metrics) =>
         CampusMapSheet.compact,
-      _ => CampusMapSheet.half,
+      _ => CampusMapSheet.browse,
     };
     _moveSheetTo(target);
     _focus(polygons, sheetTarget: target);
+  }
+
+  void _showFacilityGroup(CampusMapBuilding? building) {
+    setState(() {
+      _cancelSheetLocation();
+      _facilityGroup = building;
+    });
+    _moveSheetTo(CampusMapSheet.choices);
   }
 
   void _selectFacilityOnFloor(
@@ -667,12 +679,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
                   .spaced,
               count: entry.value.length,
               icon: category.icon,
-              onTap: () {
-                if (building.code != _buildingCode) {
-                  _selectBuilding(building, focus: false);
-                }
-                _focusFacility(building.polygons);
-              },
+              onTap: () => _showFacilityGroup(building),
             ),
     ];
   }
@@ -868,18 +875,34 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
         if (matches[facility] case final match?) match.id,
     };
     if (exploring) _selectFacilityOnFloor(floorFacilities, matches, roomsById);
+    final selectedFacility = switch (category) {
+      final category? when category.locations.contains(_selectedFacility) =>
+        _selectedFacility,
+      _ =>
+        matches.entries
+            .where((entry) => entry.value.id == _selectedRoom?.id)
+            .map((entry) => entry.key)
+            .singleOrNull,
+    };
+    final selectedRow = switch (selectedFacility) {
+      final facility?
+          when _facilityGroup == null ||
+              _facilityGroup?.code == facility.buildingCode =>
+        _facilityRowKeys.putIfAbsent(facility, GlobalKey.new),
+      _ => null,
+    };
     final facilityList = category == null || facilityRooms == null
         ? null
         : CampusMapFacilityList(
             category: category,
             buildings: buildingsByCode,
             roomMatches: facilityRooms,
-            selectedLocation: category.locations.contains(_selectedFacility)
-                ? _selectedFacility
-                : matches.entries
-                      .where((entry) => entry.value.id == _selectedRoom?.id)
-                      .map((entry) => entry.key)
-                      .singleOrNull,
+            group: _facilityGroup,
+            onClearGroup: _facilityGroup == null
+                ? null
+                : () => _showFacilityGroup(null),
+            selectedRow: selectedRow,
+            selectedLocation: selectedFacility,
             onSelected: (facility) {
               if (buildingsByCode[facility.buildingCode] case final building?) {
                 _locateFacility(facility, building);
@@ -1007,10 +1030,12 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
                           onDismissed: () {
                             if (revision == _sheetRevision) _setSheet(null);
                           },
-                          compactContent: facilityList?.compactPreview,
+                          facilityList: facilityList,
+                          selectedRow: selectedRow,
+                          listScope: _facilityGroup?.code,
                           slivers: facilityList == null
                               ? _searchSlivers(menuBuildings)
-                              : [facilityList],
+                              : const [],
                         ),
                       ),
                 shortcuts: SingleChildScrollView(
