@@ -78,7 +78,7 @@ class _ControlsLayout extends MultiChildLayoutDelegate {
     if (hasChild(_Control.sheet)) {
       layoutChild(_Control.sheet, BoxConstraints.tight(size));
       positionChild(_Control.sheet, Offset.zero);
-      final offset = (controller.value ?? 0).clamp(0, size.height);
+      final offset = (controller.metrics?.offset ?? 0).clamp(0, size.height);
       barBottom = math.min(barBottom, size.height - gap - offset);
     }
     final barTop = barBottom - bar.height;
@@ -105,11 +105,12 @@ class CampusMapSheet extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onDismissed,
+    this.onDragStart,
     this.slivers = const [],
     this.selectedRow,
     this.facilityList,
     this.listScope,
-    this.animateIn = true,
+    this.initialOffset = choices,
   });
 
   static const browse = _BrowseSheetOffset();
@@ -123,11 +124,12 @@ class CampusMapSheet extends StatefulWidget {
 
   final SheetController controller;
   final VoidCallback onDismissed;
+  final VoidCallback? onDragStart;
   final List<Widget> slivers;
   final GlobalKey? selectedRow;
   final Widget? facilityList;
   final Object? listScope;
-  final bool animateIn;
+  final SheetOffset initialOffset;
 
   static Future<void> moveTo(
     SheetController controller,
@@ -166,30 +168,15 @@ class _CampusMapSheetState extends State<CampusMapSheet> {
   bool _hasOpened = false;
 
   @override
-  void initState() {
-    super.initState();
-    if (widget.animateIn) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !MediaQuery.disableAnimationsOf(context)) {
-          CampusMapSheet.moveTo(
-            widget.controller,
-            CampusMapSheet.choices,
-            animate: true,
-          );
-        }
-      });
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final handle = theme.bottomSheetTheme.dragHandleSize ?? const Size(32, 4);
-    final animateIn =
-        widget.animateIn && !MediaQuery.disableAnimationsOf(context);
     final onDismissed = widget.onDismissed;
     return NotificationListener<SheetNotification>(
       onNotification: (notification) {
+        if (notification is SheetDragStartNotification) {
+          widget.onDragStart?.call();
+        }
         if (notification.metrics.offset > 0.5) _hasOpened = true;
         if (_hasOpened &&
             notification.metrics.offset <= 0.5 &&
@@ -210,9 +197,7 @@ class _CampusMapSheetState extends State<CampusMapSheet> {
         child: Sheet(
           controller: widget.controller,
           physics: CampusMapSheet._physics,
-          initialOffset: animateIn
-              ? CampusMapSheet.closed
-              : CampusMapSheet.choices,
+          initialOffset: widget.initialOffset,
           snapGrid: const _CampusMapSnapGrid(),
           decoration: MaterialSheetDecoration(
             size: SheetSize.stretch,
