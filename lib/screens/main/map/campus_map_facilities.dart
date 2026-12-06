@@ -14,46 +14,63 @@ typedef CampusMapFacilityColors = ({
   Color roomFill,
 });
 
+// dart format off
 enum CampusMapFacilityCategory {
-  periodProducts;
-
-  IconData get icon => switch (this) {
-    .periodProducts => Icons.water_drop_outlined,
-  };
-
-  String get label => switch (this) {
-    .periodProducts => t.campusMap.facility.periodProducts,
-  };
-
-  TextSpan notice(InlineSpan Function(String) announcement) => switch (this) {
-    .periodProducts => t.campusMap.facility.periodProductsNotice(
-      announcement: announcement,
+  periodProducts(
+    icon: Icons.water_drop_outlined,
+    locations: _periodProductLocations,
+    announcement: 'https://www.google.com/search?q=%E7%94%9F%E7%90%86%E7%94%A8%E5%93%81+site%3Aosa.ntut.edu.tw',
+    lightColors: (
+      accent: Color(0xFFA32960),
+      onAccent: Colors.white,
+      roomFill: Color(0xFFF9D5E5),
     ),
-  };
-
-  Uri get announcementUrl => switch (this) {
-    .periodProducts => Uri.parse(
-      'https://www.google.com/search?q=%E7%94%9F%E7%90%86%E7%94%A8%E5%93%81+site%3Aosa.ntut.edu.tw',
+    darkColors: (
+      accent: Color(0xFFFF9BC3),
+      onAccent: Color(0xFF421026),
+      roomFill: Color(0xFF57233B),
     ),
-  };
+  );
+  // dart format on
 
-  List<CampusMapFacility> get locations => switch (this) {
-    .periodProducts => periodProductLocations,
-  };
+  const CampusMapFacilityCategory({
+    required this.icon,
+    required this.locations,
+    required this._announcement,
+    required this._lightColors,
+    required this._darkColors,
+  });
+
+  final IconData icon;
+  final List<CampusMapFacility> locations;
+  final String _announcement;
+  final CampusMapFacilityColors _lightColors;
+  final CampusMapFacilityColors _darkColors;
+
+  ({
+    String label,
+    TextSpan Function({required InlineSpan Function(String) announcement})
+    notice,
+  })
+  get _localizedCopy {
+    final facility = t.campusMap.facility;
+    return switch (this) {
+      .periodProducts => (
+        label: facility.periodProducts,
+        notice: facility.periodProductsNotice,
+      ),
+    };
+  }
+
+  String get label => _localizedCopy.label;
+
+  TextSpan notice(InlineSpan Function(String) announcement) =>
+      _localizedCopy.notice(announcement: announcement);
+
+  Uri get announcementUrl => Uri.parse(_announcement);
 
   CampusMapFacilityColors colors(Brightness brightness) =>
-      switch ((this, brightness)) {
-        (.periodProducts, .light) => (
-          accent: const Color(0xFFA32960),
-          onAccent: Colors.white,
-          roomFill: const Color(0xFFF9D5E5),
-        ),
-        (.periodProducts, .dark) => (
-          accent: const Color(0xFFFF9BC3),
-          onAccent: const Color(0xFF421026),
-          roomFill: const Color(0xFF57233B),
-        ),
-      };
+      brightness == .light ? _lightColors : _darkColors;
 }
 
 class CampusMapFacility {
@@ -95,7 +112,7 @@ class CampusMapFacility {
 
 // Room names use the matching GeoServer labels. Some offices share a room
 // number with other features, so the name and published number must agree.
-const periodProductLocations = [
+const _periodProductLocations = [
   CampusMapFacility('healthCenter', 'A2T', '1F', roomName: '衛保組辦公室'),
   CampusMapFacility(
     'engineeringOffice',
