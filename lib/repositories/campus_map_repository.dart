@@ -68,8 +68,10 @@ class CampusMapRepository {
       ),
   ]);
 
-  Future<MapSyncRecord?> _sync() => (_db.select(
-    _db.campusMapSyncs,
+  Future<MapSyncRecord?> _sync() => _readSync(_db);
+
+  static Future<MapSyncRecord?> _readSync(AppDatabase db) => (db.select(
+    db.campusMapSyncs,
   )..where((table) => table.namespace.equals(_namespace))).getSingleOrNull();
 
   /// Watches building outlines with their own available floors from Drift.
@@ -391,14 +393,31 @@ class CampusMapRepository {
         if (stamp == null) rethrow;
       }
     }
+    final outlineNames = _firstFloorOutlines?.map(
+      (code, outline) => MapEntry(code, outline.name),
+    );
+    return _db.computeWithDatabase(
+      connect: AppDatabase.new,
+      computation: (db) =>
+          _searchSnapshot(db, queries, namesZh, namesEn, outlineNames),
+    );
+  }
+
+  static Future<List<CampusMapSearchResult>> _searchSnapshot(
+    AppDatabase db,
+    List<String> queries,
+    Map<String, String> namesZh,
+    Map<String, String> namesEn,
+    Map<String, String>? outlineNames,
+  ) async {
     // Do not select geometry when searching thousands of lightweight rows.
-    final table = _db.campusMapRooms;
-    final floors = _db.campusMapFloors;
-    final buildings = _db.campusMapBuildings;
-    final browsableBuildings = _db.selectOnly(floors)
+    final table = db.campusMapRooms;
+    final floors = db.campusMapFloors;
+    final buildings = db.campusMapBuildings;
+    final browsableBuildings = db.selectOnly(floors)
       ..addColumns([floors.building])
       ..where(floors.code.equals('1F'));
-    final searchQuery = _db.selectOnly(buildings)
+    final searchQuery = db.selectOnly(buildings)
       ..addColumns([
         table.id,
         table.layerName,
@@ -414,13 +433,13 @@ class CampusMapRepository {
         leftOuterJoin(table, table.layerName.equalsExp(floors.layerName)),
       ])
       ..where(buildings.code.isInQuery(browsableBuildings));
-    if (_firstFloorOutlines case final outlines?) {
-      searchQuery.where(buildings.code.isIn(outlines.keys));
+    if (outlineNames != null) {
+      searchQuery.where(buildings.code.isIn(outlineNames.keys));
     }
-    final rows = await _db.transaction(() async {
+    final rows = await db.transaction(() async {
       // A concurrent catalog refresh may have invalidated the index since the
       // initial check. Validate completeness in the same snapshot as the rows.
-      if ((await _sync())?.indexFetchedAt == null) {
+      if ((await _readSync(db))?.indexFetchedAt == null) {
         throw StateError('Campus map catalog changed before search');
       }
       return searchQuery.get();
@@ -430,7 +449,7 @@ class CampusMapRepository {
     for (final row in rows) {
       final code = row.read(buildings.code)!;
       final sourceName = row.read(buildings.name)!;
-      final name = _firstFloorOutlines?[code]?.name ?? sourceName;
+      final name = outlineNames?[code] ?? sourceName;
       searchableBuildings.putIfAbsent(
         code,
         () => (
