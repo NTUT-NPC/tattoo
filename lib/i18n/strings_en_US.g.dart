@@ -650,6 +650,13 @@ class _Translations$campusMap$facility$en_US extends Translations$campusMap$faci
 		announcement('university\'s official announcement'),
 		const TextSpan(text: '.'),
 	]);
+	@override String get aed => 'AED';
+	@override TextSpan aedNotice({required InlineSpanBuilder announcement}) => TextSpan(children: [
+		const TextSpan(text: 'Continue chest compressions and immediately ask someone nearby to call 119. When the AED arrives, follow its voice prompts and the steps “Open, Apply, Plug in, Shock”. Turn it on, place the pads on the upper right and lower left chest, and plug in the cable. Make sure no one is touching the person, then press the shock button as instructed. Resume chest compressions immediately after the shock and continue until emergency responders take over. See the '),
+		announcement('university\'s official announcement'),
+		const TextSpan(text: ' for locations.'),
+	]);
+	@override String aedPinGroup({required Object building, required Object count}) => '${building} · ${count} AEDs';
 	@override String get floorOnly => 'Map shows the floor only';
 	@override String get buildingOnly => 'Map shows the building only';
 	@override String pinGroup({required Object building, required Object count}) => '${building} · ${count} pickup points';
@@ -664,6 +671,14 @@ class _Translations$campusMap$facility$en_US extends Translations$campusMap$faci
 		'mechanicalEngineeringOffice': 'College of Mechanical and Electrical Engineering Office',
 		'electricalEngineeringOffice': 'College of Electrical Engineering and Computer Science Office',
 		'libraryDesk': 'Library service desk',
+		'aedNearElevator': 'By the elevator',
+		'aedNearTimeClock': 'By the time clock',
+		'aedHealthCenter': 'Health Services Office',
+		'aedCourtyard': 'Courtyard',
+		'aedEntrance': 'Entrance',
+		'aedPerformanceHall': 'Shih-Hsiung Gratitude Performing Arts Hall',
+		'aedNearAtm': 'By the ATM',
+		'aedMailroom': 'Mailroom',
 	};
 }
 
@@ -1380,6 +1395,9 @@ extension on TranslationsEnUs {
 			'campusMap.resetOrientation' => 'Reset map orientation',
 			'campusMap.facility.periodProducts' => 'Period products',
 			'campusMap.facility.periodProductsNotice' => ({required InlineSpanBuilder announcement}) => TextSpan(children: [ const TextSpan(text: 'A range of period products is available to anyone who needs them urgently during their period or does not have any on hand. No name registration is required. Please refer to the '), announcement('university\'s official announcement'), const TextSpan(text: '.'), ]), 
+			'campusMap.facility.aed' => 'AED',
+			'campusMap.facility.aedNotice' => ({required InlineSpanBuilder announcement}) => TextSpan(children: [ const TextSpan(text: 'Continue chest compressions and immediately ask someone nearby to call 119. When the AED arrives, follow its voice prompts and the steps “Open, Apply, Plug in, Shock”. Turn it on, place the pads on the upper right and lower left chest, and plug in the cable. Make sure no one is touching the person, then press the shock button as instructed. Resume chest compressions immediately after the shock and continue until emergency responders take over. See the '), announcement('university\'s official announcement'), const TextSpan(text: ' for locations.'), ]), 
+			'campusMap.facility.aedPinGroup' => ({required Object building, required Object count}) => '${building} · ${count} AEDs',
 			'campusMap.facility.floorOnly' => 'Map shows the floor only',
 			'campusMap.facility.buildingOnly' => 'Map shows the building only',
 			'campusMap.facility.pinGroup' => ({required Object building, required Object count}) => '${building} · ${count} pickup points',
@@ -1393,6 +1411,14 @@ extension on TranslationsEnUs {
 			'campusMap.facility.locations.mechanicalEngineeringOffice' => 'College of Mechanical and Electrical Engineering Office',
 			'campusMap.facility.locations.electricalEngineeringOffice' => 'College of Electrical Engineering and Computer Science Office',
 			'campusMap.facility.locations.libraryDesk' => 'Library service desk',
+			'campusMap.facility.locations.aedNearElevator' => 'By the elevator',
+			'campusMap.facility.locations.aedNearTimeClock' => 'By the time clock',
+			'campusMap.facility.locations.aedHealthCenter' => 'Health Services Office',
+			'campusMap.facility.locations.aedCourtyard' => 'Courtyard',
+			'campusMap.facility.locations.aedEntrance' => 'Entrance',
+			'campusMap.facility.locations.aedPerformanceHall' => 'Shih-Hsiung Gratitude Performing Arts Hall',
+			'campusMap.facility.locations.aedNearAtm' => 'By the ATM',
+			'campusMap.facility.locations.aedMailroom' => 'Mailroom',
 			'campusMap.campusNames."1"' => 'West Campus',
 			'campusMap.campusNames."2"' => 'East Campus',
 			'campusMap.campusNames."3"' => 'South Campus',
