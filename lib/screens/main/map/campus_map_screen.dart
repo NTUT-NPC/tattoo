@@ -389,8 +389,8 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     if (sheet != _searchSheet) _searchFocus.unfocus();
     setState(() {
       _cancelSheetLocation();
+      _animateSheetIn = _sheet == null || _sheetClosing;
       _sheetClosing = false;
-      _animateSheetIn = _sheet == null;
       _sheet = sheet;
       _facilityGroup = null;
     });
@@ -851,12 +851,9 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     final sheet = _sheet;
     final revision = _sheetRevision;
     final category = sheet?.facilityCategory;
-    final roomMatchesProvider = category == null
+    final facilityRooms = category == null
         ? null
-        : campusMapFacilityRoomsProvider(category);
-    final facilityRooms = roomMatchesProvider == null
-        ? null
-        : ref.watch(roomMatchesProvider);
+        : ref.watch(campusMapFacilityRoomsProvider(category));
     final exploring = facilityRooms != null && !_sheetClosing;
     final matches =
         facilityRooms?.value ?? const <CampusMapFacility, CampusMapRoom>{};
@@ -1024,7 +1021,12 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
                     : IgnorePointer(
                         ignoring: _sheetClosing,
                         child: CampusMapSheet(
-                          key: ValueKey(sheet),
+                          key: category == null
+                              ? const ValueKey(_searchSheet)
+                              : ValueKey((
+                                  sheet,
+                                  revision - (_sheetClosing ? 1 : 0),
+                                )),
                           controller: _sheetController,
                           animateIn: _animateSheetIn,
                           onDismissed: () {
