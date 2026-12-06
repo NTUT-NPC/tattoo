@@ -528,7 +528,6 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
       _floor = floor;
       _selectedRoom = room;
       _selectedFacility = facility;
-      _facilityGroup = null;
     });
     if (room == null && match != null) {
       _showMessage(
