@@ -645,6 +645,11 @@ class _Translations$campusMap$facility$en_US extends Translations$campusMap$faci
 
 	// Translations
 	@override String get periodProducts => 'Period products';
+	@override TextSpan periodProductsNotice({required InlineSpanBuilder announcement}) => TextSpan(children: [
+		const TextSpan(text: 'A range of period products is available to anyone who needs them urgently during their period or does not have any on hand. No name registration is required. Please refer to the '),
+		announcement('university\'s official announcement'),
+		const TextSpan(text: '.'),
+	]);
 	@override String get floorOnly => 'Map shows the floor only';
 	@override String get buildingOnly => 'Map shows the building only';
 	@override String pinGroup({required Object building, required Object count}) => '${building} · ${count} pickup points';
@@ -1374,6 +1379,7 @@ extension on TranslationsEnUs {
 			'campusMap.refresh' => 'Refresh map data',
 			'campusMap.resetOrientation' => 'Reset map orientation',
 			'campusMap.facility.periodProducts' => 'Period products',
+			'campusMap.facility.periodProductsNotice' => ({required InlineSpanBuilder announcement}) => TextSpan(children: [ const TextSpan(text: 'A range of period products is available to anyone who needs them urgently during their period or does not have any on hand. No name registration is required. Please refer to the '), announcement('university\'s official announcement'), const TextSpan(text: '.'), ]), 
 			'campusMap.facility.floorOnly' => 'Map shows the floor only',
 			'campusMap.facility.buildingOnly' => 'Map shows the building only',
 			'campusMap.facility.pinGroup' => ({required Object building, required Object count}) => '${building} · ${count} pickup points',

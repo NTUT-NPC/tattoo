@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tattoo/i18n/strings.g.dart';
@@ -5,6 +6,7 @@ import 'package:tattoo/models/campus_map.dart';
 import 'package:tattoo/repositories/campus_map_repository.dart';
 import 'package:tattoo/screens/main/map/campus_map_labels.dart';
 import 'package:tattoo/utils/auto_spacing.dart';
+import 'package:tattoo/utils/launch_url.dart';
 
 typedef CampusMapFacilityColors = ({
   Color accent,
@@ -21,6 +23,18 @@ enum CampusMapFacilityCategory {
 
   String get label => switch (this) {
     .periodProducts => t.campusMap.facility.periodProducts,
+  };
+
+  TextSpan notice(InlineSpan Function(String) announcement) => switch (this) {
+    .periodProducts => t.campusMap.facility.periodProductsNotice(
+      announcement: announcement,
+    ),
+  };
+
+  Uri get announcementUrl => switch (this) {
+    .periodProducts => Uri.parse(
+      'https://www.google.com/search?q=%E7%94%9F%E7%90%86%E7%94%A8%E5%93%81+site%3Aosa.ntut.edu.tw',
+    ),
   };
 
   List<CampusMapFacility> get locations => switch (this) {
@@ -79,7 +93,6 @@ class CampusMapFacility {
   }
 }
 
-// Official pickup locations: https://osa.ntut.edu.tw/p/404-1041-156119.php?Lang=zh-tw
 // Room names use the matching GeoServer labels. Some offices share a room
 // number with other features, so the name and published number must agree.
 const periodProductLocations = [
@@ -179,21 +192,38 @@ class CampusMapFacilityList extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      ListTile(
-        leading: onClearGroup == null
-            ? null
-            : BackButton(onPressed: onClearGroup),
-        title: Text(
-          switch (group) {
-            final building? => campusMapBuildingName(
-              building.code,
-              fallbackName: building.name,
-            ).spaced,
-            null => category.label,
-          },
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+      Stack(
+        alignment: .center,
+        children: [
+          Container(
+            alignment: .center,
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: EdgeInsets.symmetric(
+              horizontal: onClearGroup == null
+                  ? 16
+                  : 16 + kMinInteractiveDimension,
+              vertical: 4,
+            ),
+            child: Text(
+              switch (group) {
+                final building? => campusMapBuildingName(
+                  building.code,
+                  fallbackName: building.name,
+                ).spaced,
+                null => category.label,
+              },
+              textAlign: .center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          if (onClearGroup case final onClearGroup?)
+            PositionedDirectional(
+              start: 16,
+              child: BackButton(onPressed: onClearGroup),
+            ),
+        ],
       ),
+      if (group == null) _FacilityNotice(category: category),
       if (roomMatches.isLoading) const LinearProgressIndicator(),
       if (roomMatches.hasError && !roomMatches.isLoading)
         ListTile(
@@ -237,6 +267,48 @@ class CampusMapFacilityList extends StatelessWidget {
       selectedColor: category.colors(Theme.of(context).brightness).accent,
       enabled: building != null,
       onTap: () => onSelected(location),
+    );
+  }
+}
+
+class _FacilityNotice extends StatefulWidget {
+  const _FacilityNotice({required this.category});
+
+  final CampusMapFacilityCategory category;
+
+  @override
+  State<_FacilityNotice> createState() => _FacilityNoticeState();
+}
+
+class _FacilityNoticeState extends State<_FacilityNotice> {
+  late final _announcementTap = TapGestureRecognizer()
+    ..onTap = () => launchUrl(widget.category.announcementUrl);
+
+  @override
+  void dispose() {
+    _announcementTap.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 0, 32, 12),
+      child: Text.rich(
+        widget.category.notice(
+          (label) => TextSpan(
+            text: label,
+            style: const TextStyle(decoration: .underline),
+            recognizer: _announcementTap,
+          ),
+        ),
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          height: 1.6,
+        ),
+        textAlign: .justify,
+      ),
     );
   }
 }
