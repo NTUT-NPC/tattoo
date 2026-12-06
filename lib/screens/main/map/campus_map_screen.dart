@@ -57,6 +57,8 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
   bool _sheetClosing = false;
   bool _animateSheetIn = true;
   int _sheetRevision = 0;
+  int _sheetMove = 0;
+  double? _followedSheetOffset;
   int? _sheetLocationOperation;
   Timer? _searchTimer;
   int _searchRequest = 0;
@@ -79,6 +81,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
   @override
   void initState() {
     super.initState();
+    _sheetController.addListener(_followSheet);
     _searchText = TextEditingController(text: widget.initialQuery ?? '');
     _cameraAnimation = AnimationController(
       vsync: this,
@@ -129,17 +132,31 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
       target: sheetTarget,
     ).clamp(0, height * 0.95);
     final verticalPadding = math.min(48.0, (height - covered) / 4);
+    final target = CameraFit.bounds(
+      bounds: LatLngBounds.fromPoints(points),
+      padding: EdgeInsets.fromLTRB(
+        48,
+        verticalPadding,
+        48,
+        verticalPadding + covered,
+      ),
+      maxZoom: 21,
+    ).fit(_controller.camera);
+    final offset = _followedSheetOffset;
+    final metrics = _sheetController.metrics;
+    final targetOffset = _sheetClosing
+        ? 0.0
+        : metrics == null || sheetTarget == null
+        ? null
+        : sheetTarget.resolve(metrics);
+    // Fit to the destination viewport. The sheet will supply the remaining pan.
     _animateCamera(
-      CameraFit.bounds(
-        bounds: LatLngBounds.fromPoints(points),
-        padding: EdgeInsets.fromLTRB(
-          48,
-          verticalPadding,
-          48,
-          verticalPadding + covered,
-        ),
-        maxZoom: 21,
-      ).fit(_controller.camera),
+      offset == null || targetOffset == null
+          ? target
+          : _offsetCamera(
+              target,
+              (offset.clamp(0, height) - targetOffset.clamp(0, height)) / 2,
+            ),
     );
   }
 
@@ -319,9 +336,12 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
   }
 
   void _setSheet(_MapSheet? sheet) {
+    final previousOffset = _sheetController.metrics?.offset ?? 0.0;
+    _sheetMove++;
+    _followedSheetOffset = null;
     _searchTimer?.cancel();
     _searchRequest++;
-    _sheetRevision++;
+    final revision = ++_sheetRevision;
     if (sheet != _searchSheet) _searchFocus.unfocus();
     setState(() {
       _cancelSheetLocation();
@@ -330,12 +350,61 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
       _sheet = sheet;
       _facilityGroup = null;
     });
+    if (sheet != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && revision == _sheetRevision) {
+          _moveSheetTo(CampusMapSheet.choices, previousOffset: previousOffset);
+        }
+      });
+    }
   }
 
-  Future<void> _moveSheetTo(SheetOffset offset) => CampusMapSheet.moveTo(
-    _sheetController,
-    offset,
-    animate: !MediaQuery.disableAnimationsOf(context),
+  Future<void> _moveSheetTo(
+    SheetOffset offset, {
+    double? previousOffset,
+  }) async {
+    final move = ++_sheetMove;
+    _followedSheetOffset = previousOffset ?? _sheetController.metrics?.offset;
+    _followSheet();
+    try {
+      await CampusMapSheet.moveTo(
+        _sheetController,
+        offset,
+        animate: !MediaQuery.disableAnimationsOf(context),
+      );
+    } finally {
+      if (mounted && move == _sheetMove) {
+        _followSheet();
+        _followedSheetOffset = null;
+      }
+    }
+  }
+
+  void _followSheet() {
+    final previous = _followedSheetOffset;
+    final offset = _sheetController.metrics?.offset;
+    if (previous == null || offset == null || !_mapReady) return;
+    _followedSheetOffset = offset;
+
+    final camera = _controller.camera;
+    final height = camera.nonRotatedSize.height;
+    // The center of the uncovered map shifts by half the sheet's displacement.
+    final dy = (offset.clamp(0, height) - previous.clamp(0, height)) / 2;
+    if (dy == 0) return;
+
+    if (_cameraMove case final move? when _cameraAnimation.isAnimating) {
+      _cameraMove = (
+        start: _offsetCamera(move.start, dy),
+        target: _offsetCamera(move.target, dy),
+      );
+    }
+    _controller.move(_offsetCamera(camera, dy).center, camera.zoom);
+  }
+
+  MapCamera _offsetCamera(MapCamera camera, double dy) => camera.withPosition(
+    center: camera.screenOffsetToLatLng(
+      camera.nonRotatedSize.center(Offset(0, dy)),
+    ),
   );
 
   Future<void> _dismissSheet() async {
@@ -953,14 +1022,18 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
                     : IgnorePointer(
                         ignoring: _sheetClosing,
                         child: CampusMapSheet(
-                          key: category == null
-                              ? const ValueKey(_searchSheet)
-                              : ValueKey((
-                                  sheet,
-                                  revision - (_sheetClosing ? 1 : 0),
-                                )),
+                          // Keep the same sheet mounted during its closing animation.
+                          key: ValueKey((
+                            sheet,
+                            revision - (_sheetClosing ? 1 : 0),
+                          )),
                           controller: _sheetController,
-                          animateIn: _animateSheetIn,
+                          initialOffset:
+                              _animateSheetIn &&
+                                  !MediaQuery.disableAnimationsOf(context)
+                              ? CampusMapSheet.closed
+                              : CampusMapSheet.choices,
+                          onDragStart: () => _followedSheetOffset = null,
                           onDismissed: () {
                             if (revision == _sheetRevision) _setSheet(null);
                           },
