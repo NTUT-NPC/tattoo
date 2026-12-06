@@ -43,6 +43,7 @@ campusMap:
   close: 關閉
   facility:
     periodProducts: 生理用品取用處
+    periodProductsNotice(rich): 針對生理期間有緊急需求或未隨身攜帶生理用品者，提供多元生理用品，採免實名登記方式領取。以${announcement(學校公告)}為準。
     floorOnly: 地圖僅顯示樓層
     buildingOnly: 地圖僅顯示建築
     pinGroup: $building · $count處

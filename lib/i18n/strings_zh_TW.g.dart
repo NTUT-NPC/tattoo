@@ -1035,6 +1035,13 @@ class Translations$campusMap$facility$zh_TW {
 	/// zh-TW: '生理用品取用處'
 	String get periodProducts => '生理用品取用處';
 
+	/// zh-TW: '針對生理期間有緊急需求或未隨身攜帶生理用品者，提供多元生理用品，採免實名登記方式領取。以${announcement(學校公告)}為準。'
+	TextSpan periodProductsNotice({required InlineSpanBuilder announcement}) => TextSpan(children: [
+		const TextSpan(text: '針對生理期間有緊急需求或未隨身攜帶生理用品者，提供多元生理用品，採免實名登記方式領取。以'),
+		announcement('學校公告'),
+		const TextSpan(text: '為準。'),
+	]);
+
 	/// zh-TW: '地圖僅顯示樓層'
 	String get floorOnly => '地圖僅顯示樓層';
 
@@ -2262,6 +2269,7 @@ extension on Translations {
 			'campusMap.copyDart' => '複製Dart物件',
 			'campusMap.close' => '關閉',
 			'campusMap.facility.periodProducts' => '生理用品取用處',
+			'campusMap.facility.periodProductsNotice' => ({required InlineSpanBuilder announcement}) => TextSpan(children: [ const TextSpan(text: '針對生理期間有緊急需求或未隨身攜帶生理用品者，提供多元生理用品，採免實名登記方式領取。以'), announcement('學校公告'), const TextSpan(text: '為準。'), ]), 
 			'campusMap.facility.floorOnly' => '地圖僅顯示樓層',
 			'campusMap.facility.buildingOnly' => '地圖僅顯示建築',
 			'campusMap.facility.pinGroup' => ({required Object building, required Object count}) => '${building} · ${count}處',

@@ -43,6 +43,7 @@ campusMap:
   close: Close
   facility:
     periodProducts: Period products
+    periodProductsNotice(rich): A range of period products is available to anyone who needs them urgently during their period or does not have any on hand. No name registration is required. Please refer to the ${announcement(university's official announcement)}.
     floorOnly: Map shows the floor only
     buildingOnly: Map shows the building only
     pinGroup: $building · $count pickup points
