@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/physics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smooth_sheets/smooth_sheets.dart';
 import 'package:tattoo/utils/app_sheet_physics.dart';
@@ -20,40 +20,42 @@ class CampusMapControls extends StatelessWidget {
   final Widget? shortcuts;
 
   @override
-  Widget build(BuildContext context) => CustomMultiChildLayout(
-    delegate: _ControlsLayout(controller),
-    children: [
-      if (sheet case final sheet?)
-        LayoutId(
-          id: _Control.sheet,
-          child: ClipRect(child: sheet),
-        ),
-      LayoutId(id: _Control.bar, child: bar),
-      if (shortcuts case final shortcuts?)
-        LayoutId(
-          id: _Control.shortcuts,
-          child: ListenableBuilder(
-            listenable: controller,
-            child: shortcuts,
-            builder: (context, child) {
-              final metrics = sheet == null ? null : controller.metrics;
-              final half = metrics == null
-                  ? 0.0
-                  : CampusMapSheet.half.resolve(metrics);
-              final opacity = metrics == null || half <= 0
-                  ? 1.0
-                  : (1 - metrics.offset / half).clamp(0.0, 1.0);
-              return ExcludeFocus(
-                excluding: opacity == 0,
-                child: IgnorePointer(
-                  ignoring: opacity == 0,
-                  child: Opacity(opacity: opacity, child: child),
-                ),
-              );
-            },
+  Widget build(BuildContext context) => ClipRect(
+    child: CustomMultiChildLayout(
+      delegate: _ControlsLayout(controller),
+      children: [
+        if (sheet case final sheet?)
+          LayoutId(
+            id: _Control.sheet,
+            child: ClipRect(child: sheet),
           ),
-        ),
-    ],
+        LayoutId(id: _Control.bar, child: bar),
+        if (shortcuts case final shortcuts?)
+          LayoutId(
+            id: _Control.shortcuts,
+            child: ListenableBuilder(
+              listenable: controller,
+              child: shortcuts,
+              builder: (context, child) {
+                final metrics = sheet == null ? null : controller.metrics;
+                final half = metrics == null
+                    ? 0.0
+                    : CampusMapSheet.browse.resolve(metrics);
+                final opacity = metrics == null || half <= 0
+                    ? 1.0
+                    : (1 - metrics.offset / half).clamp(0.0, 1.0);
+                return ExcludeFocus(
+                  excluding: opacity == 0,
+                  child: IgnorePointer(
+                    ignoring: opacity == 0,
+                    child: Opacity(opacity: opacity, child: child),
+                  ),
+                );
+              },
+            ),
+          ),
+      ],
+    ),
   );
 }
 
@@ -74,18 +76,12 @@ class _ControlsLayout extends MultiChildLayoutDelegate {
     final bar = layoutChild(_Control.bar, controlConstraints);
     var barBottom = size.height - 12;
     if (hasChild(_Control.sheet)) {
-      final topClearance = math.min(size.height, bar.height + 2 * gap);
-      final viewportHeight = size.height - topClearance;
-      layoutChild(
-        _Control.sheet,
-        BoxConstraints.tight(Size(size.width, viewportHeight)),
-      );
-      positionChild(_Control.sheet, Offset(0, topClearance));
-      // Keep the bar below the top edge even when the sheet overdrags.
-      final offset = (controller.value ?? 0).clamp(0, viewportHeight);
+      layoutChild(_Control.sheet, BoxConstraints.tight(size));
+      positionChild(_Control.sheet, Offset.zero);
+      final offset = (controller.value ?? 0).clamp(0, size.height);
       barBottom = math.min(barBottom, size.height - gap - offset);
     }
-    final barTop = math.max(0.0, barBottom - bar.height);
+    final barTop = barBottom - bar.height;
     positionChild(
       _Control.bar,
       Offset(sideMargin, barTop),
@@ -109,20 +105,28 @@ class CampusMapSheet extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onDismissed,
-    required this.slivers,
-    this.compactContent,
+    this.slivers = const [],
+    this.selectedRow,
+    this.facilityList,
+    this.listScope,
     this.animateIn = true,
   });
 
-  static const half = _HalfSheetOffset();
+  static const browse = _BrowseSheetOffset();
+  static const choices = _BrowseSheetOffset(expandOnShortScreen: true);
   static const compact = _CompactSheetOffset();
   static const closed = SheetOffset(0);
+  static const full = SheetOffset(1);
   static const _physics = AppSheetPhysics();
+  static const _compactHeight = 120.0;
+  static const _minimumStopGap = 96.0;
 
   final SheetController controller;
   final VoidCallback onDismissed;
   final List<Widget> slivers;
-  final Widget? compactContent;
+  final GlobalKey? selectedRow;
+  final Widget? facilityList;
+  final Object? listScope;
   final bool animateIn;
 
   static Future<void> moveTo(
@@ -132,19 +136,27 @@ class CampusMapSheet extends StatefulWidget {
   }) async {
     if (controller.metrics case final metrics?
         when (target.resolve(metrics) - metrics.offset).abs() > 0.5) {
-      final simulation = SpringSimulation(_physics.spring, 0, 1, 0);
       await controller.animateTo(
         target,
-        duration: Duration(milliseconds: animate ? 350 : 1),
-        curve: _SheetSpringCurve(simulation),
+        duration: Duration(milliseconds: animate ? 280 : 1),
+        curve: Curves.easeOutSine,
       );
     }
   }
 
   static bool isCompact(SheetMetrics metrics) {
     final minimum = compact.resolve(metrics);
-    return minimum < half.resolve(metrics) && metrics.offset <= minimum + 0.5;
+    return metrics.offset <= minimum + 0.5;
   }
+
+  static double _half(ViewportLayout layout) =>
+      layout.contentBaseline + layout.contentSize.height / 2;
+
+  static bool _hasHalf(ViewportLayout layout) =>
+      _half(layout) - compact.resolve(layout) >= _minimumStopGap;
+
+  static double _collapseStart(ViewportLayout layout) =>
+      _hasHalf(layout) ? _half(layout) : full.resolve(layout);
 
   @override
   State<CampusMapSheet> createState() => _CampusMapSheetState();
@@ -161,7 +173,7 @@ class _CampusMapSheetState extends State<CampusMapSheet> {
         if (mounted && !MediaQuery.disableAnimationsOf(context)) {
           CampusMapSheet.moveTo(
             widget.controller,
-            CampusMapSheet.half,
+            CampusMapSheet.choices,
             animate: true,
           );
         }
@@ -200,7 +212,7 @@ class _CampusMapSheetState extends State<CampusMapSheet> {
           physics: CampusMapSheet._physics,
           initialOffset: animateIn
               ? CampusMapSheet.closed
-              : CampusMapSheet.half,
+              : CampusMapSheet.choices,
           snapGrid: const _CampusMapSnapGrid(),
           decoration: MaterialSheetDecoration(
             size: SheetSize.stretch,
@@ -213,7 +225,6 @@ class _CampusMapSheetState extends State<CampusMapSheet> {
             elevation: 4,
             clipBehavior: .antiAlias,
           ),
-          scrollConfiguration: const SheetScrollConfiguration(),
           child: LayoutBuilder(
             builder: (context, constraints) => Column(
               children: [
@@ -244,47 +255,153 @@ class _CampusMapSheetState extends State<CampusMapSheet> {
     );
   }
 
-  Widget _buildBody() {
-    final scrollView = CustomScrollView(
-      primary: true,
-      physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [
-        ...widget.slivers,
-        const SliverToBoxAdapter(child: SizedBox(height: 12)),
-      ],
-    );
-    final compactContent = widget.compactContent;
-    if (compactContent == null) return scrollView;
-    return ListenableBuilder(
-      listenable: widget.controller,
-      child: scrollView,
-      builder: (context, child) {
-        final compact = switch (widget.controller.metrics) {
-          final metrics? => CampusMapSheet.isCompact(metrics),
-          null => false,
-        };
-        return Stack(
-          fit: .expand,
-          children: [
-            Visibility(visible: !compact, maintainState: true, child: child!),
-            if (compact) Align(alignment: .topCenter, child: compactContent),
-          ],
-        );
-      },
-    );
+  Widget _buildBody() => ListenableBuilder(
+    listenable: widget.controller,
+    child: widget.facilityList,
+    builder: (context, facilityList) {
+      final metrics = widget.controller.metrics;
+      final visibleHeight = metrics?.offset ?? 0;
+      final compact = metrics == null
+          ? 0.0
+          : CampusMapSheet.compact.resolve(metrics);
+      final start = metrics == null
+          ? 0.0
+          : CampusMapSheet._collapseStart(metrics);
+      final progress = start <= compact
+          ? 1.0
+          : ((start - visibleHeight) / (start - compact)).clamp(0.0, 1.0);
+      return Align(
+        alignment: .topCenter,
+        child: SizedBox(
+          height: math.max(0, visibleHeight - kMinInteractiveDimension),
+          child: CustomScrollView(
+            primary: false,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              if (facilityList == null) ...[
+                ...widget.slivers,
+                const SliverToBoxAdapter(child: SizedBox(height: 12)),
+              ] else
+                _FacilityListSliver(
+                  selectedRow: widget.selectedRow,
+                  scope: widget.listScope,
+                  collapseProgress: progress,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: facilityList,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _FacilityListSliver extends SingleChildRenderObjectWidget {
+  const _FacilityListSliver({
+    required this.selectedRow,
+    required this.scope,
+    required this.collapseProgress,
+    required super.child,
+  });
+
+  final GlobalKey? selectedRow;
+  final Object? scope;
+  final double collapseProgress;
+
+  @override
+  _RenderFacilityListSliver createRenderObject(BuildContext context) =>
+      _RenderFacilityListSliver(selectedRow, scope, collapseProgress);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderFacilityListSliver renderObject,
+  ) {
+    renderObject.update(selectedRow, scope, collapseProgress);
   }
 }
 
-class _HalfSheetOffset implements SheetOffset {
-  const _HalfSheetOffset();
+class _RenderFacilityListSliver extends RenderSliverToBoxAdapter {
+  _RenderFacilityListSliver(this._selectedRow, this._scope, this._progress);
+
+  GlobalKey? _selectedRow;
+  Object? _scope;
+  double _progress;
+  double? _collapseFromOffset;
+  double _collapseFromProgress = 0;
+  double _previousProgress = 0;
+  bool _selectionChanged = true;
+  bool _resetOffset = false;
+
+  void update(GlobalKey? selectedRow, Object? scope, double progress) {
+    if (_selectedRow == selectedRow &&
+        _scope == scope &&
+        _progress == progress) {
+      return;
+    }
+    _resetOffset |= _scope != scope;
+    _selectionChanged |= _selectedRow != selectedRow;
+    _selectedRow = selectedRow;
+    _scope = scope;
+    _progress = progress;
+    markNeedsLayout();
+  }
 
   @override
-  double resolve(ViewportLayout layout) =>
-      math.min(
-        layout.contentSize.height,
-        math.max(112, layout.viewportSize.height / 2),
-      ) +
-      layout.contentBaseline;
+  void performLayout() {
+    super.performLayout();
+    final current = constraints.scrollOffset;
+    double? target = _resetOffset ? 0.0 : null;
+    if (_progress < _previousProgress || _selectionChanged || _resetOffset) {
+      _collapseFromOffset = null;
+    }
+    if (_selectedRow?.currentContext?.findRenderObject()
+        case final RenderBox row
+        when row.attached &&
+            _progress > 0 &&
+            (_progress > _previousProgress || _selectionChanged)) {
+      final selected = row.localToGlobal(Offset.zero, ancestor: child).dy;
+      if (_collapseFromOffset == null) {
+        _collapseFromOffset = target ?? current;
+        _collapseFromProgress = _previousProgress;
+      }
+      final from = _collapseFromOffset!;
+      final remaining = 1 - _collapseFromProgress;
+      final progress = remaining <= 0
+          ? 1.0
+          : ((_progress - _collapseFromProgress) / remaining).clamp(0.0, 1.0);
+      target = from + (selected - from) * progress;
+    }
+    _previousProgress = _progress;
+    _selectionChanged = false;
+    _resetOffset = false;
+    if (target == null) return;
+    final maxOffset = math.max(
+      0.0,
+      geometry!.scrollExtent - constraints.viewportMainAxisExtent,
+    );
+    final correction = target.clamp(0.0, maxOffset) - current;
+    // Correct the scroll position during layout, preserving the sheet drag.
+    if (correction.abs() > 0.5) {
+      geometry = SliverGeometry(scrollOffsetCorrection: correction);
+    }
+  }
+}
+
+class _BrowseSheetOffset implements SheetOffset {
+  const _BrowseSheetOffset({this.expandOnShortScreen = false});
+
+  final bool expandOnShortScreen;
+
+  @override
+  double resolve(ViewportLayout layout) {
+    if (CampusMapSheet._hasHalf(layout)) return CampusMapSheet._half(layout);
+    return (expandOnShortScreen ? CampusMapSheet.full : CampusMapSheet.compact)
+        .resolve(layout);
+  }
 }
 
 class _CompactSheetOffset implements SheetOffset {
@@ -292,18 +409,22 @@ class _CompactSheetOffset implements SheetOffset {
 
   @override
   double resolve(ViewportLayout layout) => math.min(
-    CampusMapSheet.half.resolve(layout),
-    layout.contentBaseline + 112,
+    CampusMapSheet.full.resolve(layout),
+    layout.contentBaseline + CampusMapSheet._compactHeight,
   );
 }
 
 class _CampusMapSnapGrid implements SheetSnapGrid {
   const _CampusMapSnapGrid();
 
-  static const _full = SheetOffset(1);
-  static const _open = SheetSnapGrid(snaps: [CampusMapSheet.half, _full]);
+  static const _open = SheetSnapGrid(
+    snaps: [CampusMapSheet.browse, CampusMapSheet.full],
+  );
   static const _middle = SheetSnapGrid(
-    snaps: [CampusMapSheet.compact, CampusMapSheet.half],
+    snaps: [CampusMapSheet.compact, CampusMapSheet.browse],
+  );
+  static const _short = SheetSnapGrid(
+    snaps: [CampusMapSheet.compact, CampusMapSheet.full],
   );
   static const _bottom = SheetSnapGrid(
     snaps: [CampusMapSheet.closed, CampusMapSheet.compact],
@@ -311,7 +432,7 @@ class _CampusMapSnapGrid implements SheetSnapGrid {
 
   @override
   (SheetOffset, SheetOffset) getBoundaries(ViewportLayout layout) =>
-      (CampusMapSheet.closed, _full);
+      (CampusMapSheet.closed, CampusMapSheet.full);
 
   @override
   SheetOffset getSnapOffset(
@@ -320,20 +441,12 @@ class _CampusMapSnapGrid implements SheetSnapGrid {
     double velocity,
   ) {
     // A fling settles between the two stops surrounding the release point.
-    final grid = offset >= CampusMapSheet.half.resolve(layout)
-        ? _open
-        : offset >= CampusMapSheet.compact.resolve(layout)
-        ? _middle
-        : _bottom;
+    final grid = switch (offset) {
+      _ when offset < CampusMapSheet.compact.resolve(layout) => _bottom,
+      _ when !CampusMapSheet._hasHalf(layout) => _short,
+      _ when offset < CampusMapSheet._half(layout) => _middle,
+      _ => _open,
+    };
     return grid.getSnapOffset(layout, offset, velocity);
   }
-}
-
-class _SheetSpringCurve extends Curve {
-  const _SheetSpringCurve(this.simulation);
-
-  final SpringSimulation simulation;
-
-  @override
-  double transformInternal(double t) => simulation.x(t * 0.35);
 }
