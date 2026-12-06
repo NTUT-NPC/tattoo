@@ -30,6 +30,21 @@ enum CampusMapFacilityCategory {
       onAccent: Color(0xFF421026),
       roomFill: Color(0xFF57233B),
     ),
+  ),
+  aed(
+    icon: Icons.monitor_heart_outlined,
+    locations: _aedLocations,
+    announcement: 'https://www.google.com/search?q=AED+site%3Aosa.ntut.edu.tw',
+    lightColors: (
+      accent: Color(0xFFB3261E),
+      onAccent: Colors.white,
+      roomFill: Color(0xFFF9DEDC),
+    ),
+    darkColors: (
+      accent: Color(0xFFF2B8B5),
+      onAccent: Color(0xFF601410),
+      roomFill: Color(0xFF8C1D18),
+    ),
   );
   // dart format on
 
@@ -51,6 +66,7 @@ enum CampusMapFacilityCategory {
     String label,
     TextSpan Function({required InlineSpan Function(String) announcement})
     notice,
+    String Function({required String building, required int count}) pinGroup,
   })
   get _localizedCopy {
     final facility = t.campusMap.facility;
@@ -58,6 +74,12 @@ enum CampusMapFacilityCategory {
       .periodProducts => (
         label: facility.periodProducts,
         notice: facility.periodProductsNotice,
+        pinGroup: facility.pinGroup,
+      ),
+      .aed => (
+        label: facility.aed,
+        notice: facility.aedNotice,
+        pinGroup: facility.aedPinGroup,
       ),
     };
   }
@@ -66,6 +88,9 @@ enum CampusMapFacilityCategory {
 
   TextSpan notice(InlineSpan Function(String) announcement) =>
       _localizedCopy.notice(announcement: announcement);
+
+  String pinGroupLabel({required String building, required int count}) =>
+      _localizedCopy.pinGroup(building: building, count: count).spaced;
 
   Uri get announcementUrl => Uri.parse(_announcement);
 
@@ -160,6 +185,27 @@ const _periodProductLocations = [
   ),
   // The library floor plan does not identify the public service desk.
   CampusMapFacility('libraryDesk', 'LB', '1F'),
+];
+
+// https://osa.ntut.edu.tw/p/412-1041-13482.php?Lang=zh-tw
+// The school marks cabinet landmarks. Use their floors without matching a
+// nearby indoor feature as if it were the cabinet.
+const _aedLocations = [
+  CampusMapFacility('aedNearElevator', 'HR', '1F'),
+  CampusMapFacility('aedNearTimeClock', 'CE', '1F'),
+  CampusMapFacility('aedNearTimeClock', 'DB', '1F'),
+  CampusMapFacility('aedHealthCenter', 'A2T', '1F'),
+  CampusMapFacility('aedCourtyard', 'A3T', '1F'),
+  CampusMapFacility('aedEntrance', 'CK', 'B1'),
+  CampusMapFacility('aedPerformanceHall', 'CB', '1F'),
+  CampusMapFacility('aedNearAtm', 'SE', '1F'),
+  CampusMapFacility('aedNearElevator', 'B1D', '1F'),
+  CampusMapFacility('aedEntrance', 'B2D', '1F'),
+  CampusMapFacility('aedNearElevator', 'EL', '1F'),
+  CampusMapFacility('aedNearElevator', 'EL', '4F'),
+  CampusMapFacility('aedMailroom', 'AM', '1F'),
+  CampusMapFacility('aedNearElevator', 'AM', '9F'),
+  CampusMapFacility('aedNearElevator', 'AD', '1F'),
 ];
 
 final campusMapFacilityRoomsProvider = FutureProvider.autoDispose
@@ -310,15 +356,25 @@ class _FacilityNoticeState extends State<_FacilityNotice> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final notice = widget.category.notice(
+      (label) => TextSpan(
+        text: label.spaced,
+        style: const TextStyle(decoration: .underline),
+        recognizer: _announcementTap,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(32, 0, 32, 12),
       child: Text.rich(
-        widget.category.notice(
-          (label) => TextSpan(
-            text: label,
-            style: const TextStyle(decoration: .underline),
-            recognizer: _announcementTap,
-          ),
+        TextSpan(
+          children: [
+            for (final span in notice.children ?? const <InlineSpan>[])
+              switch (span) {
+                TextSpan(:final text?, style: null, recognizer: null) =>
+                  TextSpan(text: text.spaced),
+                _ => span,
+              },
+          ],
         ),
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,

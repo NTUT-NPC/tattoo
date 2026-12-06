@@ -736,15 +736,13 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
           else
             (
               polygons: building.polygons,
-              label: t.campusMap.facility
-                  .pinGroup(
-                    building: campusMapBuildingName(
-                      building.code,
-                      fallbackName: building.name,
-                    ),
-                    count: entry.value.length,
-                  )
-                  .spaced,
+              label: category.pinGroupLabel(
+                building: campusMapBuildingName(
+                  building.code,
+                  fallbackName: building.name,
+                ),
+                count: entry.value.length,
+              ),
               count: entry.value.length,
               icon: category.icon,
               onTap: () => _showFacilityGroup(building),
