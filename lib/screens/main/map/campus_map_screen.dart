@@ -658,7 +658,14 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
         if (!mounted || operation != _operation) return;
         match = matches[facility];
         if (match != null) {
-          room = await ref.read(campusMapRepositoryProvider).locateRoom(match);
+          try {
+            room = await ref
+                .read(campusMapRepositoryProvider)
+                .locateRoom(match);
+          } catch (_) {
+            // An exact search match may still have cached room geometry.
+          }
+          if (!mounted || operation != _operation) return;
         }
         if (room == null &&
             facility.roomId != null &&
