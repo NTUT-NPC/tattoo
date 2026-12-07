@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
@@ -234,21 +236,63 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
   }
 
   void _showRoomDetails(CampusMapRoom room) {
+    final details =
+        'ID: ${room.id}\n'
+        'Building: ${room.buildingCode} (${room.buildingName})\n'
+        'Floor: ${room.floor.code}\n'
+        'Layer: ${room.floor.layerName}\n'
+        'Name (zh): ${room.nameZh}\n'
+        'Name (en): ${room.nameEn}\n'
+        'Number: ${room.number}';
+    String dartString(String value) {
+      final encoded = jsonEncode(value);
+      final contents = encoded.substring(1, encoded.length - 1);
+      return "'${contents.replaceAll(r'\"', '"').replaceAll("'", r"\'").replaceAll(r'$', r'\$')}'";
+    }
+
+    final dart =
+        'CampusMapFacility(\n'
+        '  nameZh: ${dartString(room.nameZh)},\n'
+        '  nameEn: ${dartString(room.nameEn)},\n'
+        '  buildingCode: ${dartString(room.buildingCode)},\n'
+        '  floorCode: ${dartString(room.floor.code)},\n'
+        '  roomId: ${dartString(room.id)},\n'
+        '),';
+
+    Future<void> copy(String text) async {
+      try {
+        await Clipboard.setData(ClipboardData(text: text));
+        if (mounted) _showMessage(t.general.copiedToClipboard);
+      } catch (_) {
+        if (mounted) _showMessage(t.general.copyToClipboardFailed);
+      }
+    }
+
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(t.campusMap.roomDetails),
         content: SingleChildScrollView(
-          child: SelectableText(
-            'ID: ${room.id}\n'
-            'Building: ${room.buildingCode} (${room.buildingName})\n'
-            'Floor: ${room.floor.code}\n'
-            'Layer: ${room.floor.layerName}\n'
-            'Name (zh): ${room.nameZh}\n'
-            'Name (en): ${room.nameEn}\n'
-            'Number: ${room.number}',
-          ),
+          child: SelectableText(details),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => copy(room.id),
+            child: Text(t.campusMap.copyId.spaced),
+          ),
+          TextButton(
+            onPressed: () => copy(details),
+            child: Text(t.campusMap.copyDetails),
+          ),
+          TextButton(
+            onPressed: () => copy(dart),
+            child: Text(t.campusMap.copyDart.spaced),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t.campusMap.close),
+          ),
+        ],
       ),
     );
   }

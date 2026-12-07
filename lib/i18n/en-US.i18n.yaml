@@ -37,6 +37,10 @@ campusMap:
   refresh: Refresh map data
   resetOrientation: Reset map orientation
   roomDetails: Space details
+  copyId: Copy ID
+  copyDetails: Copy details
+  copyDart: Copy Dart
+  close: Close
   campusNames(map):
     '1': West Campus
     '2': East Campus
@@ -104,7 +108,7 @@ general:
   student: Student
   unknown: Unknown
   notLoggedIn: Not logged in
-  copy: Copy
+  copy: Copy Object
   copied: Copied
   copiedToClipboard: Copied to clipboard
   copyToClipboardFailed: Failed to copy to clipboard

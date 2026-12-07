@@ -154,6 +154,18 @@ class Translations$campusMap$zh_TW {
 	/// zh-TW: '空間詳細資料'
 	String get roomDetails => '空間詳細資料';
 
+	/// zh-TW: '複製ID'
+	String get copyId => '複製ID';
+
+	/// zh-TW: '複製完整資訊'
+	String get copyDetails => '複製完整資訊';
+
+	/// zh-TW: '複製Dart物件'
+	String get copyDart => '複製Dart物件';
+
+	/// zh-TW: '關閉'
+	String get close => '關閉';
+
 	Map<String, String> get campusNames => {
 		'1': '西校區',
 		'2': '東校區',
@@ -2210,6 +2222,10 @@ extension on Translations {
 			'campusMap.refresh' => '更新地圖資料',
 			'campusMap.resetOrientation' => '回正地圖',
 			'campusMap.roomDetails' => '空間詳細資料',
+			'campusMap.copyId' => '複製ID',
+			'campusMap.copyDetails' => '複製完整資訊',
+			'campusMap.copyDart' => '複製Dart物件',
+			'campusMap.close' => '關閉',
 			'campusMap.campusNames."1"' => '西校區',
 			'campusMap.campusNames."2"' => '東校區',
 			'campusMap.campusNames."3"' => '南側校區',

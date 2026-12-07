@@ -115,6 +115,10 @@ class _Translations$campusMap$en_US extends Translations$campusMap$zh_TW {
 	@override String get refresh => 'Refresh map data';
 	@override String get resetOrientation => 'Reset map orientation';
 	@override String get roomDetails => 'Space details';
+	@override String get copyId => 'Copy ID';
+	@override String get copyDetails => 'Copy details';
+	@override String get copyDart => 'Copy Dart';
+	@override String get close => 'Close';
 	@override Map<String, String> get campusNames => {
 		'1': 'West Campus',
 		'2': 'East Campus',
@@ -185,7 +189,7 @@ class _Translations$general$en_US extends Translations$general$zh_TW {
 	@override String get student => 'Student';
 	@override String get unknown => 'Unknown';
 	@override String get notLoggedIn => 'Not logged in';
-	@override String get copy => 'Copy';
+	@override String get copy => 'Copy Object';
 	@override String get copied => 'Copied';
 	@override String get copiedToClipboard => 'Copied to clipboard';
 	@override String get copyToClipboardFailed => 'Failed to copy to clipboard';
@@ -1349,6 +1353,10 @@ extension on TranslationsEnUs {
 			'campusMap.refresh' => 'Refresh map data',
 			'campusMap.resetOrientation' => 'Reset map orientation',
 			'campusMap.roomDetails' => 'Space details',
+			'campusMap.copyId' => 'Copy ID',
+			'campusMap.copyDetails' => 'Copy details',
+			'campusMap.copyDart' => 'Copy Dart',
+			'campusMap.close' => 'Close',
 			'campusMap.campusNames."1"' => 'West Campus',
 			'campusMap.campusNames."2"' => 'East Campus',
 			'campusMap.campusNames."3"' => 'South Campus',
@@ -1407,7 +1415,7 @@ extension on TranslationsEnUs {
 			'general.student' => 'Student',
 			'general.unknown' => 'Unknown',
 			'general.notLoggedIn' => 'Not logged in',
-			'general.copy' => 'Copy',
+			'general.copy' => 'Copy Object',
 			'general.copied' => 'Copied',
 			'general.copiedToClipboard' => 'Copied to clipboard',
 			'general.copyToClipboardFailed' => 'Failed to copy to clipboard',
