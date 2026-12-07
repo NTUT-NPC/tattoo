@@ -1155,7 +1155,11 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
                                         )
                                     ? CampusMapSheet.closed
                                     : CampusMapSheet.choices,
-                                onDragStart: () => _followedSheetOffset = null,
+                                onDragStart: () {
+                                  _followedSheetOffset = null;
+                                  // Only map gestures may select a building.
+                                  _autoSelectTimer?.cancel();
+                                },
                                 onDismissed: () {
                                   if (revision == _sheetRevision) {
                                     _setSheet(null);
