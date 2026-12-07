@@ -41,15 +41,24 @@ class CourseDetailInfoCard extends StatelessWidget {
         )
         .nonNulls
         .join('\n');
-    final classrooms = detail.schedule
-        .map(
-          (slot) => _normalizedText(
-            localized(slot.classroomNameZh, slot.classroomNameEn),
-          ),
-        )
-        .nonNulls
-        .toSet()
-        .toList();
+    // Display follows the locale, but map search always uses the Chinese name
+    // (falling back to English only when it is missing), because the school's
+    // English room names are inconsistent.
+    final classroomsByQuery = <String, String>{};
+    for (final slot in detail.schedule) {
+      final label = _normalizedText(
+        localized(slot.classroomNameZh, slot.classroomNameEn),
+      );
+      final query =
+          _normalizedText(slot.classroomNameZh) ??
+          _normalizedText(slot.classroomNameEn);
+      if (label == null || query == null) continue;
+      classroomsByQuery.putIfAbsent(query, () => label);
+    }
+    final classrooms = [
+      for (final entry in classroomsByQuery.entries)
+        (query: entry.key, label: entry.value),
+    ];
     final periodsByDay = <DayOfWeek, List<Period>>{};
     for (final slot in detail.schedule) {
       (periodsByDay[slot.day] ??= []).add(slot.period);
@@ -95,7 +104,7 @@ class CourseDetailInfoCard extends StatelessWidget {
               ),
               _InfoField(
                 label: t.courseDetail.infoCard.classroom,
-                value: classrooms.join('\n'),
+                value: classrooms.map((e) => e.label).join('\n'),
                 actions: [
                   ?_buildClassroomAction(context, classrooms),
                 ],
@@ -135,7 +144,10 @@ class CourseDetailInfoCard extends StatelessWidget {
     );
   }
 
-  Widget? _buildClassroomAction(BuildContext context, List<String> classrooms) {
+  Widget? _buildClassroomAction(
+    BuildContext context,
+    List<({String query, String label})> classrooms,
+  ) {
     if (classrooms.isEmpty) return null;
 
     final tooltip = t.courseDetail.infoCard.findClassroomOnMap.spaced;
@@ -165,13 +177,19 @@ class CourseDetailInfoCard extends StatelessWidget {
     }
 
     if (classrooms.length == 1) {
-      return buildButton(() => openMap(classrooms.single), tooltip: tooltip);
+      return buildButton(
+        () => openMap(classrooms.single.query),
+        tooltip: tooltip,
+      );
     }
 
     return AnchoredPopupMenuButton<String>(
       items: [
         for (final classroom in classrooms)
-          PopupMenuItem(value: classroom, child: Text(classroom.spaced)),
+          PopupMenuItem(
+            value: classroom.query,
+            child: Text(classroom.label.spaced),
+          ),
       ],
       onSelected: openMap,
       tooltip: tooltip,
