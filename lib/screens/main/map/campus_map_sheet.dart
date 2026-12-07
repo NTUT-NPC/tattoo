@@ -12,47 +12,70 @@ class CampusMapControls extends StatelessWidget {
     required this.bar,
     this.sheet,
     this.shortcuts,
+    this.sidePanelWidth,
   });
+
+  /// Window width from which the sheet becomes a side panel.
+  static const sidePanelBreakpoint = 720.0;
+
+  /// Returns the side panel width for a map [width], or null for a bottom sheet.
+  static double? sidePanelWidthFor(double width) =>
+      width >= sidePanelBreakpoint ? (width * 0.4).clamp(320.0, 420.0) : null;
 
   final SheetController controller;
   final Widget bar;
   final Widget? sheet;
   final Widget? shortcuts;
 
+  /// Width of the left side panel, or null when the sheet rises from below.
+  ///
+  /// With a side panel, the toolbar stays at the bottom right and does not
+  /// follow the panel.
+  final double? sidePanelWidth;
+
   @override
   Widget build(BuildContext context) => ClipRect(
     child: CustomMultiChildLayout(
-      delegate: _ControlsLayout(controller),
+      delegate: _ControlsLayout(controller, sidePanelWidth),
       children: [
         if (sheet case final sheet?)
           LayoutId(
             id: _Control.sheet,
-            child: ClipRect(child: sheet),
+            child: ClipRect(
+              child: sidePanelWidth == null
+                  ? sheet
+                  : Align(
+                      alignment: Alignment.centerLeft,
+                      child: SizedBox(width: sidePanelWidth, child: sheet),
+                    ),
+            ),
           ),
         LayoutId(id: _Control.bar, child: bar),
         if (shortcuts case final shortcuts?)
           LayoutId(
             id: _Control.shortcuts,
-            child: ListenableBuilder(
-              listenable: controller,
-              child: shortcuts,
-              builder: (context, child) {
-                final metrics = sheet == null ? null : controller.metrics;
-                final half = metrics == null
-                    ? 0.0
-                    : CampusMapSheet.browse.resolve(metrics);
-                final opacity = metrics == null || half <= 0
-                    ? 1.0
-                    : (1 - metrics.offset / half).clamp(0.0, 1.0);
-                return ExcludeFocus(
-                  excluding: opacity == 0,
-                  child: IgnorePointer(
-                    ignoring: opacity == 0,
-                    child: Opacity(opacity: opacity, child: child),
+            child: sidePanelWidth != null
+                ? shortcuts
+                : ListenableBuilder(
+                    listenable: controller,
+                    child: shortcuts,
+                    builder: (context, child) {
+                      final metrics = sheet == null ? null : controller.metrics;
+                      final half = metrics == null
+                          ? 0.0
+                          : CampusMapSheet.browse.resolve(metrics);
+                      final opacity = metrics == null || half <= 0
+                          ? 1.0
+                          : (1 - metrics.offset / half).clamp(0.0, 1.0);
+                      return ExcludeFocus(
+                        excluding: opacity == 0,
+                        child: IgnorePointer(
+                          ignoring: opacity == 0,
+                          child: Opacity(opacity: opacity, child: child),
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
       ],
     ),
@@ -62,14 +85,20 @@ class CampusMapControls extends StatelessWidget {
 enum _Control { bar, sheet, shortcuts }
 
 class _ControlsLayout extends MultiChildLayoutDelegate {
-  _ControlsLayout(this.controller) : super(relayout: controller);
+  _ControlsLayout(this.controller, this.sidePanelWidth)
+    : super(relayout: controller);
 
   final SheetController controller;
+  final double? sidePanelWidth;
 
   @override
   void performLayout(Size size) {
     const sideMargin = 16.0;
     const gap = 8.0;
+    if (sidePanelWidth case final panelWidth?) {
+      _layoutWithSidePanel(size, panelWidth, sideMargin, gap);
+      return;
+    }
     final controlConstraints = BoxConstraints.tightFor(
       width: math.max(0, size.width - 2 * sideMargin),
     );
@@ -95,9 +124,46 @@ class _ControlsLayout extends MultiChildLayoutDelegate {
     }
   }
 
+  void _layoutWithSidePanel(
+    Size size,
+    double panelWidth,
+    double sideMargin,
+    double gap,
+  ) {
+    if (hasChild(_Control.sheet)) {
+      layoutChild(_Control.sheet, BoxConstraints.tight(size));
+      positionChild(_Control.sheet, Offset.zero);
+    }
+    // The toolbar keeps its place whether or not the panel is open.
+    final width = math.max(
+      0.0,
+      math.min(_toolbarMaxWidth, size.width - panelWidth - 3 * sideMargin),
+    );
+    final bar = layoutChild(
+      _Control.bar,
+      BoxConstraints.tightFor(width: width),
+    );
+    final barTop = size.height - 12 - bar.height;
+    final left = size.width - sideMargin - width;
+    positionChild(_Control.bar, Offset(left, barTop));
+    if (hasChild(_Control.shortcuts)) {
+      final shortcuts = layoutChild(
+        _Control.shortcuts,
+        BoxConstraints.tightFor(width: width),
+      );
+      positionChild(
+        _Control.shortcuts,
+        Offset(left, barTop - gap - shortcuts.height),
+      );
+    }
+  }
+
+  static const _toolbarMaxWidth = 480.0;
+
   @override
   bool shouldRelayout(_ControlsLayout oldDelegate) =>
-      controller != oldDelegate.controller;
+      controller != oldDelegate.controller ||
+      sidePanelWidth != oldDelegate.sidePanelWidth;
 }
 
 class CampusMapSheet extends StatefulWidget {
@@ -156,6 +222,17 @@ class CampusMapSheet extends StatefulWidget {
 
   static bool _hasHalf(ViewportLayout layout) =>
       _half(layout) - compact.resolve(layout) >= _minimumStopGap;
+
+  /// How much of the half stop remains, from 0 (gone) to 1 (fully available).
+  ///
+  /// The half stop fades out as the viewport shrinks, for example under the
+  /// software keyboard, so that the sheet glides to its fallback stop along
+  /// with the keyboard instead of jumping once there is too little room.
+  static double _halfWeight(ViewportLayout layout) =>
+      ((_half(layout) - compact.resolve(layout)) / _minimumStopGap).clamp(
+        0.0,
+        1.0,
+      );
 
   static double _collapseStart(ViewportLayout layout) =>
       _hasHalf(layout) ? _half(layout) : full.resolve(layout);
@@ -383,9 +460,11 @@ class _BrowseSheetOffset implements SheetOffset {
 
   @override
   double resolve(ViewportLayout layout) {
-    if (CampusMapSheet._hasHalf(layout)) return CampusMapSheet._half(layout);
-    return (expandOnShortScreen ? CampusMapSheet.full : CampusMapSheet.compact)
-        .resolve(layout);
+    final fallback =
+        (expandOnShortScreen ? CampusMapSheet.full : CampusMapSheet.compact)
+            .resolve(layout);
+    final half = CampusMapSheet._half(layout);
+    return fallback + (half - fallback) * CampusMapSheet._halfWeight(layout);
   }
 }
 

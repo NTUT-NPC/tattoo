@@ -61,6 +61,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
   int _sheetRevision = 0;
   int _sheetMove = 0;
   double? _followedSheetOffset;
+  double? _sidePanelWidth;
   int? _sheetLocationOperation;
   Timer? _searchTimer;
   int _searchRequest = 0;
@@ -109,8 +110,12 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     super.dispose();
   }
 
+  /// Width of the map covered by the left side panel on wide screens.
+  double _panelCover() =>
+      _sheet == null || _sheetClosing ? 0 : _sidePanelWidth ?? 0;
+
   double _sheetCover(double mapHeight, {SheetOffset? target}) {
-    if (_sheet == null || _sheetClosing) return 0;
+    if (_sheet == null || _sheetClosing || _sidePanelWidth != null) return 0;
     final metrics = _sheetController.metrics;
     if (metrics == null) return mapHeight / 2;
     final sheetOffset = target?.resolve(metrics) ?? metrics.offset;
@@ -137,7 +142,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     final target = CameraFit.bounds(
       bounds: LatLngBounds.fromPoints(points),
       padding: EdgeInsets.fromLTRB(
-        48,
+        48 + _panelCover(),
         verticalPadding,
         48,
         verticalPadding + covered,
@@ -250,10 +255,14 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     if (camera.zoom < campusMapBuildingAutoSelectZoom || _busy) return;
     final size = camera.nonRotatedSize;
     final sheetCover = _sheetCover(size.height);
-    final center = sheetCover <= 0
+    final panelCover = _panelCover();
+    final center = sheetCover <= 0 && panelCover <= 0
         ? camera.center
         : camera.screenOffsetToLatLng(
-            Offset(size.width / 2, math.max(0, size.height - sheetCover) / 2),
+            Offset(
+              panelCover + math.max(0, size.width - panelCover) / 2,
+              math.max(0, size.height - sheetCover) / 2,
+            ),
           );
     final point = (latitude: center.latitude, longitude: center.longitude);
     CampusMapBuilding? candidate() => campusMapBuildingAt(
@@ -428,7 +437,10 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     double? previousOffset,
   }) async {
     final move = ++_sheetMove;
-    _followedSheetOffset = previousOffset ?? _sheetController.metrics?.offset;
+    // A side sheet leaves the map beside it uncovered, so the map stays put.
+    _followedSheetOffset = _sidePanelWidth != null
+        ? null
+        : previousOffset ?? _sheetController.metrics?.offset;
     _followSheet();
     try {
       await CampusMapSheet.moveTo(
@@ -1014,12 +1026,20 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
             ),
           )
         : Row(mainAxisAlignment: .end, children: actions);
+    final mediaQuery = MediaQuery.of(context);
+    final keyboardOverlap = math.max(
+      0.0,
+      mediaQuery.viewInsets.bottom - mediaQuery.padding.bottom,
+    );
     return PopScope<void>(
       canPop: sheet == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _dismissSheet();
       },
       child: Scaffold(
+        // The keyboard inset is applied below with an animation, so the sheet
+        // glides with the shrinking map instead of jumping to a shorter stop.
+        resizeToAvoidBottomInset: false,
         appBar: AppBar(
           title: Text(
             indoor
@@ -1047,102 +1067,139 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
           ],
         ),
         body: SafeArea(
-          child: Stack(
-            fit: .expand,
-            children: [
-              CampusMapViewport(
-                controller: _controller,
-                buildings: buildings,
-                campuses: campuses,
-                focusedCampusCode: _campusCode,
-                campusFocusRequest: _campusFocusRequest,
-                rooms: rooms,
-                selectedBuildingCode: _buildingCode,
-                selectedRoomId: _selectedRoom?.id,
-                facilityRoomIds: facilityRoomIds,
-                facilityCategory: exploring ? category : null,
-                facilityPins: exploring && category != null
-                    ? _facilityPins(
-                        category,
-                        buildingsByCode,
-                        showingRooms: rooms.isNotEmpty,
-                      )
-                    : const [],
-                onBuildingSelected: _selectBuilding,
-                onRoomSelected: _selectRoom,
-                onSelectedRoomLongPress:
-                    ref.pref(PrefKey.showCampusMapRoomDetails)
-                    ? _showRoomDetails
-                    : null,
-                onReady: () {
-                  _mapReady = true;
-                  if (_pendingFocus case final polygons?) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) _focus(polygons);
-                    });
-                    _pendingFocus = null;
-                  }
-                },
-                onUserCameraChanged: _onUserCameraChanged,
-                onBackgroundTap: _onMapBackgroundTap,
-                tileProvider: widget.tileProvider,
-              ),
-              const Positioned(top: 4, left: 12, child: CampusMapAttribution()),
-              if (loading)
-                const Align(
-                  alignment: .topCenter,
-                  child: LinearProgressIndicator(),
-                ),
-              CampusMapControls(
-                controller: _sheetController,
-                bar: bar,
-                sheet: sheet == null
-                    ? null
-                    : IgnorePointer(
-                        ignoring: _sheetClosing,
-                        child: CampusMapSheet(
-                          // Keep the same sheet mounted during its closing animation.
-                          key: ValueKey((
-                            sheet,
-                            revision - (_sheetClosing ? 1 : 0),
-                          )),
-                          controller: _sheetController,
-                          initialOffset:
-                              _animateSheetIn &&
-                                  !MediaQuery.disableAnimationsOf(context)
-                              ? CampusMapSheet.closed
-                              : CampusMapSheet.choices,
-                          onDragStart: () => _followedSheetOffset = null,
-                          onDismissed: () {
-                            if (revision == _sheetRevision) _setSheet(null);
-                          },
-                          facilityList: facilityList,
-                          selectedRow: selectedRow,
-                          listScope: _facilityGroup?.code,
-                          slivers: facilityList == null
-                              ? _searchSlivers(menuBuildings)
-                              : const [],
+          child: AnimatedPadding(
+            padding: EdgeInsets.only(bottom: keyboardOverlap),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 250),
+            curve: Curves.easeOutCubic,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final panelWidth = CampusMapControls.sidePanelWidthFor(
+                  constraints.maxWidth,
+                );
+                _sidePanelWidth = panelWidth;
+                return Stack(
+                  fit: .expand,
+                  children: [
+                    CampusMapViewport(
+                      controller: _controller,
+                      buildings: buildings,
+                      campuses: campuses,
+                      focusedCampusCode: _campusCode,
+                      campusFocusRequest: _campusFocusRequest,
+                      rooms: rooms,
+                      selectedBuildingCode: _buildingCode,
+                      selectedRoomId: _selectedRoom?.id,
+                      facilityRoomIds: facilityRoomIds,
+                      facilityCategory: exploring ? category : null,
+                      facilityPins: exploring && category != null
+                          ? _facilityPins(
+                              category,
+                              buildingsByCode,
+                              showingRooms: rooms.isNotEmpty,
+                            )
+                          : const [],
+                      onBuildingSelected: _selectBuilding,
+                      onRoomSelected: _selectRoom,
+                      onSelectedRoomLongPress:
+                          ref.pref(PrefKey.showCampusMapRoomDetails)
+                          ? _showRoomDetails
+                          : null,
+                      onReady: () {
+                        _mapReady = true;
+                        if (_pendingFocus case final polygons?) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) _focus(polygons);
+                          });
+                          _pendingFocus = null;
+                        }
+                      },
+                      onUserCameraChanged: _onUserCameraChanged,
+                      onBackgroundTap: _onMapBackgroundTap,
+                      tileProvider: widget.tileProvider,
+                    ),
+                    AnimatedPositioned(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 280),
+                      curve: Curves.easeOutSine,
+                      top: 4,
+                      left: 12 + _panelCover(),
+                      child: const CampusMapAttribution(),
+                    ),
+                    if (loading)
+                      const Align(
+                        alignment: .topCenter,
+                        child: LinearProgressIndicator(),
+                      ),
+                    CampusMapControls(
+                      controller: _sheetController,
+                      bar: bar,
+                      sidePanelWidth: panelWidth,
+                      sheet: sheet == null
+                          ? null
+                          : IgnorePointer(
+                              ignoring: _sheetClosing,
+                              child: CampusMapSheet(
+                                // Keep the same sheet mounted during its closing animation.
+                                key: ValueKey((
+                                  sheet,
+                                  revision - (_sheetClosing ? 1 : 0),
+                                )),
+                                controller: _sheetController,
+                                initialOffset:
+                                    _animateSheetIn &&
+                                        !MediaQuery.disableAnimationsOf(
+                                          context,
+                                        )
+                                    ? CampusMapSheet.closed
+                                    : CampusMapSheet.choices,
+                                onDragStart: () => _followedSheetOffset = null,
+                                onDismissed: () {
+                                  if (revision == _sheetRevision) {
+                                    _setSheet(null);
+                                  }
+                                },
+                                facilityList: facilityList,
+                                selectedRow: selectedRow,
+                                listScope: _facilityGroup?.code,
+                                slivers: facilityList == null
+                                    ? _searchSlivers(menuBuildings)
+                                    : const [],
+                              ),
+                            ),
+                      shortcuts: LayoutBuilder(
+                        builder: (context, box) => SingleChildScrollView(
+                          scrollDirection: .horizontal,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minWidth: box.maxWidth),
+                            child: Row(
+                              spacing: 8,
+                              mainAxisAlignment: panelWidth != null
+                                  ? .end
+                                  : .start,
+                              children: [
+                                for (final category
+                                    in CampusMapFacilityCategory.values)
+                                  FloatingActionBarChip(
+                                    onTap: () => _openFacilities(category),
+                                    icon: category.icon,
+                                    label: category.label,
+                                    foregroundColor: category
+                                        .colors(Theme.of(context).brightness)
+                                        .accent,
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                shortcuts: SingleChildScrollView(
-                  scrollDirection: .horizontal,
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      for (final category in CampusMapFacilityCategory.values)
-                        FloatingActionBarChip(
-                          onTap: () => _openFacilities(category),
-                          icon: category.icon,
-                          label: category.label,
-                          foregroundColor: category
-                              .colors(Theme.of(context).brightness)
-                              .accent,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
