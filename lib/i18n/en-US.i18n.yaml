@@ -50,25 +50,6 @@ campusMap:
     floorOnly: Map shows the floor only
     buildingOnly: Map shows the building only
     pinGroup: $building · $count pickup points
-    locations(map):
-      healthCenter: Health Services Office
-      engineeringOffice: College of Engineering Office
-      industrialManagementOffice: Industrial Engineering and Management Office
-      industrialDesignOffice: Industrial Design Office
-      designLobby: Elevator lobby locker
-      culturalVocationsPantry: Cultural Vocation Development pantry
-      innovationOffice: Innovation Frontier Institute Office
-      mechanicalEngineeringOffice: College of Mechanical and Electrical Engineering Office
-      electricalEngineeringOffice: College of Electrical Engineering and Computer Science Office
-      libraryDesk: Library service desk
-      aedNearElevator: By the elevator
-      aedNearTimeClock: By the time clock
-      aedHealthCenter: Health Services Office
-      aedCourtyard: Courtyard
-      aedEntrance: Entrance
-      aedPerformanceHall: Shih-Hsiung Gratitude Performing Arts Hall
-      aedNearAtm: By the ATM
-      aedMailroom: Mailroom
   campusNames(map):
     '1': West Campus
     '2': East Campus

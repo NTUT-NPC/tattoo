@@ -339,6 +339,14 @@ class CampusMapRepository {
     ),
   ]);
 
+  /// Finds indexed indoor spaces by their GeoServer feature IDs.
+  Future<Map<String, CampusMapRoom>> findRoomsById(Set<String> ids) async {
+    if (ids.isEmpty) return {};
+    final rows = await (_roomQuery()..where(_db.campusMapRooms.id.isIn(ids)))
+        .get();
+    return {for (final row in rows) _room(row).id: _room(row)};
+  }
+
   CampusMapRoom _room(TypedResult result) {
     final room = result.readTable(_db.campusMapRooms);
     final floor = result.readTable(_db.campusMapFloors);

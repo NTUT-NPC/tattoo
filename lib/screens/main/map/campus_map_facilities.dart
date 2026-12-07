@@ -7,6 +7,7 @@ import 'package:tattoo/repositories/campus_map_repository.dart';
 import 'package:tattoo/screens/main/map/campus_map_labels.dart';
 import 'package:tattoo/utils/auto_spacing.dart';
 import 'package:tattoo/utils/launch_url.dart';
+import 'package:tattoo/utils/localized.dart';
 
 typedef CampusMapFacilityColors = ({
   Color accent,
@@ -100,20 +101,22 @@ enum CampusMapFacilityCategory {
 
 class CampusMapFacility {
   const CampusMapFacility(
-    this.nameKey,
+    this.name,
     this.buildingCode,
     this.floorCode, {
+    this.roomId,
     this.roomName,
     this.roomNumber,
   });
 
-  final String nameKey;
+  final (String, String?) name;
   final String buildingCode;
   final String floorCode;
+  final String? roomId;
   final String? roomName;
   final String? roomNumber;
 
-  String get label => t.campusMap.facility.locations[nameKey]!.spaced;
+  String get label => localized(name.$1, name.$2).spaced;
 
   CampusMapFloor? floorIn(CampusMapBuilding? building) {
     final floors = building?.floors.where((floor) => floor.code == floorCode);
@@ -133,79 +136,114 @@ class CampusMapFacility {
         );
     return candidates.length == 1 ? candidates.single : null;
   }
+
+  CampusMapRoom? resolveRoom(
+    CampusMapRoom? identified,
+    CampusMapSearchResult result,
+  ) {
+    if (identified != null &&
+        identified.id == roomId &&
+        identified.buildingCode == buildingCode &&
+        identified.floor.code == floorCode) {
+      return identified;
+    }
+    return roomName == null ? null : exactRoom(result);
+  }
 }
 
 // Room names use the matching GeoServer labels. Some offices share a room
 // number with other features, so the name and published number must agree.
 const _periodProductLocations = [
-  CampusMapFacility('healthCenter', 'A2T', '1F', roomName: '衛保組辦公室'),
   CampusMapFacility(
-    'engineeringOffice',
+    ('學務處衛生保健組', 'Health Services Office'),
+    'A2T',
+    '1F',
+    roomName: '衛保組辦公室',
+  ),
+  CampusMapFacility(
+    ('工程學院辦公室', 'College of Engineering Office'),
     'A1T',
     '2F',
     roomName: '工程學院辦公室',
     roomNumber: '205',
   ),
   CampusMapFacility(
-    'industrialManagementOffice',
+    ('工管系辦公室', 'Industrial Engineering and Management Office'),
     'HR',
     '8F',
     roomName: '工業工程與管理系辦公室',
     roomNumber: '840',
   ),
   CampusMapFacility(
-    'industrialDesignOffice',
+    ('工設系辦公室', 'Industrial Design Office'),
     'DB',
     '1F',
     roomName: '工設系辦公室',
     roomNumber: '101',
   ),
-  CampusMapFacility('designLobby', 'DB', '7F', roomName: '門廳'),
-  CampusMapFacility('culturalVocationsPantry', 'GB', '7F', roomName: '茶水間'),
   CampusMapFacility(
-    'innovationOffice',
+    ('電梯門廳置物櫃', 'Elevator lobby locker'),
+    'DB',
+    '7F',
+    roomName: '門廳',
+  ),
+  CampusMapFacility(
+    ('文發系茶水間', 'Cultural Vocation Development pantry'),
+    'GB',
+    '7F',
+    roomName: '茶水間',
+  ),
+  CampusMapFacility(
+    ('創新前瞻科技研究學院辦公室', 'Innovation Frontier Institute Office'),
     'AM',
     '13F',
     roomName: '創新前瞻科技研究學院',
     roomNumber: '1323',
   ),
   CampusMapFacility(
-    'mechanicalEngineeringOffice',
+    ('機電學院辦公室', 'College of Mechanical and Electrical Engineering Office'),
     'CB',
     '7F',
     roomName: '機電學院辦公室',
     roomNumber: '703',
   ),
   CampusMapFacility(
-    'electricalEngineeringOffice',
+    (
+      '電資學院辦公室',
+      'College of Electrical Engineering and Computer Science Office',
+    ),
     'CB',
     '1F',
     roomName: '電資學院辦公室',
     roomNumber: '108',
   ),
   // The library floor plan does not identify the public service desk.
-  CampusMapFacility('libraryDesk', 'LB', '1F'),
+  CampusMapFacility(('圖書資訊處服務櫃台', 'Library service desk'), 'LB', '1F'),
 ];
 
 // https://osa.ntut.edu.tw/p/412-1041-13482.php?Lang=zh-tw
 // The school marks cabinet landmarks. Use their floors without matching a
 // nearby indoor feature as if it were the cabinet.
 const _aedLocations = [
-  CampusMapFacility('aedNearElevator', 'HR', '1F'),
-  CampusMapFacility('aedNearTimeClock', 'CE', '1F'),
-  CampusMapFacility('aedNearTimeClock', 'DB', '1F'),
-  CampusMapFacility('aedHealthCenter', 'A2T', '1F'),
-  CampusMapFacility('aedCourtyard', 'A3T', '1F'),
-  CampusMapFacility('aedEntrance', 'CK', 'B1'),
-  CampusMapFacility('aedPerformanceHall', 'CB', '1F'),
-  CampusMapFacility('aedNearAtm', 'SE', '1F'),
-  CampusMapFacility('aedNearElevator', 'B1D', '1F'),
-  CampusMapFacility('aedEntrance', 'B2D', '1F'),
-  CampusMapFacility('aedNearElevator', 'EL', '1F'),
-  CampusMapFacility('aedNearElevator', 'EL', '4F'),
-  CampusMapFacility('aedMailroom', 'AM', '1F'),
-  CampusMapFacility('aedNearElevator', 'AM', '9F'),
-  CampusMapFacility('aedNearElevator', 'AD', '1F'),
+  CampusMapFacility(('電梯旁', 'By the elevator'), 'HR', '1F'),
+  CampusMapFacility(('打卡機旁', 'By the time clock'), 'CE', '1F'),
+  CampusMapFacility(('打卡機旁', 'By the time clock'), 'DB', '1F'),
+  CampusMapFacility(('衛生保健組', 'Health Services Office'), 'A2T', '1F'),
+  CampusMapFacility(('中庭', 'Courtyard'), 'A3T', '1F'),
+  CampusMapFacility(('出入口', 'Entrance'), 'CK', 'B1'),
+  CampusMapFacility(
+    ('世雄感恩演藝廳', 'Shih-Hsiung Gratitude Performing Arts Hall'),
+    'CB',
+    '1F',
+  ),
+  CampusMapFacility(('ATM旁', 'By the ATM'), 'SE', '1F'),
+  CampusMapFacility(('電梯旁', 'By the elevator'), 'B1D', '1F'),
+  CampusMapFacility(('出入口', 'Entrance'), 'B2D', '1F'),
+  CampusMapFacility(('電梯旁', 'By the elevator'), 'EL', '1F'),
+  CampusMapFacility(('電梯旁', 'By the elevator'), 'EL', '4F'),
+  CampusMapFacility(('信箱室', 'Mailroom'), 'AM', '1F'),
+  CampusMapFacility(('電梯旁', 'By the elevator'), 'AM', '9F'),
+  CampusMapFacility(('電梯旁', 'By the elevator'), 'AD', '1F'),
 ];
 
 final campusMapFacilityRoomsProvider = FutureProvider.autoDispose
@@ -214,17 +252,25 @@ final campusMapFacilityRoomsProvider = FutureProvider.autoDispose
       category,
     ) async {
       final locations = category.locations
-          .where((location) => location.roomName != null)
+          .where(
+            (location) => location.roomName != null || location.roomId != null,
+          )
           .toList();
       final results = await ref
           .watch(campusMapRepositoryProvider)
           .searchPlaceQueries([
             for (final location in locations)
-              '${location.buildingCode} ${location.roomName}',
+              '${location.buildingCode} ${location.roomName ?? ''}',
           ]);
+      final repository = ref.read(campusMapRepositoryProvider);
+      final ids = locations.map((location) => location.roomId).nonNulls.toSet();
+      final roomsById = await repository.findRoomsById(ids);
       return {
         for (var i = 0; i < locations.length; i++)
-          locations[i]: ?locations[i].exactRoom(results[i]),
+          locations[i]: ?locations[i].resolveRoom(
+            roomsById[locations[i].roomId],
+            results[i],
+          ),
       };
     });
 

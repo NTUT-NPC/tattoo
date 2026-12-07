@@ -1063,27 +1063,6 @@ class Translations$campusMap$facility$zh_TW {
 
 	/// zh-TW: '$building · $count處'
 	String pinGroup({required Object building, required Object count}) => '${building} · ${count}處';
-
-	Map<String, String> get locations => {
-		'healthCenter': '學務處衛生保健組',
-		'engineeringOffice': '工程學院辦公室',
-		'industrialManagementOffice': '工管系辦公室',
-		'industrialDesignOffice': '工設系辦公室',
-		'designLobby': '電梯門廳置物櫃',
-		'culturalVocationsPantry': '文發系茶水間',
-		'innovationOffice': '創新前瞻科技研究學院辦公室',
-		'mechanicalEngineeringOffice': '機電學院辦公室',
-		'electricalEngineeringOffice': '電資學院辦公室',
-		'libraryDesk': '圖書資訊處服務櫃台',
-		'aedNearElevator': '電梯旁',
-		'aedNearTimeClock': '打卡機旁',
-		'aedHealthCenter': '衛生保健組',
-		'aedCourtyard': '中庭',
-		'aedEntrance': '出入口',
-		'aedPerformanceHall': '世雄感恩演藝廳',
-		'aedNearAtm': 'ATM旁',
-		'aedMailroom': '信箱室',
-	};
 }
 
 // Path: preferences.startWithCourseTable
@@ -2297,24 +2276,6 @@ extension on Translations {
 			'campusMap.facility.floorOnly' => '地圖僅顯示樓層',
 			'campusMap.facility.buildingOnly' => '地圖僅顯示建築',
 			'campusMap.facility.pinGroup' => ({required Object building, required Object count}) => '${building} · ${count}處',
-			'campusMap.facility.locations.healthCenter' => '學務處衛生保健組',
-			'campusMap.facility.locations.engineeringOffice' => '工程學院辦公室',
-			'campusMap.facility.locations.industrialManagementOffice' => '工管系辦公室',
-			'campusMap.facility.locations.industrialDesignOffice' => '工設系辦公室',
-			'campusMap.facility.locations.designLobby' => '電梯門廳置物櫃',
-			'campusMap.facility.locations.culturalVocationsPantry' => '文發系茶水間',
-			'campusMap.facility.locations.innovationOffice' => '創新前瞻科技研究學院辦公室',
-			'campusMap.facility.locations.mechanicalEngineeringOffice' => '機電學院辦公室',
-			'campusMap.facility.locations.electricalEngineeringOffice' => '電資學院辦公室',
-			'campusMap.facility.locations.libraryDesk' => '圖書資訊處服務櫃台',
-			'campusMap.facility.locations.aedNearElevator' => '電梯旁',
-			'campusMap.facility.locations.aedNearTimeClock' => '打卡機旁',
-			'campusMap.facility.locations.aedHealthCenter' => '衛生保健組',
-			'campusMap.facility.locations.aedCourtyard' => '中庭',
-			'campusMap.facility.locations.aedEntrance' => '出入口',
-			'campusMap.facility.locations.aedPerformanceHall' => '世雄感恩演藝廳',
-			'campusMap.facility.locations.aedNearAtm' => 'ATM旁',
-			'campusMap.facility.locations.aedMailroom' => '信箱室',
 			'campusMap.campusNames."1"' => '西校區',
 			'campusMap.campusNames."2"' => '東校區',
 			'campusMap.campusNames."3"' => '南側校區',

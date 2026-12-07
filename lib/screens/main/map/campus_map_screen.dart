@@ -638,7 +638,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     setState(() => _busy = true);
     CampusMapRoom? match;
     CampusMapRoom? room;
-    if (facility.roomName != null) {
+    if (facility.roomName != null || facility.roomId != null) {
       try {
         final matches = await ref.read(
           campusMapFacilityRoomsProvider(category).future,
@@ -647,6 +647,19 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
         match = matches[facility];
         if (match != null) {
           room = await ref.read(campusMapRepositoryProvider).locateRoom(match);
+        }
+        if (room == null &&
+            facility.roomId != null &&
+            match?.id == facility.roomId &&
+            facility.roomName != null) {
+          final repository = ref.read(campusMapRepositoryProvider);
+          final result = await repository.searchPlaces(
+            '${facility.buildingCode} ${facility.roomName}',
+          );
+          final fallback = facility.exactRoom(result);
+          if (fallback != null && fallback.id != match?.id) {
+            room = await repository.locateRoom(fallback);
+          }
         }
       } catch (_) {
         // The published building and floor remain useful without room geometry.
@@ -1057,7 +1070,8 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
                     : const [],
                 onBuildingSelected: _selectBuilding,
                 onRoomSelected: _selectRoom,
-                onSelectedRoomLongPress: ref.pref(PrefKey.showCampusMapRoomDetails)
+                onSelectedRoomLongPress:
+                    ref.pref(PrefKey.showCampusMapRoomDetails)
                     ? _showRoomDetails
                     : null,
                 onReady: () {

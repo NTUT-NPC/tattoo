@@ -665,26 +665,6 @@ class _Translations$campusMap$facility$en_US extends Translations$campusMap$faci
 	@override String get floorOnly => 'Map shows the floor only';
 	@override String get buildingOnly => 'Map shows the building only';
 	@override String pinGroup({required Object building, required Object count}) => '${building} · ${count} pickup points';
-	@override Map<String, String> get locations => {
-		'healthCenter': 'Health Services Office',
-		'engineeringOffice': 'College of Engineering Office',
-		'industrialManagementOffice': 'Industrial Engineering and Management Office',
-		'industrialDesignOffice': 'Industrial Design Office',
-		'designLobby': 'Elevator lobby locker',
-		'culturalVocationsPantry': 'Cultural Vocation Development pantry',
-		'innovationOffice': 'Innovation Frontier Institute Office',
-		'mechanicalEngineeringOffice': 'College of Mechanical and Electrical Engineering Office',
-		'electricalEngineeringOffice': 'College of Electrical Engineering and Computer Science Office',
-		'libraryDesk': 'Library service desk',
-		'aedNearElevator': 'By the elevator',
-		'aedNearTimeClock': 'By the time clock',
-		'aedHealthCenter': 'Health Services Office',
-		'aedCourtyard': 'Courtyard',
-		'aedEntrance': 'Entrance',
-		'aedPerformanceHall': 'Shih-Hsiung Gratitude Performing Arts Hall',
-		'aedNearAtm': 'By the ATM',
-		'aedMailroom': 'Mailroom',
-	};
 }
 
 // Path: preferences.startWithCourseTable
@@ -1411,24 +1391,6 @@ extension on TranslationsEnUs {
 			'campusMap.facility.floorOnly' => 'Map shows the floor only',
 			'campusMap.facility.buildingOnly' => 'Map shows the building only',
 			'campusMap.facility.pinGroup' => ({required Object building, required Object count}) => '${building} · ${count} pickup points',
-			'campusMap.facility.locations.healthCenter' => 'Health Services Office',
-			'campusMap.facility.locations.engineeringOffice' => 'College of Engineering Office',
-			'campusMap.facility.locations.industrialManagementOffice' => 'Industrial Engineering and Management Office',
-			'campusMap.facility.locations.industrialDesignOffice' => 'Industrial Design Office',
-			'campusMap.facility.locations.designLobby' => 'Elevator lobby locker',
-			'campusMap.facility.locations.culturalVocationsPantry' => 'Cultural Vocation Development pantry',
-			'campusMap.facility.locations.innovationOffice' => 'Innovation Frontier Institute Office',
-			'campusMap.facility.locations.mechanicalEngineeringOffice' => 'College of Mechanical and Electrical Engineering Office',
-			'campusMap.facility.locations.electricalEngineeringOffice' => 'College of Electrical Engineering and Computer Science Office',
-			'campusMap.facility.locations.libraryDesk' => 'Library service desk',
-			'campusMap.facility.locations.aedNearElevator' => 'By the elevator',
-			'campusMap.facility.locations.aedNearTimeClock' => 'By the time clock',
-			'campusMap.facility.locations.aedHealthCenter' => 'Health Services Office',
-			'campusMap.facility.locations.aedCourtyard' => 'Courtyard',
-			'campusMap.facility.locations.aedEntrance' => 'Entrance',
-			'campusMap.facility.locations.aedPerformanceHall' => 'Shih-Hsiung Gratitude Performing Arts Hall',
-			'campusMap.facility.locations.aedNearAtm' => 'By the ATM',
-			'campusMap.facility.locations.aedMailroom' => 'Mailroom',
 			'campusMap.campusNames."1"' => 'West Campus',
 			'campusMap.campusNames."2"' => 'East Campus',
 			'campusMap.campusNames."3"' => 'South Campus',
