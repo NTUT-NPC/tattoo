@@ -26,7 +26,7 @@ campusMap:
   title: 校園地圖
   selectBuilding: 選擇建築物
   search: 搜尋
-  searchHint: 建築、房名或房號（如三教303）
+  searchHint: 建築、房名或房號
   searchResults: 找到$count個地點
   searchSuggestions: 可能符合的地點
   searchBuilding: 建築物 · $code

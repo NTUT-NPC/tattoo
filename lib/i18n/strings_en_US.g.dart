@@ -103,7 +103,7 @@ class _Translations$campusMap$en_US extends Translations$campusMap$zh_TW {
 	@override String get title => 'Campus Map';
 	@override String get selectBuilding => 'Select a building';
 	@override String get search => 'Search';
-	@override String get searchHint => 'Building, room name or number (e.g. 3TB_303)';
+	@override String get searchHint => 'Building, room name or number';
 	@override String searchResults({required Object count}) => 'Found ${count} locations';
 	@override String get searchSuggestions => 'Suggested locations';
 	@override String searchBuilding({required Object code}) => 'Building · ${code}';
@@ -1304,7 +1304,7 @@ extension on TranslationsEnUs {
 			'campusMap.title' => 'Campus Map',
 			'campusMap.selectBuilding' => 'Select a building',
 			'campusMap.search' => 'Search',
-			'campusMap.searchHint' => 'Building, room name or number (e.g. 3TB_303)',
+			'campusMap.searchHint' => 'Building, room name or number',
 			'campusMap.searchResults' => ({required Object count}) => 'Found ${count} locations',
 			'campusMap.searchSuggestions' => 'Suggested locations',
 			'campusMap.searchBuilding' => ({required Object code}) => 'Building · ${code}',

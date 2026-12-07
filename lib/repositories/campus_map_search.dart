@@ -11,7 +11,11 @@ CampusMapSearchResult matchCampusMapPlaces(
       roomAliases =
       const {},
 }) {
-  final normalized = normalizeCampusMapSearchText(query);
+  // Preserve a separator between a numeric room and a following floor, e.g.
+  // `701 7F`; otherwise whitespace folding makes the two numbers ambiguous.
+  final normalized = normalizeCampusMapSearchText(
+    query.replaceAll(RegExp(r'(?<=[0-9０-９])\s+(?=[0-9０-９]+[fFｆＦ樓])'), '/'),
+  );
   if (normalized.isEmpty) return const CampusMapSearchResult([]);
 
   final exact = <(String, String?), CampusMapSearchMatch>{};
@@ -49,8 +53,17 @@ CampusMapSearchResult matchCampusMapPlaces(
   }
 
   for (final room in rooms) {
-    final parts = qualified[room.buildingCode];
-    if (parts == null) continue;
+    final qualifiedParts = qualified[room.buildingCode];
+    if (qualifiedParts == null) continue;
+    final parts = <String>{};
+    for (final part in qualifiedParts) {
+      final floorQuery = _floorQuery(part);
+      if (floorQuery == null) {
+        parts.add(part);
+      } else if (floorQuery.floor == room.floor.code.toLowerCase()) {
+        parts.add(floorQuery.term);
+      }
+    }
     final aliases =
         roomAliases[(
           building: room.buildingCode,
@@ -100,6 +113,26 @@ final _roomNumber = RegExp(r'^[a-z0-9-]*[0-9][a-z0-9-]*室?$');
 final _numericRoomNumber = RegExp(r'^0*([0-9]+)$');
 final _subroomNumber = RegExp(r'^([0-9]+)-[0-9]+$');
 final _whitespace = RegExp(r'\s+');
+final _floorPrefix = RegExp(r'^((?:b\d+(?:f|樓)|r\d+|\d+(?:f|樓|m)))[_/-]*(.+)$');
+final _floorSuffix = RegExp(
+  r'^(.+?)(?:[_/-]+|(?<=[^0-9]))((?:b\d+(?:f|樓)|r\d+|\d+(?:f|樓|m)))$',
+);
+
+({String floor, String term})? _floorQuery(String part) {
+  final prefix = _floorPrefix.firstMatch(part);
+  final suffix = prefix == null ? _floorSuffix.firstMatch(part) : null;
+  if (prefix == null && suffix == null) return null;
+  final floor = prefix?.group(1) ?? suffix!.group(2)!;
+  final term = prefix?.group(2) ?? suffix!.group(1)!;
+  final code = floor.endsWith('樓')
+      ? floor.startsWith('b')
+            ? floor.substring(0, floor.length - 1)
+            : '${floor.substring(0, floor.length - 1)}f'
+      : floor.startsWith('b') && floor.endsWith('f')
+      ? floor.substring(0, floor.length - 1)
+      : floor;
+  return (floor: code, term: _unwrap(term));
+}
 
 Set<String> _searchTerms(Iterable<String> values) => {
   for (final value in values) normalizeCampusMapSearchText(value),

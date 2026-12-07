@@ -26,7 +26,7 @@ campusMap:
   title: Campus Map
   selectBuilding: Select a building
   search: Search
-  searchHint: Building, room name or number (e.g. 3TB_303)
+  searchHint: Building, room name or number
   searchResults: Found $count locations
   searchSuggestions: Suggested locations
   searchBuilding: Building · $code

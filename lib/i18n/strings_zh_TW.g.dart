@@ -120,8 +120,8 @@ class Translations$campusMap$zh_TW {
 	/// zh-TW: '搜尋'
 	String get search => '搜尋';
 
-	/// zh-TW: '建築、房名或房號（如三教303）'
-	String get searchHint => '建築、房名或房號（如三教303）';
+	/// zh-TW: '建築、房名或房號'
+	String get searchHint => '建築、房名或房號';
 
 	/// zh-TW: '找到$count個地點'
 	String searchResults({required Object count}) => '找到${count}個地點';
@@ -2137,7 +2137,7 @@ extension on Translations {
 			'campusMap.title' => '校園地圖',
 			'campusMap.selectBuilding' => '選擇建築物',
 			'campusMap.search' => '搜尋',
-			'campusMap.searchHint' => '建築、房名或房號（如三教303）',
+			'campusMap.searchHint' => '建築、房名或房號',
 			'campusMap.searchResults' => ({required Object count}) => '找到${count}個地點',
 			'campusMap.searchSuggestions' => '可能符合的地點',
 			'campusMap.searchBuilding' => ({required Object code}) => '建築物 · ${code}',

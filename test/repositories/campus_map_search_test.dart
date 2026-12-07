@@ -212,6 +212,37 @@ void main() {
     expect(search('三教研發').matches, isEmpty);
   });
 
+  test('building-qualified floor narrows room names and numbers', () {
+    final seventh = _room('CB', '7F', '701', '門廳');
+    final first = _room('CB', '1F', '101', '門廳');
+    final another = _room('AD', '7F', '701', '門廳');
+    final spaces = [seventh, first, another];
+    for (final query in ['綜科 7F 門廳', '綜科 7樓 門廳', '綜科 門廳 7F', '７０１ ７Ｆ 綜科']) {
+      expect(
+        search(query, spaces: spaces).uniqueExactMatch?.room,
+        seventh,
+        reason: query,
+      );
+    }
+    expect(search('綜科 2F 門廳', spaces: spaces).matches, isEmpty);
+    expect(search('綜科 門廳', spaces: spaces).matches.map((m) => m.room), [
+      first,
+      seventh,
+    ]);
+    expect(search('宏裕 B2F 社團教室').uniqueExactMatch?.room, basement);
+    expect(search('宏裕 B2樓 社團教室').uniqueExactMatch?.room, basement);
+    expect(search('宏裕 B205').uniqueExactMatch?.room, basement);
+    final thirteenth = _room('AD', '13F', '1323', '辦公室');
+    final third = _room('AD', '3F', '323', '辦公室');
+    for (final query in ['行政 13F 辦公室', '行政 辦公室 13F', '行政 1323 13F']) {
+      expect(
+        search(query, spaces: [third, thirteenth]).uniqueExactMatch?.room,
+        thirteenth,
+        reason: query,
+      );
+    }
+  });
+
   test(
     'teacher-name fragments remain suggestions with one or multiple rooms',
     () {
