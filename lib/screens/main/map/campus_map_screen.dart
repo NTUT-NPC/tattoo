@@ -233,6 +233,26 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     });
   }
 
+  void _showRoomDetails(CampusMapRoom room) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.campusMap.roomDetails),
+        content: SingleChildScrollView(
+          child: SelectableText(
+            'ID: ${room.id}\n'
+            'Building: ${room.buildingCode} (${room.buildingName})\n'
+            'Floor: ${room.floor.code}\n'
+            'Layer: ${room.floor.layerName}\n'
+            'Name (zh): ${room.nameZh}\n'
+            'Name (en): ${room.nameEn}\n'
+            'Number: ${room.number}',
+          ),
+        ),
+      ),
+    );
+  }
+
   void _clearSelection() {
     _cameraAnimation.stop();
     _autoSelectTimer?.cancel();
@@ -551,6 +571,10 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
               selectedRoomId: _selectedRoom?.id,
               onBuildingSelected: _selectBuilding,
               onRoomSelected: _selectRoom,
+              onSelectedRoomLongPress:
+                  ref.pref(PrefKey.showCampusMapRoomDetails)
+                  ? _showRoomDetails
+                  : null,
               onReady: () {
                 _mapReady = true;
                 if (_pendingFocus case final polygons?) {

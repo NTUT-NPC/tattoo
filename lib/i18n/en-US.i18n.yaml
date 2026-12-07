@@ -36,6 +36,7 @@ campusMap:
   loadFailed: Map data could not be loaded. Check your connection and try again.
   refresh: Refresh map data
   resetOrientation: Reset map orientation
+  roomDetails: Space details
   campusNames(map):
     '1': West Campus
     '2': East Campus

@@ -151,6 +151,9 @@ class Translations$campusMap$zh_TW {
 	/// zh-TW: '回正地圖'
 	String get resetOrientation => '回正地圖';
 
+	/// zh-TW: '空間詳細資料'
+	String get roomDetails => '空間詳細資料';
+
 	Map<String, String> get campusNames => {
 		'1': '西校區',
 		'2': '東校區',
@@ -2206,6 +2209,7 @@ extension on Translations {
 			'campusMap.loadFailed' => '無法載入地圖資料，請檢查網路後重試。',
 			'campusMap.refresh' => '更新地圖資料',
 			'campusMap.resetOrientation' => '回正地圖',
+			'campusMap.roomDetails' => '空間詳細資料',
 			'campusMap.campusNames."1"' => '西校區',
 			'campusMap.campusNames."2"' => '東校區',
 			'campusMap.campusNames."3"' => '南側校區',
