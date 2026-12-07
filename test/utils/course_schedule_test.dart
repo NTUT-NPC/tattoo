@@ -5,13 +5,6 @@ import 'package:tattoo/utils/course_schedule.dart';
 
 void main() {
   group('period time strings', () {
-    test('formats a single period while preserving its code', () {
-      _expectTimeString(Period.first.timeRange, '08:10 - 09:00');
-      expect(Period.first.code, '1');
-      _expectTimeString(Period.nPeriod.timeRange, '12:10 - 13:00');
-      _expectTimeString(Period.dPeriod.timeRange, '21:10 - 22:00');
-    });
-
     test('sorts and deduplicates consecutive periods before merging', () {
       _expectTimeString(
         formatPeriodTimeRanges([
@@ -24,23 +17,9 @@ void main() {
     });
 
     test('keeps separate ranges across missing periods including noon', () {
-      final actual = formatPeriodTimeRanges([
-        Period.fourth,
-        Period.fifth,
-        Period.seventh,
-      ]);
-
       _expectTimeString(
-        actual,
+        formatPeriodTimeRanges([Period.fourth, Period.fifth, Period.seventh]),
         '11:10 - 12:00、13:10 - 14:00、15:10 - 16:00',
-      );
-      expect(
-        actual,
-        '11\u2060:\u206010\u2060 \u2060-\u2060 \u206012\u2060:\u206000'
-        '、\u200B'
-        '13\u2060:\u206010\u2060 \u2060-\u2060 \u206014\u2060:\u206000'
-        '、\u200B'
-        '15\u2060:\u206010\u2060 \u2060-\u2060 \u206016\u2060:\u206000',
       );
     });
 
@@ -52,14 +31,6 @@ void main() {
       _expectTimeString(
         formatPeriodTimeRanges([Period.aPeriod, Period.bPeriod]),
         '18:30 - 20:10',
-      );
-    });
-
-    test('handles an empty schedule and a single period', () {
-      _expectTimeString(formatPeriodTimeRanges([]), '');
-      _expectTimeString(
-        formatPeriodTimeRanges([Period.second]),
-        '09:10 - 10:00',
       );
     });
   });

@@ -43,10 +43,6 @@ CourseScheduleDateRange ntutSemesterDateRange({
 
 /// Official NTUT class times for each [Period].
 extension PeriodScheduleTime on Period {
-  /// The class time range in zero-padded `HH:mm - HH:mm` format.
-  String get timeRange =>
-      '${_formatScheduleTime(startTime)} - ${_formatScheduleTime(endTime)}';
-
   CourseScheduleTime get startTime => switch (this) {
     .first => (hour: 8, minute: 10),
     .second => (hour: 9, minute: 10),
