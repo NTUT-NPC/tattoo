@@ -107,27 +107,46 @@ final campusMapFacilityRoomsProvider = FutureProvider.autoDispose
       ref,
       category,
     ) async {
+      final repository = ref.watch(campusMapRepositoryProvider);
       final locations = category.locations
           .where(
             (location) =>
                 location.searchQuery != null || location.roomId != null,
           )
           .toList();
-      final results = await ref
-          .watch(campusMapRepositoryProvider)
-          .searchPlaceQueries([
-            for (final location in locations) location.searchQuery ?? '',
-          ]);
-      final repository = ref.read(campusMapRepositoryProvider);
-      final ids = locations.map((location) => location.roomId).nonNulls.toSet();
-      final roomsById = await repository.findRoomsById(ids);
-      return {
-        for (var i = 0; i < locations.length; i++)
-          locations[i]: ?locations[i].resolveRoom(
-            roomsById[locations[i].roomId],
-            results[i],
-          ),
+      // Cached rooms resolve verified IDs without a complete search index.
+      final cached = await repository.findRoomsById({
+        for (final location in locations) ?location.roomId,
+      });
+      final rooms = <CampusMapFacility, CampusMapRoom>{
+        for (final location in locations)
+          location: ?location.resolveRoom(cached[location.roomId], null),
       };
+      final unresolved = [
+        for (final location in locations)
+          if (!rooms.containsKey(location)) location,
+      ];
+      if (unresolved.isEmpty) return rooms;
+      final List<CampusMapSearchResult> results;
+      try {
+        results = await repository.searchPlaceQueries([
+          for (final location in unresolved) location.searchQuery ?? '',
+        ]);
+      } catch (_) {
+        if (rooms.isEmpty) rethrow;
+        return rooms;
+      }
+      // The search may have refreshed the index with the remaining IDs.
+      final roomsById = await repository.findRoomsById({
+        for (final location in unresolved) ?location.roomId,
+      });
+      for (final (i, location) in unresolved.indexed) {
+        if (location.resolveRoom(roomsById[location.roomId], results[i])
+            case final room?) {
+          rooms[location] = room;
+        }
+      }
+      return rooms;
     });
 
 class CampusMapFacilityList extends StatelessWidget {

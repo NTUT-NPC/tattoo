@@ -40,7 +40,7 @@ class CampusMapFacility {
 
   CampusMapRoom? resolveRoom(
     CampusMapRoom? identified,
-    CampusMapSearchResult result,
+    CampusMapSearchResult? result,
   ) {
     if (identified != null &&
         identified.id == roomId &&
@@ -48,6 +48,6 @@ class CampusMapFacility {
         identified.floor.code == floorCode) {
       return identified;
     }
-    return searchQuery == null ? null : exactRoom(result);
+    return searchQuery == null || result == null ? null : exactRoom(result);
   }
 }

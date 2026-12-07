@@ -1,6 +1,33 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tattoo/models/campus_map.dart';
+import 'package:tattoo/repositories/campus_map_repository.dart';
 import 'package:tattoo/screens/main/map/campus_map_facilities.dart';
+
+class _FakeCampusMapRepository implements CampusMapRepository {
+  _FakeCampusMapRepository(this.rooms, {this.searchError});
+
+  final Map<String, CampusMapRoom> rooms;
+  final Object? searchError;
+  final searchedQueries = <List<String>>[];
+
+  @override
+  Future<Map<String, CampusMapRoom>> findRoomsById(Set<String> ids) async => {
+    for (final id in ids) id: ?rooms[id],
+  };
+
+  @override
+  Future<List<CampusMapSearchResult>> searchPlaceQueries(
+    List<String> queries,
+  ) async {
+    searchedQueries.add(queries);
+    if (searchError case final error?) throw error;
+    return [for (final _ in queries) const CampusMapSearchResult([])];
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   const facility = CampusMapFacility(
@@ -65,4 +92,69 @@ void main() {
       );
     },
   );
+
+  group('campusMapFacilityRoomsProvider', () {
+    Future<Map<CampusMapFacility, CampusMapRoom>> resolve(
+      _FakeCampusMapRepository repository,
+    ) {
+      final container = ProviderContainer(
+        overrides: [campusMapRepositoryProvider.overrideWithValue(repository)],
+        retry: (_, _) => null,
+      );
+      addTearDown(container.dispose);
+      final category = CampusMapFacilityCategory.periodProducts;
+      // Keep the auto-dispose provider alive until its future completes.
+      container.listen(campusMapFacilityRoomsProvider(category), (_, _) {});
+      return container.read(campusMapFacilityRoomsProvider(category).future);
+    }
+
+    test('resolves cached room IDs when the search index fails', () async {
+      final locations = CampusMapFacilityCategory.periodProducts.locations
+          .where((location) => location.roomId != null)
+          .toList();
+      final cached = {
+        for (final location in locations)
+          location.roomId!: CampusMapRoom(
+            id: location.roomId!,
+            buildingCode: location.buildingCode,
+            buildingName: '',
+            floor: CampusMapFloor(
+              layerName: 'gis_room:${location.buildingCode}',
+              code: location.floorCode,
+            ),
+            nameZh: location.nameZh,
+            nameEn: '',
+            number: '',
+          ),
+      };
+      final repository = _FakeCampusMapRepository(
+        {cached.keys.first: cached.values.first},
+        searchError: Exception('index unavailable'),
+      );
+
+      final rooms = await resolve(repository);
+
+      expect(rooms, {locations.first: same(cached.values.first)});
+      expect(
+        repository.searchedQueries.single,
+        hasLength(
+          CampusMapFacilityCategory.periodProducts.locations
+                  .where(
+                    (location) =>
+                        location.roomId != null || location.searchQuery != null,
+                  )
+                  .length -
+              1,
+        ),
+      );
+    });
+
+    test('reports a search failure when no room ID is cached', () async {
+      final repository = _FakeCampusMapRepository(
+        const {},
+        searchError: Exception('index unavailable'),
+      );
+      await expectLater(resolve(repository), throwsException);
+    });
+  });
 }
