@@ -12,9 +12,14 @@ CampusMapSearchResult matchCampusMapPlaces(
       const {},
 }) {
   // Preserve a separator between a numeric room and a following floor, e.g.
-  // `701 7F`; otherwise whitespace folding makes the two numbers ambiguous.
+  // `701 7F` or `B205 B2F`; otherwise whitespace folding makes them ambiguous.
   final normalized = normalizeCampusMapSearchText(
-    query.replaceAll(RegExp(r'(?<=[0-9０-９])\s+(?=[0-9０-９]+[fFｆＦ樓])'), '/'),
+    query.replaceAll(
+      RegExp(
+        r'(?<=[0-9０-９])\s+(?=(?:[bBｂＢ][0-9０-９]+[fFｆＦ樓]|[rRｒＲ][0-9０-９]+|[0-9０-９]+[fFｆＦ樓mMｍＭ]))',
+      ),
+      '/',
+    ),
   );
   if (normalized.isEmpty) return const CampusMapSearchResult([]);
 

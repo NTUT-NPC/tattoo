@@ -243,6 +243,20 @@ void main() {
     }
   });
 
+  test('basement floor after a room number preserves the boundary', () {
+    for (final query in [
+      '宏裕 B205 B2F',
+      '宏裕 B205 B2樓',
+      '宏裕 Ｂ２０５ Ｂ２Ｆ',
+      'B205 B2F 宏裕',
+      '宏裕 B2F B205',
+    ]) {
+      expect(search(query).uniqueExactMatch?.room, basement, reason: query);
+    }
+    expect(search('宏裕 B205 B1F').matches, isEmpty);
+    expect(search('宏裕 B205').uniqueExactMatch?.room, basement);
+  });
+
   test(
     'teacher-name fragments remain suggestions with one or multiple rooms',
     () {
