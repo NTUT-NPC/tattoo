@@ -638,7 +638,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     setState(() => _busy = true);
     CampusMapRoom? match;
     CampusMapRoom? room;
-    if (facility.roomName != null || facility.roomId != null) {
+    if (facility.searchQuery != null || facility.roomId != null) {
       try {
         final matches = await ref.read(
           campusMapFacilityRoomsProvider(category).future,
@@ -651,10 +651,10 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
         if (room == null &&
             facility.roomId != null &&
             match?.id == facility.roomId &&
-            facility.roomName != null) {
+            facility.searchQuery != null) {
           final repository = ref.read(campusMapRepositoryProvider);
           final result = await repository.searchPlaces(
-            '${facility.buildingCode} ${facility.roomName}',
+            facility.searchQuery!,
           );
           final fallback = facility.exactRoom(result);
           if (fallback != null && fallback.id != match?.id) {

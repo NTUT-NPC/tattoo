@@ -4,12 +4,11 @@ import 'package:tattoo/screens/main/map/campus_map_facilities.dart';
 
 void main() {
   const facility = CampusMapFacility(
-    ('辦公室', null),
-    'A1T',
-    '2F',
+    nameZh: '辦公室',
+    buildingCode: 'A1T',
+    floorCode: '2F',
     roomId: 'A1T_2F.10',
-    roomName: '辦公室',
-    roomNumber: '205',
+    searchQuery: '第一教學大樓 辦公室',
   );
   CampusMapRoom room(
     String id, {
@@ -54,11 +53,14 @@ void main() {
   });
 
   test(
-    'rejects an ID in the wrong building and mismatched fallback number',
+    'rejects an ID and fallback in the wrong building',
     () {
       final wrong = room('A1T_2F.10', building: 'A2T');
       expect(
-        facility.resolveRoom(wrong, result([room('A1T_2F.11', number: '206')])),
+        facility.resolveRoom(
+          wrong,
+          result([room('A2T_2F.11', building: 'A2T')]),
+        ),
         isNull,
       );
     },
