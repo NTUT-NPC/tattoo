@@ -996,7 +996,8 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
             onClearGroup: _facilityGroup == null
                 ? null
                 : () => _showFacilityGroup(null),
-            selectedRow: selectedRow,
+            rowKeyOf: (facility) =>
+                _facilityRowKeys.putIfAbsent(facility, GlobalKey.new),
             selectedLocation: selectedFacility,
             onSelected: (facility) {
               if (buildingsByCode[facility.buildingCode] case final building?) {

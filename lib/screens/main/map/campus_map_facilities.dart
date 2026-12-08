@@ -156,7 +156,7 @@ class CampusMapFacilityList extends StatelessWidget {
     required this.buildings,
     required this.roomMatches,
     required this.selectedLocation,
-    required this.selectedRow,
+    required this.rowKeyOf,
     required this.onSelected,
     required this.onRetry,
     this.group,
@@ -167,7 +167,9 @@ class CampusMapFacilityList extends StatelessWidget {
   final Map<String, CampusMapBuilding> buildings;
   final AsyncValue<Map<CampusMapFacility, CampusMapRoom>> roomMatches;
   final CampusMapFacility? selectedLocation;
-  final GlobalKey? selectedRow;
+  // Every row keeps its own key so selecting one doesn't recreate its
+  // ListTile and cancel the tap splash.
+  final GlobalKey Function(CampusMapFacility) rowKeyOf;
   final ValueChanged<CampusMapFacility> onSelected;
   final VoidCallback onRetry;
   final CampusMapBuilding? group;
@@ -244,7 +246,7 @@ class CampusMapFacilityList extends StatelessWidget {
       location.floorCode,
     ].join(' · ').spaced;
     return ListTile(
-      key: location == selectedLocation ? selectedRow : null,
+      key: rowKeyOf(location),
       leading: const Icon(Icons.location_on_outlined),
       title: Text(location.label),
       subtitle: Text(mapDetail == null ? address : '$address\n$mapDetail'),
