@@ -148,10 +148,55 @@ void main() {
       expect(secureStorage['password'], 'password');
     });
 
+    test(
+      'login refreshes the student profile using the fresh session',
+      () async {
+        final finishSso = Completer<void>();
+        portalService.onSso = (_) => finishSso.future;
+        portalService.loginResult = (
+          name: 'Portal name',
+          avatarFilename: null,
+          email: null,
+          passwordExpiresInDays: null,
+        );
+
+        final user = await repository.login('111360109', 'password');
+        expect(user.nameZh, 'Portal name');
+        expect(user.fetchedAt, isNull);
+        expect(portalService.ssoCalls, [
+          PortalServiceCode.studentQueryService.code,
+        ]);
+
+        final refresh = repository.refreshUser();
+        await repository.getLocalUser();
+        finishSso.complete();
+        await refresh;
+
+        final updated = await repository.getLocalUser();
+        expect(updated?.nameZh, '王大同');
+        expect(updated?.nameEn, 'Da-Tong Wang');
+        expect(updated?.fetchedAt, isNotNull);
+        expect(portalService.loginCalls, hasLength(1));
+        expect(portalService.ssoCalls, [
+          PortalServiceCode.studentQueryService.code,
+        ]);
+      },
+    );
+
     group('withAuth SSO', () {
-      test('preserves a single SSO network error', () async {
+      setUp(() async {
         await repository.login('111360109', 'password');
+        await database
+            .select(database.users)
+            .watchSingle()
+            .firstWhere(
+              (user) => user.fetchedAt != null,
+            );
+        portalService.ssoCalls.clear();
         portalService.loginCalls.clear();
+      });
+
+      test('preserves a single SSO network error', () async {
         final networkError = DioException.connectionError(
           requestOptions: RequestOptions(path: 'ssoIndex.do'),
           reason: 'network unavailable',
@@ -175,8 +220,6 @@ void main() {
       });
 
       test('preserves a network error from parallel SSO', () async {
-        await repository.login('111360109', 'password');
-        portalService.loginCalls.clear();
         final courseSso = Completer<void>();
         final iSchoolPlusSso = Completer<void>();
         final bothStarted = Completer<void>();
@@ -218,7 +261,6 @@ void main() {
       });
 
       test('coalesces concurrent SSO for the same service', () async {
-        await repository.login('111360109', 'password');
         final ssoStarted = Completer<void>();
         final finishSso = Completer<void>();
         portalService.onSso = (_) {
@@ -247,8 +289,6 @@ void main() {
       test(
         'keeps a newer SSO in flight after reauthentication clears the old one',
         () async {
-          await repository.login('111360109', 'password');
-
           final firstSso = Completer<void>();
           final secondSso = Completer<void>();
           final secondSsoStarted = Completer<void>();
@@ -333,8 +373,6 @@ void main() {
       );
 
       test('caches a successful SSO for later calls', () async {
-        await repository.login('111360109', 'password');
-
         expect(
           await repository.withAuth(() async => 'first', sso: [.courseService]),
           'first',
@@ -351,8 +389,6 @@ void main() {
       });
 
       test('still re-authenticates after an expired SSO session', () async {
-        await repository.login('111360109', 'password');
-        portalService.loginCalls.clear();
         var ssoAttempts = 0;
         portalService.onSso = (_) async {
           ssoAttempts++;
