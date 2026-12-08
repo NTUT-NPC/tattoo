@@ -28,8 +28,8 @@ class CourseDetailInfoCard extends StatelessWidget {
           ),
         )
         .nonNulls
-        .map((name) => name.characters.join('\u{2060}'))
-        .join('、\u{200B}'); // Prevent line breaks within teacher names.
+        .map((name) => name.characters.join('\u2060'))
+        .join('、\u200B'); // Prevent line breaks within teacher names.
     final classes = detail.classes
         .map(
           (courseClass) => _normalizedText(

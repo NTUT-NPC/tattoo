@@ -79,7 +79,7 @@ extension PeriodScheduleTime on Period {
 }
 
 String _formatScheduleTime(CourseScheduleTime time) =>
-    '${time.hour.toString().padLeft(2, '0')}\u{2060}:\u{2060}'
+    '${time.hour.toString().padLeft(2, '0')}\u2060:\u2060'
     '${time.minute.toString().padLeft(2, '0')}';
 
 String _formatScheduleTimeRange(Period start, Period end) =>
@@ -108,7 +108,7 @@ String formatPeriodTimeRanges(Iterable<Period> periods) {
     }
   }
   ranges.add(_formatScheduleTimeRange(start, end));
-  return ranges.join('、\u{200B}'); // Prevent line breaks within time ranges.
+  return ranges.join('、\u200B'); // Prevent line breaks within time ranges.
 }
 
 /// Returns the final period occupied by a merged course-table cell.
