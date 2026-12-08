@@ -56,6 +56,8 @@ class NtutPortalService implements PortalService {
       };
   }
 
+  static bool _isTrue(Object? value) => value == true || value == 'true';
+
   @override
   Future<UserDto> login(String username, String password) async {
     final response = await _portalDio.post(
@@ -69,14 +71,18 @@ class NtutPortalService implements PortalService {
     );
 
     final body = jsonDecode(response.data);
-    if (!body['success']) {
+    // Portal can return success: true with resetPwd: true and omit the user data.
+    if (_isTrue(body['resetPwd'])) {
+      throw const LoginException(.passwordExpired);
+    }
+
+    if (!_isTrue(body['success'])) {
       final String? errorMsg = body['errorMsg'];
-      final bool resetPwd = body['resetPwd'] ?? false;
       throw LoginException(
         switch (errorMsg) {
           final msg? when msg.contains('密碼錯誤') => .wrongCredentials,
           final msg? when msg.contains('已被鎖住') => .accountLocked,
-          final msg? when msg.contains('密碼已過期') && resetPwd => .passwordExpired,
+          final msg? when msg.contains('密碼已過期') => .passwordExpired,
           final msg? when msg.contains('驗證手機') => .mobileVerificationRequired,
           _ => .unknown,
         },
@@ -103,33 +109,27 @@ class NtutPortalService implements PortalService {
 
   @override
   Future<void> changePassword({
+    required String currentPassword,
     required String newPassword,
-    String? currentPassword,
-    bool isExpired = false,
   }) async {
     final response = await _portalDio.post(
-      !isExpired ? 'passwordMdy.do' : 'passwordFirstMdy.do',
-      // TODO: Move credentials to form data
-      queryParameters: !isExpired
-          ? {
-              "oldPassword": currentPassword,
-              "userPassword": newPassword,
-              "pwdForceMdy": "profile",
-            }
-          : null,
-      data: isExpired
-          ? {
-              'pwdForceMdy': 'expired',
-              'userPassword': newPassword,
-              'confirmPassword': newPassword,
-            }
-          : null,
+      'passwordMdy.do',
+      data: {
+        'oldPassword': currentPassword,
+        'userPassword': newPassword,
+        'pwdForceMdy': 'profile',
+      },
+      options: Options(
+        contentType: Headers.formUrlEncodedContentType,
+        responseType: .plain,
+        extra: {RedirectInterceptor.followRedirects: false},
+      ),
     );
 
     final body = jsonDecode(response.data);
 
     // API returns "success": "false" on failure (note the string "false")
-    if (body['success'] != true) {
+    if (!_isTrue(body['success'])) {
       throw Exception(
         body['returnMsg'] ?? 'Password change failed. Please try again.',
       );

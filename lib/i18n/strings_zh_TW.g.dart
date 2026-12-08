@@ -883,12 +883,6 @@ class Translations$changePassword$zh_TW {
 	/// zh-TW: '變更密碼'
 	String get title => '變更密碼';
 
-	/// zh-TW: '變更過期密碼'
-	String get titleExpired => '變更過期密碼';
-
-	/// zh-TW: '您的密碼已過期，請設定新密碼以繼續使用。'
-	String get expiredNotice => '您的密碼已過期，請設定新密碼以繼續使用。';
-
 	/// zh-TW: '目前密碼'
 	String get currentPassword => '目前密碼';
 
@@ -903,6 +897,9 @@ class Translations$changePassword$zh_TW {
 
 	/// zh-TW: '密碼變更成功'
 	String get success => '密碼變更成功';
+
+	/// zh-TW: '密碼已變更，請使用新密碼登入'
+	String get signInWithNewPassword => '密碼已變更，請使用新密碼登入';
 
 	late final Translations$changePassword$errors$zh_TW errors = Translations$changePassword$errors$zh_TW.internal(_root);
 }
@@ -2560,13 +2557,12 @@ extension on Translations {
 			'regedit.status.remoteOverride' => '強制覆寫（遠端）',
 			'regedit.invalidInput' => '輸入格式錯誤',
 			'changePassword.title' => '變更密碼',
-			'changePassword.titleExpired' => '變更過期密碼',
-			'changePassword.expiredNotice' => '您的密碼已過期，請設定新密碼以繼續使用。',
 			'changePassword.currentPassword' => '目前密碼',
 			'changePassword.newPassword' => '新密碼',
 			'changePassword.confirmPassword' => '確認新密碼',
 			'changePassword.submit' => '變更密碼',
 			'changePassword.success' => '密碼變更成功',
+			'changePassword.signInWithNewPassword' => '密碼已變更，請使用新密碼登入',
 			'changePassword.errors.emptyFields' => '請填寫所有欄位',
 			'changePassword.errors.mismatch' => '兩次輸入的密碼不一致',
 			'changePassword.errors.failed' => ({required Object error}) => '變更密碼失敗：${error}',

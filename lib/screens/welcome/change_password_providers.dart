@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:riverpod/riverpod.dart';
-import 'package:tattoo/database/database.dart';
 import 'package:tattoo/i18n/strings.g.dart';
+import 'package:tattoo/models/login_exception.dart';
 import 'package:tattoo/repositories/auth_repository.dart';
-import 'package:tattoo/screens/main/user_providers.dart';
 
 class ChangePasswordState {
   final bool isLoading;
@@ -88,63 +85,25 @@ class ChangePasswordNotifier extends Notifier<ChangePasswordState> {
     required String currentPassword,
     required String newPassword,
     required String confirmPassword,
-    required bool isExpired,
-    required String? username,
+    String? loginUsername,
   }) async {
-    // 1. Basic empty check
-    if (!isExpired && currentPassword.isEmpty) {
-      state = state.copyWith(
-        errorMessage: t.changePassword.errors.emptyFields,
-        currentHasError: true,
-      );
-      return false;
-    }
+    if (state.isLoading) return false;
 
-    if (newPassword.isEmpty || confirmPassword.isEmpty) {
-      state = state.copyWith(
+    if (currentPassword.isEmpty ||
+        newPassword.isEmpty ||
+        confirmPassword.isEmpty) {
+      state = ChangePasswordState(
         errorMessage: t.changePassword.errors.emptyFields,
+        currentHasError: currentPassword.isEmpty,
         newHasError: newPassword.isEmpty,
         confirmHasError: confirmPassword.isEmpty,
       );
       return false;
     }
 
-    // 2. Mismatch check
     if (newPassword != confirmPassword) {
-      state = state.copyWith(
+      state = ChangePasswordState(
         errorMessage: t.changePassword.errors.mismatch,
-        newHasError: true,
-        confirmHasError: true,
-      );
-      return false;
-    }
-
-    if (isExpired && (username == null || username.trim().isEmpty)) {
-      state = state.copyWith(
-        errorMessage: t.changePassword.errors.failed(
-          error: 'Student ID is missing',
-        ),
-        newHasError: true,
-      );
-      return false;
-    }
-
-    // Determine the student ID for similarity validation
-    String? studentId = username;
-    if (!isExpired) {
-      var user = ref.read(userProfileProvider).value;
-      if (user == null) {
-        final db = ref.read(databaseProvider);
-        user = await db.select(db.users).getSingleOrNull();
-      }
-      studentId = user?.studentId;
-    }
-
-    // 3. Complexity & Similarity Validation
-    final validationError = _validatePasswordRules(newPassword, studentId);
-    if (validationError != null) {
-      state = state.copyWith(
-        errorMessage: validationError,
         newHasError: true,
         confirmHasError: true,
       );
@@ -153,7 +112,6 @@ class ChangePasswordNotifier extends Notifier<ChangePasswordState> {
 
     state = state.copyWith(
       isLoading: true,
-      errorMessage: null,
       currentHasError: false,
       newHasError: false,
       confirmHasError: false,
@@ -161,18 +119,29 @@ class ChangePasswordNotifier extends Notifier<ChangePasswordState> {
 
     try {
       final authRepo = ref.read(authRepositoryProvider);
-      if (isExpired) {
-        await authRepo.changeExpiredPassword(username!, newPassword);
-      } else {
-        await authRepo.changePassword(currentPassword, newPassword);
+      final studentId =
+          loginUsername ?? (await authRepo.getLocalUser())?.studentId;
+      if (_validatePasswordRules(newPassword, studentId) case final error?) {
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: error,
+          newHasError: true,
+          confirmHasError: true,
+        );
+        return false;
       }
+      await authRepo.changePassword(
+        currentPassword,
+        newPassword,
+        loginUsername: loginUsername,
+      );
       state = state.copyWith(isLoading: false);
       return true;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
         errorMessage: t.changePassword.errors.failed(error: _errorMessageOf(e)),
-        currentHasError: !isExpired,
+        currentHasError: true,
         newHasError: true,
         confirmHasError: true,
       );
@@ -181,6 +150,9 @@ class ChangePasswordNotifier extends Notifier<ChangePasswordState> {
   }
 
   String _errorMessageOf(Object e) {
+    if (e case LoginException(failure: .wrongCredentials)) {
+      return t.changePassword.errors.server.authFailed;
+    }
     final str = e.toString();
     final cleanMsg = str.startsWith('Exception: ')
         ? str.substring('Exception: '.length)
