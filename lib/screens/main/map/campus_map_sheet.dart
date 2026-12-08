@@ -463,6 +463,11 @@ class _BrowseSheetOffset implements SheetOffset {
     final fallback =
         (expandOnShortScreen ? CampusMapSheet.full : CampusMapSheet.compact)
             .resolve(layout);
+    // The snap grid offers only compact and full without a half stop, so a
+    // blend toward half could settle on compact instead of the fallback.
+    if (expandOnShortScreen && !CampusMapSheet._hasHalf(layout)) {
+      return fallback;
+    }
     final half = CampusMapSheet._half(layout);
     return fallback + (half - fallback) * CampusMapSheet._halfWeight(layout);
   }
