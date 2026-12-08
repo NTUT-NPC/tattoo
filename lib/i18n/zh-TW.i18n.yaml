@@ -26,14 +26,21 @@ campusMap:
   title: 校園地圖
   selectBuilding: 選擇建築物
   search: 搜尋
-  searchHint: 教室名稱或編號（如A1T101）
-  searchResults: 找到$count個空間
-  noResults: 找不到符合的教室或空間，請試試其他名稱或編號。
+  searchHint: 建築、房名或房號
+  searchResults: 找到$count個地點
+  searchSuggestions: 可能符合的地點
+  searchBuilding: 建築物 · $code
+  noResults: 找不到符合的地點，請試試其他名稱或編號。
   searchFailed: 無法完成搜尋，請檢查網路後重試。
-  locationUnavailable: 目前沒有此空間的位置資料。
+  locationUnavailable: 目前沒有此地點的位置資料。
   loadFailed: 無法載入地圖資料，請檢查網路後重試。
   refresh: 更新地圖資料
   resetOrientation: 回正地圖
+  roomDetails: 空間詳細資料
+  copyId: 複製ID
+  copyDetails: 複製完整資訊
+  copyDart: 複製Dart物件
+  close: 關閉
   campusNames(map):
     '1': 西校區
     '2': 東校區
@@ -103,6 +110,8 @@ general:
   notLoggedIn: 未登入
   copy: 複製
   copied: 已複製
+  copiedToClipboard: 已複製到剪貼簿
+  copyToClipboardFailed: 複製到剪貼簿失敗
   back: 返回
   ok: 確定
   cancel: 取消
@@ -279,6 +288,25 @@ courseTable:
     thursday: 星期四
     friday: 星期五
     saturday: 星期六
+courseDetail:
+  infoCard:
+    teacher: 老師
+    classes: 班級
+    period: 上課時間
+    credits: 學分
+    hours: 時數
+    phase: 階段
+    type: 類型
+    typeDescription: |-
+      ○ 系共同必修
+      △ 校共同必修
+      ☆ 共同選修
+      ● 系專業必修
+      ▲ 校專業必修
+      ★ 專業選修
+    classroom: 教室
+    findClassroomComingSoon: 尋找教室功能即將推出
+    findClassroomOnMap: 在地圖上尋找教室
 iSchoolPlus:
   network:
     loadingNetworkHint: i學園功能需要使用學校網路。

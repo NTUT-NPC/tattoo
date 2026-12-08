@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tattoo/screens/main/map/campus_map_tile_provider.dart';
 import 'package:tattoo/services/map/campus_map_service.dart';
 import 'package:tattoo/services/map/ntut_campus_map_service.dart';
 
@@ -9,6 +11,30 @@ const _campusMapTimeout = Timeout(Duration(minutes: 3));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'OSM tiles load through the tile HTTP client with cache metadata',
+    () async {
+      await HttpOverrides.runWithHttpOverrides(() async {
+        final client = CampusMapTileProvider.createHttpClient();
+        try {
+          final response = await client.get(
+            Uri.parse('https://tile.openstreetmap.org/0/0/0.png'),
+            headers: {'User-Agent': 'flutter_map (club.ntut.tattoo)'},
+          );
+          expect(response.statusCode, 200);
+          expect(response.headers['content-type'], contains('image/png'));
+          expect(response.headers['cache-control'], isNotEmpty);
+          final image = await decodeImageFromList(response.bodyBytes);
+          image.dispose();
+        } finally {
+          client.close();
+        }
+      }, _RealHttpOverrides());
+    },
+    skip: !_runCampusMapIntegration,
+    timeout: _campusMapTimeout,
+  );
 
   test(
     'validated public GeoServer supports catalog, floor, and metadata index requests',

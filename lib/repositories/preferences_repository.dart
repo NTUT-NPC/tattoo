@@ -91,6 +91,10 @@ enum PrefKey<T> {
 
   /// Whether the campus map building menu lists buildings hidden from the map.
   showAllCampusMapBuildings<bool>(.boolean, false),
+
+  /// Enables the selected campus map room's long-press details dialog.
+  showCampusMapRoomDetails<bool>(.boolean, false),
+  
   /// Whether I-School Plus materials are shown in course details.
   showCourseMaterials<bool>(.boolean, true),
 

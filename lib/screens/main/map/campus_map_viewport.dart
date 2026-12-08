@@ -24,6 +24,7 @@ class CampusMapViewport extends StatefulWidget {
     required this.selectedRoomId,
     required this.onBuildingSelected,
     required this.onRoomSelected,
+    this.onSelectedRoomLongPress,
     required this.onReady,
     required this.onSelectionCleared,
     required this.onUserCameraChanged,
@@ -43,6 +44,7 @@ class CampusMapViewport extends StatefulWidget {
   final String? selectedRoomId;
   final ValueChanged<CampusMapBuilding> onBuildingSelected;
   final ValueChanged<CampusMapRoom> onRoomSelected;
+  final ValueChanged<CampusMapRoom>? onSelectedRoomLongPress;
   final VoidCallback onReady;
   final VoidCallback onSelectionCleared;
   final ValueChanged<MapCamera> onUserCameraChanged;
@@ -137,6 +139,14 @@ class _CampusMapViewportState extends State<CampusMapViewport> {
               widget.onRoomSelected(room);
             }
           },
+          onLongPress: widget.onSelectedRoomLongPress == null
+              ? null
+              : () {
+                  if (_roomHits.value?.hitValues.firstOrNull case final room?
+                      when room.id == widget.selectedRoomId) {
+                    widget.onSelectedRoomLongPress?.call(room);
+                  }
+                },
           child: PolygonLayer<CampusMapRoom>(
             hitNotifier: _roomHits,
             polygons: [
