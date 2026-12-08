@@ -305,8 +305,13 @@ class _InfoField extends StatelessWidget {
 Widget courseDetailInfoCardPreview() => WidgetPreviewFrame(
   child: CourseDetailInfoCard(
     detail: (
-      semesterYear: 114,
-      semesterTerm: 1,
+      semester: const Semester(
+        id: 1,
+        year: 114,
+        term: 1,
+        inCourseSemesterList: true,
+        inScoreSemesterList: false,
+      ),
       overview: CourseOfferingOverview(
         id: 1,
         semester: 1,

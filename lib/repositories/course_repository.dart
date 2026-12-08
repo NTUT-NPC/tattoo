@@ -27,8 +27,7 @@ import 'package:tattoo/utils/localized.dart';
 /// additional fields on this record.
 typedef CourseOfferingDetail = ({
   CourseOfferingOverview overview,
-  int semesterYear,
-  int semesterTerm,
+  Semester semester,
   List<
     ({
       DayOfWeek day,
@@ -838,8 +837,7 @@ class CourseRepository {
 
       return (
         overview: overview,
-        semesterYear: semester.year,
-        semesterTerm: semester.term,
+        semester: semester,
         schedule: schedule,
         teachers: teachers,
         classes: classes,
@@ -859,8 +857,7 @@ class CourseRepository {
 
     final schedule = dto.schedule;
     return (
-      semesterYear: semester.year,
-      semesterTerm: semester.term,
+      semester: semester,
       // TODO: sentinel id because the offering itself is not persisted, so it
       // has no row to report. No caller reads `overview.id` — give
       // CourseOfferingDetail a DTO-backed variant if that stops being true.

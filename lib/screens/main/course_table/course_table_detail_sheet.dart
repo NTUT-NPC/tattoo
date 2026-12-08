@@ -318,7 +318,7 @@ class _CourseDetailContent extends ConsumerWidget {
                 ),
                 children: [
                   Text(
-                    '${detail.semesterYear}-${detail.semesterTerm}',
+                    '${detail.semester.year}-${detail.semester.term}',
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
