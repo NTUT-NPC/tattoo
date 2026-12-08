@@ -276,16 +276,22 @@ class _CampusMapSheetState extends State<CampusMapSheet> {
           physics: CampusMapSheet._physics,
           initialOffset: widget.initialOffset,
           snapGrid: const _CampusMapSnapGrid(),
-          decoration: MaterialSheetDecoration(
+          // smooth_sheets' MaterialSheetDecoration wraps flutter/material's
+          // Material, which material_ui widgets (e.g. ListTile) can't find as
+          // an ink ancestor. Provide a material_ui Material instead.
+          decoration: SheetDecorationBuilder(
             size: SheetSize.stretch,
-            color:
-                theme.bottomSheetTheme.backgroundColor ??
-                theme.colorScheme.surface,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            builder: (context, child) => Material(
+              color:
+                  theme.bottomSheetTheme.backgroundColor ??
+                  theme.colorScheme.surface,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              elevation: 4,
+              clipBehavior: .antiAlias,
+              child: child,
             ),
-            elevation: 4,
-            clipBehavior: .antiAlias,
           ),
           child: LayoutBuilder(
             builder: (context, constraints) => Column(
