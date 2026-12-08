@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:tattoo/models/campus_map.dart';
 import 'package:tattoo/repositories/campus_map_repository.dart';
 import 'package:tattoo/repositories/preferences_repository.dart';
 import 'package:tattoo/screens/main/map/campus_map_screen.dart';
+import 'package:tattoo/screens/main/map/campus_map_sheet.dart';
 import 'package:tattoo/screens/main/map/campus_map_viewport.dart';
 import 'package:tattoo/screens/main/profile/preference_providers.dart';
 
@@ -70,9 +73,29 @@ void main() {
     expect(find.text('Test Hall'), findsOneWidget);
     expect(find.byTooltip(t.campusMap.shareSpace), findsNothing);
   });
+
+  testWidgets('opening search cancels an in-flight shared-space lookup', (
+    tester,
+  ) async {
+    final lookup = Completer<CampusMapRoom?>();
+    final repository = _Repository()..pendingLookup = lookup.future;
+    await _openLink(tester, repository, settle: false);
+
+    await tester.tap(find.byTooltip(t.campusMap.search));
+    await tester.pump();
+    lookup.complete(_room);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CampusMapSheet), findsOneWidget);
+    expect(find.byTooltip(t.campusMap.shareSpace), findsNothing);
+  });
 }
 
-Future<void> _openLink(WidgetTester tester, _Repository repository) async {
+Future<void> _openLink(
+  WidgetTester tester,
+  _Repository repository, {
+  bool settle = true,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -91,11 +114,12 @@ Future<void> _openLink(WidgetTester tester, _Repository repository) async {
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }
 
 class _Repository extends Fake implements CampusMapRepository {
   bool online = false;
+  Future<CampusMapRoom?>? pendingLookup;
 
   @override
   List<CampusMapCampus> get campuses => [];
@@ -112,6 +136,7 @@ class _Repository extends Fake implements CampusMapRepository {
 
   @override
   Future<CampusMapRoom?> locateSharedSpace(String id) async {
+    if (pendingLookup case final lookup?) return lookup;
     if (!online) throw StateError('Offline');
     return id == _room.id ? _room : null;
   }

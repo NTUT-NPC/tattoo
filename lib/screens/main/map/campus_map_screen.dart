@@ -644,6 +644,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
 
   Future<void> _openSharedSpace(String id) async {
     final operation = ++_operation;
+    _sheetLocationOperation = operation;
     _failedSpaceLookupOperation = null;
     setState(() => _busy = true);
     try {
@@ -670,7 +671,12 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
         );
       }
     } finally {
-      if (mounted && operation == _operation) setState(() => _busy = false);
+      if (mounted && operation == _operation) {
+        setState(() {
+          _sheetLocationOperation = null;
+          _busy = false;
+        });
+      }
     }
   }
 
