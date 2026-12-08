@@ -87,6 +87,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
   bool _mapReady = false;
   bool _busy = false;
   int _operation = 0;
+  int? _failedSpaceLookupOperation;
   List<CampusMapPolygon>? _pendingFocus;
   Timer? _autoSelectTimer;
   bool _loadFailed = false;
@@ -643,6 +644,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
 
   Future<void> _openSharedSpace(String id) async {
     final operation = ++_operation;
+    _failedSpaceLookupOperation = null;
     setState(() => _busy = true);
     try {
       final room = await ref
@@ -656,7 +658,16 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
       }
     } catch (_) {
       if (mounted && operation == _operation) {
-        _showMessage(t.campusMap.searchFailed);
+        _failedSpaceLookupOperation = operation;
+        _showMessage(
+          t.campusMap.searchFailed,
+          action: SnackBarAction(
+            label: t.general.retry,
+            onPressed: () {
+              if (_operation == operation) _refresh();
+            },
+          ),
+        );
       }
     } finally {
       if (mounted && operation == _operation) setState(() => _busy = false);
@@ -862,6 +873,12 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
 
   Future<void> _refresh() async {
     if (_busy) return;
+    // A new search or selection invalidates a failed link's retry.
+    if (widget.initialSpace case final id?
+        when _failedSpaceLookupOperation == _operation) {
+      await _openSharedSpace(id);
+      return;
+    }
     final operation = ++_operation;
     setState(() => _busy = true);
     try {

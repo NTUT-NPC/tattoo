@@ -572,11 +572,8 @@ class CampusMapRepository {
     final layerName = 'gis_room:${id.substring(0, separator)}';
     var floor = await _floorRecord(layerName);
     if (floor == null) {
-      final stamp = (await _sync())?.catalogFetchedAt;
-      if (stamp == null || _now().difference(stamp) >= _cacheTtl) {
-        await refreshBuildings();
-        floor = await _floorRecord(layerName);
-      }
+      await refreshBuildings();
+      floor = await _floorRecord(layerName);
     }
     return floor == null ? null : _locateRoom(id, floor);
   }
