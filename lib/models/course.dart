@@ -13,9 +13,9 @@ enum DayOfWeek {
 
   bool get isWeekday => this != sunday && this != saturday;
 
-  String toShortLabel() => t.courseTable.dayOfWeek[name]!;
+  String get shortLabel => t.courseTable.dayOfWeek[name]!;
 
-  String toLongLabel() => t.courseTable.dayOfWeekLong[name]!;
+  String get longLabel => t.courseTable.dayOfWeekLong[name]!;
 }
 // dart format on
 

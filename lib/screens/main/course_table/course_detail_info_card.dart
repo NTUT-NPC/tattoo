@@ -54,7 +54,7 @@ class CourseDetailInfoCard extends StatelessWidget {
     final periods = periodsByDay.entries
         .map(
           (entry) =>
-              '${entry.key.toShortLabel()} ${formatPeriodTimeRanges(entry.value)}',
+              '${entry.key.shortLabel} ${formatPeriodTimeRanges(entry.value)}',
         )
         .join('\n');
     final credits = _formatDecimal(overview.credits);
