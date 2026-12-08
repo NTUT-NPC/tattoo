@@ -7,6 +7,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:smooth_sheets/smooth_sheets.dart';
 import 'package:tattoo/components/floating_action_bar.dart';
 import 'package:tattoo/i18n/strings.g.dart';
@@ -14,6 +15,7 @@ import 'package:tattoo/models/campus_map.dart';
 import 'package:tattoo/repositories/campus_map_repository.dart';
 import 'package:tattoo/repositories/campus_map_search.dart';
 import 'package:tattoo/repositories/preferences_repository.dart';
+import 'package:tattoo/router/app_links.dart';
 import 'package:tattoo/screens/main/map/campus_map_campus_selector.dart';
 import 'package:tattoo/screens/main/map/campus_map_facilities.dart';
 import 'package:tattoo/screens/main/map/campus_map_floor_selector.dart';
@@ -25,6 +27,7 @@ import 'package:tattoo/screens/main/map/campus_map_sheet.dart';
 import 'package:tattoo/screens/main/map/campus_map_viewport.dart';
 import 'package:tattoo/screens/main/map/campus_map_zoom.dart';
 import 'package:tattoo/screens/main/profile/preference_providers.dart';
+import 'package:tattoo/services/demo_mode.dart';
 import 'package:tattoo/utils/auto_spacing.dart';
 
 typedef _MapSheet = ({CampusMapFacilityCategory? facilityCategory});
@@ -33,13 +36,21 @@ const _MapSheet _searchSheet = (facilityCategory: null);
 
 /// A campus overview with indoor browsing and place search.
 class CampusMapScreen extends ConsumerStatefulWidget {
-  /// Opens the map and optionally searches [initialQuery] after its first frame.
+  /// Opens the map at [initialSpace] or searches [initialQuery].
   ///
   /// A unique complete match is located immediately. Other matches show a
   /// result list. [tileProvider] supports offline widget tests.
-  const CampusMapScreen({super.key, this.initialQuery, this.tileProvider});
+  const CampusMapScreen({
+    super.key,
+    this.initialQuery,
+    this.initialSpace,
+    this.onExit,
+    this.tileProvider,
+  });
 
   final String? initialQuery;
+  final String? initialSpace;
+  final VoidCallback? onExit;
   final TileProvider? tileProvider;
 
   @override
@@ -90,7 +101,12 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
       vsync: this,
       duration: const Duration(milliseconds: 350),
     )..addListener(_tickCamera);
-    if (widget.initialQuery case final query? when query.trim().isNotEmpty) {
+    if (widget.initialSpace case final id?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openSharedSpace(id);
+      });
+    } else if (widget.initialQuery case final query?
+        when query.trim().isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _startSearch(query, selectExact: true, fromRoute: true);
       });
@@ -610,15 +626,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
         _showMessage(t.campusMap.locationUnavailable);
         return;
       }
-      setState(() {
-        _sheetLocationOperation = null;
-        _buildingCode = room.buildingCode;
-        _floor = room.floor;
-        _selectedRoom = room;
-        _selectedFacility = null;
-      });
-      _dismissSheet();
-      _focus(room.polygons);
+      _focusRoom(room);
     } catch (_) {
       if (mounted && operation == _operation) {
         _showMessage(t.campusMap.searchFailed);
@@ -631,6 +639,40 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
         });
       }
     }
+  }
+
+  Future<void> _openSharedSpace(String id) async {
+    final operation = ++_operation;
+    setState(() => _busy = true);
+    try {
+      final room = await ref
+          .read(campusMapRepositoryProvider)
+          .locateSharedSpace(id);
+      if (!mounted || operation != _operation) return;
+      if (room == null) {
+        _showMessage(t.campusMap.locationUnavailable);
+      } else {
+        _focusRoom(room);
+      }
+    } catch (_) {
+      if (mounted && operation == _operation) {
+        _showMessage(t.campusMap.searchFailed);
+      }
+    } finally {
+      if (mounted && operation == _operation) setState(() => _busy = false);
+    }
+  }
+
+  void _focusRoom(CampusMapRoom room) {
+    setState(() {
+      _sheetLocationOperation = null;
+      _buildingCode = room.buildingCode;
+      _floor = room.floor;
+      _selectedRoom = room;
+      _selectedFacility = null;
+    });
+    _dismissSheet();
+    _focus(room.polygons);
   }
 
   void _selectSearchBuilding(CampusMapBuilding building) {
@@ -1057,6 +1099,11 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
         // glides with the shrinking map instead of jumping to a shorter stop.
         resizeToAvoidBottomInset: false,
         appBar: AppBar(
+          leading: !Navigator.canPop(context) && widget.onExit != null
+              ? BackButton(
+                  onPressed: sheet == null ? widget.onExit : _dismissSheet,
+                )
+              : null,
           title: Text(
             indoor
                 ? campusMapBuildingName(
@@ -1066,6 +1113,25 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
                 : t.campusMap.title,
           ),
           actions: [
+            if (_selectedRoom case final room? when !ref.watch(isDemoProvider))
+              Builder(
+                builder: (context) => IconButton(
+                  tooltip: t.campusMap.shareSpace,
+                  icon: const Icon(Icons.share_outlined),
+                  onPressed: () {
+                    final box = context.findRenderObject()! as RenderBox;
+                    unawaited(
+                      SharePlus.instance.share(
+                        ShareParams(
+                          uri: AppLinks.campusMapSpace(room.id),
+                          sharePositionOrigin:
+                              box.localToGlobal(Offset.zero) & box.size,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             IconButton(
               tooltip: t.campusMap.resetOrientation,
               onPressed: () {

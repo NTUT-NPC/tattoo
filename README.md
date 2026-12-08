@@ -96,6 +96,18 @@ flutter build ipa --flavor production
 
 PR previews and daily releases always build `staging`; the production release workflow always builds `production`.
 
+## Campus map links
+
+Select an indoor space and use **Share map space**. Tattoo (`staging`) shares
+`https://tattoo.ntut.app/campus-map`; TAT (`production`) shares
+`https://tat.ntut.app/campus-map`. The link opens the selected space after sign-in.
+In a browser, staging redirects to `https://ntut.app/beta` and production
+redirects to `https://ntut.app/`.
+
+The Android and iOS association files deploy with the
+[`tat-deeplink-hosting`](https://github.com/NTUT-NPC/tat-deeplink-hosting) Worker.
+Both iOS App IDs and signing profiles must support **Associated Domains**.
+
 ## Campus Wi-Fi
 
 Campus Wi-Fi setup supports Android and physical iPhones/iPads under the `showWifiButton` flag. It uses securely saved portal credentials; demo mode has no saved password.

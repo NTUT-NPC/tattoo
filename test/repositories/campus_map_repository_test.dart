@@ -774,6 +774,33 @@ void main() {
     });
 
     test(
+      'opens an exact shared space on a cold cache without the room index',
+      () async {
+        service.roomsByLayer[_layerA] = [_room(_layerA, '101')];
+        service.roomsByLayer[_layerB] = [_room(_layerB, '101')];
+
+        final room = await repository.locateSharedSpace('B2_1F.101');
+
+        expect(room?.buildingCode, 'B2');
+        expect(room?.polygons, isNotEmpty);
+        expect(service.roomCalls, [_layerB]);
+      },
+    );
+
+    test(
+      'does not fetch an unrecognized floor or guess a missing space',
+      () async {
+        await repository.refreshBuildings();
+        service.roomsByLayer[_layerA] = [_room(_layerA, '101')];
+
+        expect(await repository.locateSharedSpace('A1T_1F'), isNull);
+        expect(await repository.locateSharedSpace('XYZ_1F.101'), isNull);
+        expect(await repository.locateSharedSpace('A1T_1F.404'), isNull);
+        expect(service.roomCalls, [_layerA]);
+      },
+    );
+
+    test(
       'locateRoom returns cached geometry when stale-floor refresh is offline',
       () async {
         await repository.refreshBuildings();

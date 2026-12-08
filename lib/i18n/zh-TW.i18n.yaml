@@ -36,6 +36,7 @@ campusMap:
   loadFailed: 無法載入地圖資料，請檢查網路後重試。
   refresh: 更新地圖資料
   resetOrientation: 回正地圖
+  shareSpace: 分享地圖空間
   roomDetails: 空間詳細資料
   copyId: 複製ID
   copyDetails: 複製完整資訊
