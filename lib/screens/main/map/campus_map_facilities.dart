@@ -183,9 +183,7 @@ class CampusMapFacilityList extends StatelessWidget {
             alignment: .center,
             constraints: const BoxConstraints(minHeight: 56),
             padding: EdgeInsets.symmetric(
-              horizontal: onClearGroup == null
-                  ? 16
-                  : 16 + kMinInteractiveDimension,
+              horizontal: 16 + kMinInteractiveDimension,
               vertical: 4,
             ),
             child: Text(
@@ -205,16 +203,20 @@ class CampusMapFacilityList extends StatelessWidget {
               start: 16,
               child: BackButton(onPressed: onClearGroup),
             ),
+          PositionedDirectional(
+            end: 16,
+            child: IconButton(
+              icon: const Icon(Icons.refresh),
+              tooltip: t.general.retry,
+              onPressed: roomMatches.isLoading ? null : onRetry,
+            ),
+          ),
         ],
       ),
       if (group == null) _FacilityNotice(category: category),
       if (roomMatches.isLoading) const LinearProgressIndicator(),
       if (roomMatches.hasError && !roomMatches.isLoading)
-        ListTile(
-          title: Text(t.campusMap.searchFailed.spaced),
-          subtitle: Text(t.general.retry),
-          onTap: onRetry,
-        ),
+        ListTile(title: Text(t.campusMap.searchFailed.spaced)),
       for (final location in category.locations)
         if (group == null || location.buildingCode == group?.code)
           _buildLocation(context, location),
