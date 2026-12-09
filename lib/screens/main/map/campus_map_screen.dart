@@ -652,16 +652,23 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     CampusMapRoom? room;
     if (facility.searchQuery != null || facility.roomId != null) {
       try {
-        final matches = await ref.read(
-          campusMapFacilityRoomsProvider(category).future,
-        );
-        if (!mounted || operation != _operation) return;
-        match = matches[facility];
+        final repository = ref.read(campusMapRepositoryProvider);
+        if (facility.roomId case final id?) {
+          final cached = await repository.findRoomsById({id});
+          if (!mounted || operation != _operation) return;
+          match = facility.resolveRoom(cached[id], null);
+        }
+        // A verified cache hit doesn't need to wait for other locations.
+        if (match == null) {
+          final matches = await ref.read(
+            campusMapFacilityRoomsProvider(category).future,
+          );
+          if (!mounted || operation != _operation) return;
+          match = matches[facility];
+        }
         if (match != null) {
           try {
-            room = await ref
-                .read(campusMapRepositoryProvider)
-                .locateRoom(match);
+            room = await repository.locateRoom(match);
           } catch (_) {
             // An exact search match may still have cached room geometry.
           }
@@ -671,10 +678,10 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
             facility.roomId != null &&
             match?.id == facility.roomId &&
             facility.searchQuery != null) {
-          final repository = ref.read(campusMapRepositoryProvider);
           final result = await repository.searchPlaces(
             facility.searchQuery!,
           );
+          if (!mounted || operation != _operation) return;
           final fallback = facility.exactRoom(result);
           if (fallback != null && fallback.id != match?.id) {
             room = await repository.locateRoom(fallback);
@@ -722,14 +729,8 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     _moveSheetTo(CampusMapSheet.choices);
   }
 
-  void _selectFacilityOnFloor(
-    List<CampusMapFacility> facilities,
-    Map<CampusMapFacility, CampusMapRoom> matches,
-    Map<String, CampusMapRoom> rooms,
-  ) {
-    if (_selectedRoom != null || _busy || facilities.length != 1) return;
-    final room = rooms[matches[facilities.single]?.id];
-    if (room == null) return;
+  void _selectFacilityOnFloor(CampusMapRoom room) {
+    if (_selectedRoom != null || _busy) return;
     final operation = _operation;
     final revision = _sheetRevision;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -955,7 +956,6 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     final exploring = facilityRooms != null && !_sheetClosing;
     final matches =
         facilityRooms?.value ?? const <CampusMapFacility, CampusMapRoom>{};
-    final roomsById = {for (final room in rooms) room.id: room};
     final floorFacilities = exploring && category != null
         ? category.locations
               .where(
@@ -965,16 +965,23 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
               )
               .toList()
         : const <CampusMapFacility>[];
-    final facilityRoomIds = {
+    final roomsById = floorFacilities.isEmpty
+        ? const <String, CampusMapRoom>{}
+        : {for (final room in rooms) room.id: room};
+    final visibleMatches = <CampusMapFacility, CampusMapRoom>{
       for (final facility in floorFacilities)
-        if (matches[facility] case final match?) match.id,
+        facility:
+            ?(facility.resolveRoom(roomsById[facility.roomId], null) ??
+            roomsById[matches[facility]?.id]),
     };
-    if (exploring) _selectFacilityOnFloor(floorFacilities, matches, roomsById);
+    if (visibleMatches[floorFacilities.singleOrNull] case final room?) {
+      _selectFacilityOnFloor(room);
+    }
     final selectedFacility = switch (category) {
       final category? when category.locations.contains(_selectedFacility) =>
         _selectedFacility,
       _ =>
-        matches.entries
+        visibleMatches.entries
             .where((entry) => entry.value.id == _selectedRoom?.id)
             .map((entry) => entry.key)
             .singleOrNull,
@@ -992,6 +999,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
             category: category,
             buildings: buildingsByCode,
             roomMatches: facilityRooms,
+            visibleRoomMatches: visibleMatches,
             group: _facilityGroup,
             onClearGroup: _facilityGroup == null
                 ? null
@@ -1099,7 +1107,9 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
                       rooms: rooms,
                       selectedBuildingCode: _buildingCode,
                       selectedRoomId: _selectedRoom?.id,
-                      facilityRoomIds: facilityRoomIds,
+                      facilityRoomIds: {
+                        for (final room in visibleMatches.values) room.id,
+                      },
                       facilityCategory: exploring ? category : null,
                       facilityPins: exploring && category != null
                           ? _facilityPins(
@@ -1181,29 +1191,27 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
                                     : const [],
                               ),
                             ),
-                      shortcuts: LayoutBuilder(
-                        builder: (context, box) => SingleChildScrollView(
+                      shortcuts: Align(
+                        alignment: panelWidth == null
+                            ? Alignment.centerLeft
+                            : Alignment.centerRight,
+                        child: SingleChildScrollView(
                           scrollDirection: .horizontal,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(minWidth: box.maxWidth),
-                            child: Row(
-                              spacing: 8,
-                              mainAxisAlignment: panelWidth != null
-                                  ? .end
-                                  : .start,
-                              children: [
-                                for (final category
-                                    in CampusMapFacilityCategory.values)
-                                  FloatingActionBarChip(
-                                    onTap: () => _openFacilities(category),
-                                    icon: category.icon,
-                                    label: category.label,
-                                    foregroundColor: category
-                                        .colors(Theme.of(context).brightness)
-                                        .accent,
-                                  ),
-                              ],
-                            ),
+                          child: Row(
+                            mainAxisSize: .min,
+                            spacing: 8,
+                            children: [
+                              for (final category
+                                  in CampusMapFacilityCategory.values)
+                                FloatingActionBarChip(
+                                  onTap: () => _openFacilities(category),
+                                  icon: category.icon,
+                                  label: category.label,
+                                  foregroundColor: category
+                                      .colors(Theme.of(context).brightness)
+                                      .accent,
+                                ),
+                            ],
                           ),
                         ),
                       ),
