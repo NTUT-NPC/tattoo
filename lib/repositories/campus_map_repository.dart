@@ -68,9 +68,7 @@ class CampusMapRepository {
       ),
   ]);
 
-  Future<MapSyncRecord?> _sync() => _readSync(_db);
-
-  static Future<MapSyncRecord?> _readSync(AppDatabase db) => (db.select(
+  static Future<MapSyncRecord?> _sync(AppDatabase db) => (db.select(
     db.campusMapSyncs,
   )..where((table) => table.namespace.equals(_namespace))).getSingleOrNull();
 
@@ -91,7 +89,7 @@ class CampusMapRepository {
       ),
     ]);
     await for (final rows in query.watch()) {
-      final stamp = (await _sync())?.catalogFetchedAt;
+      final stamp = (await _sync(_db))?.catalogFetchedAt;
       if (stamp == null && !attempted) {
         attempted = true;
         try {
@@ -392,12 +390,12 @@ class CampusMapRepository {
         ? AppLocale.enUs.translations
         : await AppLocale.enUs.build();
     final namesEn = english.campusMap.buildingNames;
-    var stamp = (await _sync())?.indexFetchedAt;
+    var stamp = (await _sync(_db))?.indexFetchedAt;
     if (stamp == null || _now().difference(stamp) >= _cacheTtl) {
       try {
         await _refreshRoomIndex();
       } catch (_) {
-        stamp = (await _sync())?.indexFetchedAt;
+        stamp = (await _sync(_db))?.indexFetchedAt;
         if (stamp == null) rethrow;
       }
     }
@@ -447,7 +445,7 @@ class CampusMapRepository {
     final rows = await db.transaction(() async {
       // A concurrent catalog refresh may have invalidated the index since the
       // initial check. Validate completeness in the same snapshot as the rows.
-      if ((await _readSync(db))?.indexFetchedAt == null) {
+      if ((await _sync(db))?.indexFetchedAt == null) {
         throw StateError('Campus map catalog changed before search');
       }
       return searchQuery.get();
@@ -499,7 +497,7 @@ class CampusMapRepository {
   }
 
   Future<void> _refreshRoomIndex() => _coalesce('index', () async {
-    if ((await _sync())?.catalogFetchedAt == null) await refreshBuildings();
+    if ((await _sync(_db))?.catalogFetchedAt == null) await refreshBuildings();
     final layers = await _db.select(_db.campusMapFloors).get();
     final names = layers.map((floor) => floor.layerName).toSet();
     final revisions = Map<String, int>.of(_floorRevisions);
