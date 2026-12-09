@@ -41,6 +41,15 @@ campusMap:
   copyDetails: Copy details
   copyDart: Copy Dart
   close: Close
+  facility:
+    periodProducts: Period products
+    periodProductsNotice(rich): A range of period products is available to anyone who needs them urgently during their period or does not have any on hand. No name registration is required. Please refer to the ${announcement(NTUT official announcement)}.
+    aed: AED
+    aedNotice(rich): Keep doing chest compressions and ask someone to call 119. Follow the AED instructions and remember “Open, Apply, Plug in, Shock.” Make sure no one is touching the person during a shock. Resume compressions immediately after and continue until help arrives. Locations are subject to the ${announcement(NTUT official announcement)}.
+    aedPinGroup: $building · $count AEDs
+    floorOnly: Map shows the floor only
+    buildingOnly: Map shows the building only
+    pinGroup: $building · $count pickup points
   campusNames(map):
     '1': West Campus
     '2': East Campus

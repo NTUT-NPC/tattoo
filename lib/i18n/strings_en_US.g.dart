@@ -119,6 +119,7 @@ class _Translations$campusMap$en_US extends Translations$campusMap$zh_TW {
 	@override String get copyDetails => 'Copy details';
 	@override String get copyDart => 'Copy Dart';
 	@override String get close => 'Close';
+	@override late final _Translations$campusMap$facility$en_US facility = _Translations$campusMap$facility$en_US._(_root);
 	@override Map<String, String> get campusNames => {
 		'1': 'West Campus',
 		'2': 'East Campus',
@@ -639,6 +640,31 @@ class _Translations$newFeatures$ntutSu$en_US extends Translations$newFeatures$nt
 	// Translations
 	@override String get title => 'Student Union';
 	@override String get description => 'Find links to student rights resources and get help from the Student Union with everyday campus issues.';
+}
+
+// Path: campusMap.facility
+class _Translations$campusMap$facility$en_US extends Translations$campusMap$facility$zh_TW {
+	_Translations$campusMap$facility$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+
+	final TranslationsEnUs _root; // ignore: unused_field
+
+	// Translations
+	@override String get periodProducts => 'Period products';
+	@override TextSpan periodProductsNotice({required InlineSpanBuilder announcement}) => TextSpan(children: [
+		const TextSpan(text: 'A range of period products is available to anyone who needs them urgently during their period or does not have any on hand. No name registration is required. Please refer to the '),
+		announcement('NTUT official announcement'),
+		const TextSpan(text: '.'),
+	]);
+	@override String get aed => 'AED';
+	@override TextSpan aedNotice({required InlineSpanBuilder announcement}) => TextSpan(children: [
+		const TextSpan(text: 'Keep doing chest compressions and ask someone to call 119. Follow the AED instructions and remember “Open, Apply, Plug in, Shock.” Make sure no one is touching the person during a shock. Resume compressions immediately after and continue until help arrives. Locations are subject to the '),
+		announcement('NTUT official announcement'),
+		const TextSpan(text: '.'),
+	]);
+	@override String aedPinGroup({required Object building, required Object count}) => '${building} · ${count} AEDs';
+	@override String get floorOnly => 'Map shows the floor only';
+	@override String get buildingOnly => 'Map shows the building only';
+	@override String pinGroup({required Object building, required Object count}) => '${building} · ${count} pickup points';
 }
 
 // Path: preferences.startWithCourseTable
@@ -1357,6 +1383,14 @@ extension on TranslationsEnUs {
 			'campusMap.copyDetails' => 'Copy details',
 			'campusMap.copyDart' => 'Copy Dart',
 			'campusMap.close' => 'Close',
+			'campusMap.facility.periodProducts' => 'Period products',
+			'campusMap.facility.periodProductsNotice' => ({required InlineSpanBuilder announcement}) => TextSpan(children: [ const TextSpan(text: 'A range of period products is available to anyone who needs them urgently during their period or does not have any on hand. No name registration is required. Please refer to the '), announcement('NTUT official announcement'), const TextSpan(text: '.'), ]), 
+			'campusMap.facility.aed' => 'AED',
+			'campusMap.facility.aedNotice' => ({required InlineSpanBuilder announcement}) => TextSpan(children: [ const TextSpan(text: 'Keep doing chest compressions and ask someone to call 119. Follow the AED instructions and remember “Open, Apply, Plug in, Shock.” Make sure no one is touching the person during a shock. Resume compressions immediately after and continue until help arrives. Locations are subject to the '), announcement('NTUT official announcement'), const TextSpan(text: '.'), ]), 
+			'campusMap.facility.aedPinGroup' => ({required Object building, required Object count}) => '${building} · ${count} AEDs',
+			'campusMap.facility.floorOnly' => 'Map shows the floor only',
+			'campusMap.facility.buildingOnly' => 'Map shows the building only',
+			'campusMap.facility.pinGroup' => ({required Object building, required Object count}) => '${building} · ${count} pickup points',
 			'campusMap.campusNames."1"' => 'West Campus',
 			'campusMap.campusNames."2"' => 'East Campus',
 			'campusMap.campusNames."3"' => 'South Campus',
