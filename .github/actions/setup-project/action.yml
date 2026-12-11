@@ -39,7 +39,7 @@ runs:
   steps:
     - name: Install mise
       id: mise
-      uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
+      uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       with:
         install_args: >
           ${{ case(
