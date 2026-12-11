@@ -14,7 +14,7 @@ void main() {
   testWidgets('a cold map link resumes after login and is consumed once', (
     tester,
   ) async {
-    final link = Uri.parse('https://$_host/campus-map?space=A1T_2F.1');
+    final link = Uri.parse('https://$_host/campus-map?roomId=A1T_2F.1');
     final dispatcher = tester.binding.platformDispatcher;
     dispatcher.defaultRouteNameTestValue = link.toString();
     addTearDown(dispatcher.clearDefaultRouteNameTestValue);
@@ -46,7 +46,7 @@ void main() {
     expect(await destination(home), home.uri);
 
     final newerLink = AppLinks.campusMapSpace('A1T_1F.1');
-    expect(newerLink.toString(), 'https://$_host/campus-map?space=A1T_1F.1');
+    expect(newerLink.toString(), 'https://$_host/campus-map?roomId=A1T_1F.1');
     expect(await destination(RouteInformation(uri: newerLink)), newerLink);
     final wrongHost = _host == 'tat.ntut.app'
         ? 'tattoo.ntut.app'
