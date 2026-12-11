@@ -561,27 +561,43 @@ class CampusMapRepository {
   ///
   /// Returns `null` if the space disappeared upstream or has no drawable outline.
   Future<CampusMapRoom?> locateRoom(CampusMapRoom result) async {
+    final floor = await _floorRecord(result.floor.layerName);
+    return floor == null ? null : _locateRoom(result.id, floor);
+  }
+
+  /// Locates a shared space without downloading the campus-wide room index.
+  Future<CampusMapRoom?> locateSharedSpace(String id) async {
+    final separator = id.indexOf('.');
+    if (separator <= 0 || separator == id.length - 1) return null;
+    final layerName = 'gis_room:${id.substring(0, separator)}';
+    var floor = await _floorRecord(layerName);
+    if (floor == null) {
+      await refreshBuildings();
+      floor = await _floorRecord(layerName);
+    }
+    return floor == null ? null : _locateRoom(id, floor);
+  }
+
+  Future<MapFloorRecord?> _floorRecord(String layerName) => (_db.select(
+    _db.campusMapFloors,
+  )..where((floor) => floor.layerName.equals(layerName))).getSingleOrNull();
+
+  Future<CampusMapRoom?> _locateRoom(String id, MapFloorRecord floor) async {
     Future<CampusMapRoom?> cachedRoom() async {
-      final row =
-          await (_roomQuery()..where(_db.campusMapRooms.id.equals(result.id)))
-              .getSingleOrNull();
+      final row = await (_roomQuery()..where(_db.campusMapRooms.id.equals(id)))
+          .getSingleOrNull();
       if (row == null) return null;
       final room = _room(row);
       return room.polygons.isEmpty ? null : room;
     }
 
     final cached = await cachedRoom();
-    final floor =
-        await (_db.select(
-              _db.campusMapFloors,
-            )..where((floor) => floor.layerName.equals(result.floor.layerName)))
-            .getSingleOrNull();
-    final stamp = floor?.fetchedAt;
+    final stamp = floor.fetchedAt;
     if (cached == null ||
         stamp == null ||
         _now().difference(stamp) >= _cacheTtl) {
       try {
-        await refreshFloor(result.floor.layerName);
+        await refreshFloor(floor.layerName);
       } catch (_) {
         if (cached == null) rethrow;
         return cached;

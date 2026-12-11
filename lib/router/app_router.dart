@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:tattoo/repositories/auth_repository.dart';
 import 'package:tattoo/repositories/preferences_repository.dart';
+import 'package:tattoo/router/app_links.dart';
+import 'package:tattoo/router/deep_link_handler.dart';
 import 'package:tattoo/router/screen_tracking.dart';
 import 'package:tattoo/screens/main/calendar/calendar_screen.dart';
 import 'package:tattoo/screens/main/course_table/course_table_screen.dart';
@@ -39,7 +41,7 @@ abstract class AppRoutes {
   static const score = '/score';
   static const portal = '/portal';
   static const calendar = '/calendar';
-  static const campusMap = '/campus-map';
+  static const campusMap = AppLinks.campusMapPath;
   static const profile = '/profile';
   static const preferences = '/preferences';
   static const language = '/preferences/language';
@@ -138,6 +140,7 @@ GoRouter createAppRouter({
   required String landingLocation,
   required ProviderContainer container,
 }) {
+  final deepLinks = DeepLinkHandler(paths: {AppRoutes.campusMap});
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: initialLocation,
@@ -146,23 +149,38 @@ GoRouter createAppRouter({
       // Force-update gate: block all navigation when a forced update is pending.
       final updateConfig = container.read(updateConfigProvider);
       final isForcedUpdate = updateConfig?.isForcedUpdate == true;
+      final hasSession = container.read(sessionProvider);
+      switch (deepLinks.handle(
+        state.uri,
+        canOpen: hasSession && !isForcedUpdate,
+      )) {
+        case .accepted:
+          return null;
+        case .rejected:
+          return AppRoutes.home;
+        case .ignored:
+        case .deferred:
+          break;
+      }
       if (isForcedUpdate) {
         if (state.matchedLocation == AppRoutes.update) return null;
         return AppRoutes.update;
+      }
+
+      if (deepLinks.pendingLocation case final link? when hasSession) {
+        return link;
       }
 
       // Escape: forced update cleared remotely while user is on the gate screen.
       // Also kicks the user out if they manually navigated to the update screen
       // but no update is actually available.
       if (state.matchedLocation == AppRoutes.update && updateConfig == null) {
-        final hasSession = container.read(sessionProvider);
         if (!hasSession) return AppRoutes.intro;
         return container.read(pendingAppRouteProvider) ?? landingLocation;
       }
 
       // Auth gate: redirect unauthenticated users to login. An authenticated
       // internal destination is consumed only once its route is reached.
-      final hasSession = container.read(sessionProvider);
       if (hasSession) {
         final pendingRoute = container.read(pendingAppRouteProvider);
         if (pendingRoute == null) return null;
@@ -256,9 +274,17 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.campusMap,
-        builder: (context, state) => CampusMapScreen(
-          initialQuery: state.uri.queryParameters['room'],
-        ),
+        builder: (context, state) {
+          final query = state.uri.queryParameters['room'];
+          final space =
+              state.uri.queryParameters[AppLinks.campusMapSpaceParameter];
+          return CampusMapScreen(
+            key: ValueKey((query, space)),
+            initialQuery: query,
+            initialSpace: space,
+            onExit: () => context.go(AppRoutes.home),
+          );
+        },
       ),
       StatefulShellRoute(
         builder: (context, state, navigationShell) =>

@@ -114,6 +114,7 @@ class _Translations$campusMap$en_US extends Translations$campusMap$zh_TW {
 	@override String get loadFailed => 'Map data could not be loaded. Check your connection and try again.';
 	@override String get refresh => 'Refresh map data';
 	@override String get resetOrientation => 'Reset map orientation';
+	@override String get shareSpace => 'Share map space';
 	@override String get roomDetails => 'Space details';
 	@override String get copyId => 'Copy ID';
 	@override String get copyDetails => 'Copy details';
@@ -1378,6 +1379,7 @@ extension on TranslationsEnUs {
 			'campusMap.loadFailed' => 'Map data could not be loaded. Check your connection and try again.',
 			'campusMap.refresh' => 'Refresh map data',
 			'campusMap.resetOrientation' => 'Reset map orientation',
+			'campusMap.shareSpace' => 'Share map space',
 			'campusMap.roomDetails' => 'Space details',
 			'campusMap.copyId' => 'Copy ID',
 			'campusMap.copyDetails' => 'Copy details',

@@ -36,6 +36,7 @@ campusMap:
   loadFailed: Map data could not be loaded. Check your connection and try again.
   refresh: Refresh map data
   resetOrientation: Reset map orientation
+  shareSpace: Share map space
   roomDetails: Space details
   copyId: Copy ID
   copyDetails: Copy details
