@@ -33,6 +33,7 @@ class CalendarScreen extends ConsumerStatefulWidget {
 class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   static const _yearSpan = 5;
 
+  CalendarFormat _calendarFormat = CalendarFormat.month;
   DateTime _focusedDay = .now();
   DateTime _selectedDay = .now();
   DateTimeRange _range = _threeMonthWindow(.now());
@@ -151,7 +152,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             },
             eventLoader: (day) =>
                 eventsMap[DateTime(day.year, day.month, day.day)] ?? const [],
-            calendarFormat: .month,
+            calendarFormat: _calendarFormat,
+            // 上下滑動直接切換月曆與週曆，略過雙週模式。
+            availableCalendarFormats: const {
+              CalendarFormat.month: '月',
+              CalendarFormat.week: '週',
+            },
+            onFormatChanged: (format) {
+              setState(() => _calendarFormat = format);
+            },
             rowHeight: 52.5,
             daysOfWeekHeight: 18.5,
             daysOfWeekStyle: const DaysOfWeekStyle(
