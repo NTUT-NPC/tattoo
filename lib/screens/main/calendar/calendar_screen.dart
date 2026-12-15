@@ -282,6 +282,15 @@ class _CalendarBars {
   final Map<DateTime, List<CalendarEvent>> events;
   final _weeks = <DateTime, List<List<CalendarEvent?>>>{};
 
+  DateTime _day(DateTime date) => DateTime(date.year, date.month, date.day);
+
+  // 與 Provider 的分日規則一致：結束日早於開始日時，只顯示在開始日。
+  DateTime _endDay(CalendarEvent event) {
+    final start = _day(event.start);
+    final end = _day(event.displayEndDate);
+    return end.isBefore(start) ? start : end;
+  }
+
   List<List<CalendarEvent?>> _layout(DateTime sunday) {
     final days = List.generate(
       7,
@@ -293,20 +302,22 @@ class _CalendarBars {
         for (final event in events[day] ?? const <CalendarEvent>[])
           event.portalId: event,
     };
-    // 排序：持續時間較長的事件優先，再按開始時間。
+    // 先開始的事件先佔位，同日起始時優先排列跨日較長的事件。
+    // 起訖日相同時用 portalId 固定順序，避免重新載入後換排。
     final sorted = unique.values.toList()
       ..sort((a, b) {
-        final span = b.displayEndDate
-            .difference(b.start)
-            .compareTo(a.displayEndDate.difference(a.start));
-        return span != 0 ? span : a.start.compareTo(b.start);
+        final start = _day(a.start).compareTo(_day(b.start));
+        if (start != 0) return start;
+        final end = _endDay(b).compareTo(_endDay(a));
+        return end != 0 ? end : a.portalId.compareTo(b.portalId);
       });
     // 每天最多 5 個膠囊，避免格子塞爆。
     final rows = List.generate(7, (_) => List<CalendarEvent?>.filled(5, null));
     for (final event in sorted) {
       // 找出事件開始日與結束日，超出本週的部分截到週首或週末。
       final first = days.indexWhere((d) => isSameDay(d, event.start));
-      final last = days.indexWhere((d) => isSameDay(d, event.displayEndDate));
+      final end = _endDay(event);
+      final last = days.indexWhere((d) => isSameDay(d, end));
       final cells = rows.sublist(
         first < 0 ? 0 : first,
         last < 0 ? 7 : last + 1,
@@ -338,7 +349,7 @@ class _CalendarBars {
               _bar(
                 color,
                 column == 0 || isSameDay(day, event.start),
-                column == 6 || isSameDay(day, event.displayEndDate),
+                column == 6 || isSameDay(day, _endDay(event)),
               ),
         ],
       ),
