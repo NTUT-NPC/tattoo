@@ -1,0 +1,339 @@
+name: Fork PR Preview
+run-name: Fork preview #${{ github.event.pull_request.number }} at ${{ github.event.pull_request.head.sha }} (${{ github.event.label.name }})
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [labeled]
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: fork-preview-${{ github.event.pull_request.number }}-${{ github.event.label.name }}
+  cancel-in-progress: false
+
+jobs:
+  allocate-build-number:
+    if: >-
+      github.event.pull_request.head.repo.full_name != github.repository &&
+      github.event.label.name == 'build fork'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: build-number-allocation
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: read
+    outputs:
+      build_number: ${{ steps.number.outputs.build_number }}
+    steps:
+      - name: Verify fork-staging requires approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # GitHub otherwise creates a missing environment with no required reviewers.
+          protected=$(gh api "/repos/$GITHUB_REPOSITORY/environments/fork-staging" \
+            --jq '.can_admins_bypass == false and any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length > 0))')
+          if [[ "$protected" != true ]]; then
+            echo '::error::Configure required reviewers and disable admin bypass for fork-staging.'
+            exit 1
+          fi
+
+      - name: Checkout trusted workflow source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+
+      - name: Allocate build number
+        id: number
+        uses: ./.github/actions/manage-build-number
+        with:
+          github_token: ${{ secrets.BUILD_NUMBER_PAT }}
+
+  build:
+    needs: allocate-build-number
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [android, ios]
+    runs-on: ${{ case(matrix.platform == 'ios', 'xcode-27', 'ubuntu-latest') }}
+    timeout-minutes: 30
+    environment: fork-staging
+    permissions:
+      contents: read
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      BUILD_NUMBER: ${{ needs.allocate-build-number.outputs.build_number }}
+      VERSION_SUFFIX: pr.${{ github.event.pull_request.number }}
+    steps:
+      - name: Checkout reviewed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          allow-unsafe-pr-checkout: true
+          persist-credentials: false
+
+      - name: Install build tools
+        uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
+        with:
+          install_args: ${{ case(matrix.platform == 'ios', 'flutter ruby', 'flutter java') }}
+          add_shims_to_path: false
+          cache: false
+
+      - name: Install dependencies
+        run: |
+          flutter pub get --enforce-lockfile
+          if [[ "$PLATFORM" == ios ]]; then
+            sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+            BUNDLE_FROZEN=true bundle install
+          fi
+
+      - name: Prepare staging credentials
+        env:
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          MATCH_GIT_BRANCH: ${{ secrets.MATCH_GIT_BRANCH }}
+          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          FASTLANE_TEAM_ID: ${{ secrets.FASTLANE_TEAM_ID }}
+          IOS_BUNDLE_IDENTIFIER: club.ntut.tattoo
+        run: |
+          : "${MATCH_GIT_URL:?Missing fork signing repository}"
+          : "${MATCH_GIT_BASIC_AUTHORIZATION:?Missing fork signing repository credential}"
+          : "${MATCH_PASSWORD:?Missing fork signing password}"
+          dart run tool/credentials.dart fetch
+          if [[ "$PLATFORM" == ios ]]; then
+            : "${FASTLANE_TEAM_ID:?Missing fork Apple team ID}"
+            test -s ios/Runner/GoogleService-Info-staging.plist
+            bundle exec fastlane ios prepare_signing env:staging
+          else
+            test -s android/key.properties
+            test -s android/app/keystore.jks
+            test -s android/app/src/staging/google-services.json
+          fi
+
+      - name: Build signed staging artifact
+        env:
+          ANDROID_STORE_URL: ${{ vars.ANDROID_STORE_URL }}
+          IOS_STORE_URL: ${{ vars.IOS_STORE_URL }}
+        run: |
+          flags=(--release --flavor staging --build-number "$BUILD_NUMBER" --no-pub
+            --dart-define=USE_FIREBASE=true "--dart-define=VERSION_SUFFIX=$VERSION_SUFFIX")
+          if [[ "$PLATFORM" == ios ]]; then
+            PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH" flutter build ipa "${flags[@]}" \
+              --export-method app-store "--dart-define=STORE_URL=$IOS_STORE_URL"
+            shopt -s nullglob
+            ipas=(build/ios/ipa/*.ipa)
+            test "${#ipas[@]}" -eq 1
+            if [[ "${ipas[0]}" != build/ios/ipa/app-release.ipa ]]; then
+              mv -- "${ipas[0]}" build/ios/ipa/app-release.ipa
+            fi
+          else
+            flutter build appbundle "${flags[@]}" --dart-define=cronetHttpNoPlay=true \
+              "--dart-define=STORE_URL=$ANDROID_STORE_URL"
+          fi
+
+      - name: Upload signed staging artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-${{ matrix.platform }}-staging-${{ needs.allocate-build-number.outputs.build_number }}
+          path: ${{ case(matrix.platform == 'ios', 'build/ios/ipa/app-release.ipa', 'build/app/outputs/bundle/stagingRelease/app-staging-release.aab') }}
+          if-no-files-found: error
+
+  upload:
+    needs: build
+    if: >-
+      !cancelled() &&
+      github.event.pull_request.head.repo.full_name != github.repository &&
+      (contains(fromJSON('["deploy:android","deploy:ios"]'), github.event.label.name) ||
+      (github.event.label.name == 'build fork' &&
+      contains(fromJSON('["success","failure"]'), needs.build.result)))
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(case(github.event.label.name == 'build fork', '["android","ios"]', github.event.label.name == 'deploy:ios', '["ios"]', '["android"]')) }}
+    concurrency:
+      group: fork-preview-upload-${{ github.event.pull_request.number }}-${{ matrix.platform }}
+      queue: max
+    runs-on: ${{ case(matrix.platform == 'ios', 'xcode-27', 'ubuntu-latest') }}
+    environment:
+      name: staging
+      deployment: false
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - name: Find the requested build for this PR and commit
+        id: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_LABEL: ${{ github.event.label.name }}
+        run: |
+          if ! gh api "/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" | jq -e \
+            --arg sha "$HEAD_SHA" --arg label "deploy:$PLATFORM" \
+            '.state == "open" and .head.sha == $sha and any(.labels[]; .name == $label)' >/dev/null; then
+            echo 'No deployment requested for this platform and commit.'
+            exit 0
+          fi
+
+          # pull_request_target runs are indexed by the base SHA. Match the
+          # trusted build run's title, which includes the fork PR and head SHA.
+          run_id="$GITHUB_RUN_ID"
+          if [[ "$EVENT_LABEL" != 'build fork' ]]; then
+            title="Fork preview #$PR_NUMBER at $HEAD_SHA (build fork)"
+            run_id=$(gh api --paginate \
+              "/repos/$GITHUB_REPOSITORY/actions/workflows/fork-preview.yaml/runs?event=pull_request_target&per_page=100" \
+              | jq -rs --arg title "$title" \
+                '[.[].workflow_runs[] | select(.display_title == $title)] | first | .id // empty')
+          fi
+          if [[ -z "$run_id" ]]; then
+            echo 'No build run for this commit. Add the build fork label to build a preview.'
+            exit 0
+          fi
+
+          artifact=$(gh api --paginate \
+            "/repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts?per_page=100" \
+            | jq -rs --arg platform "$PLATFORM" \
+              '[.[].artifacts[] | select(.expired == false and (.name | test("^build-" + $platform + "-staging-[0-9]+$")))] | first | .name // empty')
+          if [[ -z "$artifact" ]]; then
+            echo 'No artifact yet. The build run checks deployment labels after building.'
+            exit 0
+          fi
+
+          build_number="${artifact##*-}"
+          receipt="fork-preview-uploaded-$PLATFORM-$build_number"
+          uploaded=$(gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts?name=$receipt" \
+            --jq 'any(.artifacts[]; .expired == false)')
+          if [[ "$uploaded" == true ]]; then
+            echo 'This build was already uploaded.'
+            exit 0
+          fi
+
+          {
+            printf 'run_id=%s\n' "$run_id"
+            printf 'artifact=%s\n' "$artifact"
+            printf 'build_number=%s\n' "$build_number"
+            printf 'receipt=%s\n' "$receipt"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Checkout trusted upload code
+        if: steps.preview.outputs.artifact != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+
+      - name: Setup Fastlane
+        if: steps.preview.outputs.artifact != ''
+        uses: ./.github/actions/setup-fastlane
+        with:
+          platform: ${{ matrix.platform }}
+
+      # The fork's artifact is data only. Keep it out of the trusted checkout.
+      - name: Download signed build
+        if: steps.preview.outputs.artifact != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ steps.preview.outputs.artifact }}
+          path: ${{ runner.temp }}/fork-preview
+          run-id: ${{ steps.preview.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Recheck the PR before uploading
+        if: steps.preview.outputs.artifact != ''
+        id: deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" | jq -e \
+            --arg sha "$HEAD_SHA" --arg label "deploy:$PLATFORM" \
+            '.state == "open" and .head.sha == $sha and any(.labels[]; .name == $label)' >/dev/null; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'The PR changed or the deployment label was removed. Nothing uploaded.'
+          fi
+
+      - name: Upload to Firebase App Distribution
+        if: steps.deploy.outputs.ready == 'true' && matrix.platform == 'android'
+        id: android
+        env:
+          ANDROID_UPLOAD_SERVICE_ACCOUNT_JSON: ${{ secrets.ANDROID_UPLOAD_SERVICE_ACCOUNT_JSON }}
+          FIREBASEAPPDISTRO_APP: ${{ vars.FIREBASEAPPDISTRO_APP }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          : "${ANDROID_UPLOAD_SERVICE_ACCOUNT_JSON:?Missing staging Firebase upload credential}"
+          : "${FIREBASEAPPDISTRO_APP:?Missing staging Firebase App ID}"
+          aab="$RUNNER_TEMP/fork-preview/app-staging-release.aab"
+          if [[ ! -f "$aab" || -L "$aab" ]]; then
+            echo '::error::The build must contain a regular staging AAB.'
+            exit 1
+          fi
+          umask 077
+          credential=$(mktemp "$RUNNER_TEMP/firebase-credential.XXXXXX")
+          trap 'rm -f -- "$credential"' EXIT
+          printf '%s' "$ANDROID_UPLOAD_SERVICE_ACCOUNT_JSON" > "$credential"
+          unset ANDROID_UPLOAD_SERVICE_ACCOUNT_JSON
+          bundle exec fastlane android upload_firebase \
+            "aab:$aab" \
+            "service_credentials_file:$credential"
+
+      - name: Upload to TestFlight
+        if: steps.deploy.outputs.ready == 'true' && matrix.platform == 'ios'
+        env:
+          IOS_BUNDLE_IDENTIFIER: club.ntut.tattoo
+          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          : "${APP_STORE_CONNECT_API_KEY_KEY_ID:?Missing App Store Connect API key ID}"
+          : "${APP_STORE_CONNECT_API_KEY_KEY:?Missing App Store Connect API key}"
+          ipa="$RUNNER_TEMP/fork-preview/app-release.ipa"
+          if [[ ! -f "$ipa" || -L "$ipa" ]]; then
+            echo '::error::The build must contain a regular staging IPA.'
+            exit 1
+          fi
+          bundle exec fastlane ios upload_testflight "ipa:$ipa" include_public_testers:false
+
+      - name: Write upload receipt
+        if: steps.deploy.outputs.ready == 'true'
+        run: printf '%s\n' "$HEAD_SHA" > "$RUNNER_TEMP/fork-preview-uploaded.txt"
+
+      - name: Record successful upload
+        if: steps.deploy.outputs.ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.preview.outputs.receipt }}
+          path: ${{ runner.temp }}/fork-preview-uploaded.txt
+          if-no-files-found: error
+
+      - name: Post the preview on the original fork PR
+        if: steps.deploy.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_NUMBER: ${{ steps.preview.outputs.build_number }}
+          TESTING_URI: ${{ steps.android.outputs.testing_uri }}
+        run: |
+          {
+            printf '### Staging preview: %s build %s\n\n' "$PLATFORM" "$BUILD_NUMBER"
+            printf 'Built from [%s](%s/%s/pull/%s/commits/%s).\n\n' \
+              "$HEAD_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$PR_NUMBER" "$HEAD_SHA"
+            if [[ "$PLATFORM" == android ]]; then
+              printf '[Install from Firebase App Distribution](%s)\n' "$TESTING_URI"
+            else
+              printf 'Open **Project Tattoo** in TestFlight and select build **%s**.\n' "$BUILD_NUMBER"
+            fi
+          } | gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file -
