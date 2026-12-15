@@ -43,12 +43,38 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   Widget build(BuildContext context) {
     final eventsAsync = ref.watch(calendarEventsProvider(_range));
 
+    final badgeColor = Theme.of(context).brightness == Brightness.dark
+        ? Colors.grey.shade200
+        : Colors.grey.shade800;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(t.nav.calendar),
+        toolbarHeight: 34,
         actions: [
           IconButton(
-            icon: const Icon(Icons.today),
+            // 日期方框只負責顯示今天的日期，點擊範圍由 IconButton 提供。
+            icon: Container(
+              width: 20,
+              height: 20,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: badgeColor.withValues(alpha: 0.85),
+                  width: 1.5,
+                ),
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: FittedBox(
+                child: Text(
+                  '${DateTime.now().day}',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: badgeColor,
+                  ),
+                ),
+              ),
+            ),
             tooltip: t.calendar.today,
             onPressed: _isOnToday() ? null : _goToToday,
           ),
@@ -86,6 +112,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   Widget _buildBody(Map<DateTime, List<CalendarEvent>> eventsMap) {
     final theme = Theme.of(context);
+    final bars = _CalendarBars(eventsMap);
     final selectedKey = DateTime(
       _selectedDay.year,
       _selectedDay.month,
@@ -125,13 +152,31 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             eventLoader: (day) =>
                 eventsMap[DateTime(day.year, day.month, day.day)] ?? const [],
             calendarFormat: .month,
-            calendarStyle: CalendarStyle(
-              markerDecoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                shape: .circle,
+            rowHeight: 52.5,
+            daysOfWeekHeight: 18.5,
+            daysOfWeekStyle: const DaysOfWeekStyle(
+              weekdayStyle: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+              weekendStyle: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: _weekendColor,
               ),
             ),
-            headerStyle: const HeaderStyle(formatButtonVisible: false),
+            headerStyle: const HeaderStyle(
+              titleCentered: true,
+              formatButtonVisible: false,
+            ),
+            calendarBuilders: CalendarBuilders<CalendarEvent>(
+              prioritizedBuilder: (_, day, focus) => _DayCell(
+                day: day,
+                outside: day.month != focus.month,
+                selected: isSameDay(day, _selectedDay),
+                dark: theme.brightness == Brightness.dark,
+              ),
+              markerBuilder: (_, day, events) => events.isEmpty
+                  ? const SizedBox.shrink()
+                  : bars.render(day, theme.colorScheme.primary),
+            ),
           ),
         ),
         const SizedBox(height: 8.0),
@@ -163,6 +208,156 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+const _weekendColor = Color(0xFFE85A5A);
+
+/// 行事曆日期格子：日期數字 + 最多 5 個事件膠囊。
+class _DayCell extends StatelessWidget {
+  const _DayCell({
+    required this.day,
+    required this.outside,
+    required this.selected,
+    required this.dark,
+  });
+
+  final DateTime day;
+  final bool outside;
+  final bool selected;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = isSameDay(day, DateTime.now());
+    final weekend = day.weekday >= DateTime.saturday;
+    return Container(
+      alignment: Alignment.topCenter,
+      padding: const EdgeInsets.only(top: 2.5),
+      // 選中框（依深色模式用不同灰）
+      foregroundDecoration: selected
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: dark ? Colors.grey.shade600 : Colors.grey.shade400,
+                width: 1.5,
+              ),
+            )
+          : null,
+      child: Opacity(
+        // 月外日淡化
+        opacity: outside ? 0.4 : 1,
+        child: SizedBox(
+          height: 19,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '${day.day}',
+              style: TextStyle(
+                fontSize: 13.125,
+                // 選中 / 今日加粗
+                fontWeight: selected || today ? FontWeight.w600 : FontWeight.w500,
+                // 今日藍色，週末紅色
+                color: weekend ? _weekendColor : (today ? Colors.blue : null),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Keep each event on the same row throughout a week, without reordering
+/// the provider's lists used by the agenda.
+class _CalendarBars {
+  _CalendarBars(this.events);
+
+  final Map<DateTime, List<CalendarEvent>> events;
+  final _weeks = <DateTime, List<List<CalendarEvent?>>>{};
+
+  List<List<CalendarEvent?>> _layout(DateTime sunday) {
+    final days = List.generate(
+      7,
+      (i) => DateTime(sunday.year, sunday.month, sunday.day + i),
+    );
+    // 去重複：同一個跨日事件會出現在多天，用 portalId 只排一次。
+    final unique = {
+      for (final day in days)
+        for (final event in events[day] ?? const <CalendarEvent>[])
+          event.portalId: event,
+    };
+    // 排序：持續時間較長的事件優先，再按開始時間。
+    final sorted = unique.values.toList()
+      ..sort((a, b) {
+        final span = b.displayEndDate.difference(b.start).compareTo(
+          a.displayEndDate.difference(a.start),
+        );
+        return span != 0 ? span : a.start.compareTo(b.start);
+      });
+    // 每天最多 5 個膠囊，避免格子塞爆。
+    final rows = List.generate(7, (_) => List<CalendarEvent?>.filled(5, null));
+    for (final event in sorted) {
+      // 找出事件開始日與結束日，超出本週的部分截到週首或週末。
+      final first = days.indexWhere((d) => isSameDay(d, event.start));
+      final last = days.indexWhere((d) => isSameDay(d, event.displayEndDate));
+      final cells = rows.sublist(first < 0 ? 0 : first, last < 0 ? 7 : last + 1);
+      for (var row = 0; row < 5; row++) {
+        if (cells.any((cell) => cell[row] != null)) continue;
+        for (final cell in cells) {
+          cell[row] = event;
+        }
+        break;
+      }
+    }
+    return rows;
+  }
+
+  Widget render(DateTime day, Color color) {
+    // 週日為週首（第 0 欄），週六為週末（第 6 欄）。
+    final column = day.weekday % 7;
+    final sunday = DateTime(day.year, day.month, day.day - column);
+    final week = _weeks.putIfAbsent(sunday, () => _layout(sunday));
+    return Positioned.fill(
+      top: 24,
+      child: Column(
+        children: [
+          for (final event in week[column])
+            if (event == null)
+              const SizedBox(height: 4.2)
+            else
+              _bar(
+                color,
+                column == 0 || isSameDay(day, event.start),
+                column == 6 || isSameDay(day, event.displayEndDate),
+              ),
+        ],
+      ),
+    );
+  }
+
+  /// 事件膠囊：支援跨日連貫顯示。
+  Widget _bar(Color color, bool start, bool end) {
+    // 單日事件：兩側都圓。
+    // 開始日或週首：左圓，往右延伸。
+    // 結束日或週末：右圓，往左延伸。
+    // 中間段：無圓角，左右延伸（看起來像一條連續條）。
+    const round = Radius.circular(2.1);
+    return Container(
+      height: 3.15,
+      margin: EdgeInsets.only(
+        left: start ? 4 : 0,
+        right: end ? 4 : 0,
+        bottom: 1.05,
+      ),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.horizontal(
+          left: start ? round : Radius.zero,
+          right: end ? round : Radius.zero,
+        ),
+      ),
     );
   }
 }
