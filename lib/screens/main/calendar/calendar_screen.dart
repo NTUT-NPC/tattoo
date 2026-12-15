@@ -274,13 +274,16 @@ class _DayCell extends StatelessWidget {
   }
 }
 
+/// 一週的排版結果：每天每列放的事件，以及每天因為放不下而被藏起來的事件數。
+typedef _WeekLayout = ({List<List<CalendarEvent?>> rows, List<int> hidden});
+
 /// Keep each event on the same row throughout a week, without reordering
 /// the provider's lists used by the agenda.
 class _CalendarBars {
   _CalendarBars(this.events);
 
   final Map<DateTime, List<CalendarEvent>> events;
-  final _weeks = <DateTime, List<List<CalendarEvent?>>>{};
+  final _weeks = <DateTime, _WeekLayout>{};
 
   DateTime _day(DateTime date) => DateTime(date.year, date.month, date.day);
 
@@ -291,7 +294,7 @@ class _CalendarBars {
     return end.isBefore(start) ? start : end;
   }
 
-  List<List<CalendarEvent?>> _layout(DateTime sunday) {
+  _WeekLayout _layout(DateTime sunday) {
     final days = List.generate(
       7,
       (i) => DateTime(sunday.year, sunday.month, sunday.day + i),
@@ -313,24 +316,32 @@ class _CalendarBars {
       });
     // 每天最多 5 個膠囊，避免格子塞爆。
     final rows = List.generate(7, (_) => List<CalendarEvent?>.filled(5, null));
+    // 放不下的事件不畫橫條，改在它跨過的每一天記一筆，用來顯示提示點。
+    final hidden = List.filled(7, 0);
     for (final event in sorted) {
       // 找出事件開始日與結束日，超出本週的部分截到週首或週末。
       final first = days.indexWhere((d) => isSameDay(d, event.start));
       final end = _endDay(event);
       final last = days.indexWhere((d) => isSameDay(d, end));
-      final cells = rows.sublist(
-        first < 0 ? 0 : first,
-        last < 0 ? 7 : last + 1,
-      );
+      final from = first < 0 ? 0 : first;
+      final to = last < 0 ? 7 : last + 1;
+      final cells = rows.sublist(from, to);
+      var placed = false;
       for (var row = 0; row < 5; row++) {
         if (cells.any((cell) => cell[row] != null)) continue;
         for (final cell in cells) {
           cell[row] = event;
         }
+        placed = true;
         break;
       }
+      if (!placed) {
+        for (var i = from; i < to; i++) {
+          hidden[i]++;
+        }
+      }
     }
-    return rows;
+    return (rows: rows, hidden: hidden);
   }
 
   Widget render(DateTime day, Color color) {
@@ -342,7 +353,7 @@ class _CalendarBars {
       top: 24,
       child: Column(
         children: [
-          for (final event in week[column])
+          for (final event in week.rows[column])
             if (event == null)
               const SizedBox(height: 4.2)
             else
@@ -351,6 +362,17 @@ class _CalendarBars {
                 column == 0 || isSameDay(day, event.start),
                 column == 6 || isSameDay(day, _endDay(event)),
               ),
+          // 這天有事件放不下時，在橫條下方畫一個灰點提示。
+          if (week.hidden[column] > 0)
+            Container(
+              width: 4,
+              height: 4,
+              margin: const EdgeInsets.only(top: 1),
+              decoration: const BoxDecoration(
+                color: Colors.grey,
+                shape: BoxShape.circle,
+              ),
+            ),
         ],
       ),
     );
