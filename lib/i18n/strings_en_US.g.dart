@@ -477,18 +477,26 @@ class _Translations$ntutWifi$en_US extends Translations$ntutWifi$zh_TW {
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get permissionRequired => 'Wi-Fi control permission was denied. Allow TAT to control Wi-Fi in settings, then return and try again.';
+	@override String get manualOnlyPermission => 'NTUT-802.1X can currently only be set up manually.';
+	@override String get compatAvailablePermission => 'Wi-Fi can be set up using compatibility mode. Allow TAT to control Wi-Fi to use network suggestions.';
+	@override String get compatSavedPermission => 'Wi-Fi was last set up using compatibility mode. Allow TAT to control Wi-Fi to use network suggestions.';
+	@override String get manualUpdateRequired => 'TAT cannot update your Wi-Fi configuration. Update it manually in system Wi-Fi settings.';
+	@override String get accountLockoutWarning => 'After changing your portal password, promptly update the Wi-Fi password on all your devices to avoid locking your account.';
+	@override String get openPermissionSettingsFailed => 'Unable to open permission settings';
+	@override String get permissionRequired => 'Allow TAT to control Wi-Fi for automatic setup, or follow the manual guide below.';
 	@override String get connectTitle => 'Connect to campus WiFi';
 	@override String get description => 'Follow the manual connection guide below, or use the button at the bottom to set up NTUT-802.1X automatically.';
 	@override String get addConfiguration => 'Enable auto-join';
 	@override String get removeConfiguration => 'Remove auto-join configuration';
+	@override late final _Translations$ntutWifi$autoSetup$en_US autoSetup = _Translations$ntutWifi$autoSetup$en_US._(_root);
+	@override late final _Translations$ntutWifi$setupFeedback$en_US setupFeedback = _Translations$ntutWifi$setupFeedback$en_US._(_root);
 	@override late final _Translations$ntutWifi$manualGuide$en_US manualGuide = _Translations$ntutWifi$manualGuide$en_US._(_root);
 	@override String get title => 'NTUT-802.1X';
 	@override String get entryDescription => 'Automatically add NTUT-802.1X with your saved portal credentials';
 	@override String get intro => 'Add NTUT-802.1X with your saved portal credentials.';
 	@override String get accountHint => 'Use your student or staff ID directly. Do not append @ntut.edu.tw.';
 	@override String androidVersion({required Object sdkInt}) => 'Android API ${sdkInt}';
-	@override String get unsupportedPlatform => 'Automatic Wi-Fi setup is unavailable on this device.';
+	@override String get unsupportedPlatform => 'This device only supports manual setup. Follow the guide below to connect to campus Wi-Fi.';
 	@override String get notLoggedIn => 'Sign in to use your portal credentials.';
 	@override String get credentialsMissing => 'Sign in again to save your portal password.';
 	@override String get olderAndroidWarning => 'Field names may differ on Android 10 and 11.';
@@ -497,10 +505,10 @@ class _Translations$ntutWifi$en_US extends Translations$ntutWifi$zh_TW {
 	@override String get openPanelFailed => 'Unable to open the Wi-Fi quick panel';
 	@override String get systemCertificatesHint => 'Uses system certificates, domain ntut.edu.tw, and PEAP/GTC.';
 	@override String get automaticProvisionUnavailable => 'Use the manual settings below.';
-	@override String get compatModeSavedHint => 'Saved to system Wi-Fi. Update it here if your password changes.';
-	@override String get compatUpdateRequired => 'Your password changed. Update the saved Wi-Fi configuration.';
-	@override String get suggestionFallbackRequired => 'Automatic update failed. Use compatibility mode.';
-	@override String get legacyManualOnly => 'Android 9 and earlier require manual setup.';
+	@override String get compatModeSavedHint => 'Wi-Fi was last set up using compatibility mode.';
+	@override String get compatUpdateRequired => 'Your portal credentials changed. Set up Wi-Fi again to update them.';
+	@override String get suggestionFallbackRequired => 'Automatic setup did not finish. Try again or follow the manual guide below.';
+	@override String get legacyManualOnly => 'This Android version only supports manual setup. Follow the guide below to connect to campus Wi-Fi.';
 	@override late final _Translations$ntutWifi$removal$en_US removal = _Translations$ntutWifi$removal$en_US._(_root);
 	@override late final _Translations$ntutWifi$ios$en_US ios = _Translations$ntutWifi$ios$en_US._(_root);
 	@override late final _Translations$ntutWifi$sections$en_US sections = _Translations$ntutWifi$sections$en_US._(_root);
@@ -1023,6 +1031,38 @@ class _Translations$scanner$guide$en_US extends Translations$scanner$guide$zh_TW
 	@override String get button => 'Got it';
 }
 
+// Path: ntutWifi.autoSetup
+class _Translations$ntutWifi$autoSetup$en_US extends Translations$ntutWifi$autoSetup$zh_TW {
+	_Translations$ntutWifi$autoSetup$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+
+	final TranslationsEnUs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Automatic connection setup';
+	@override String get automaticUpdateTitle => 'Update your Wi-Fi password automatically';
+	@override String get automaticUpdateDescription => 'After setting up Wi-Fi with TAT, sign in to TAT again when your campus portal password changes to update your Wi-Fi configuration automatically.';
+	@override String get confirmUpdateTitle => 'Update your Wi-Fi password';
+	@override String get confirmUpdateDescription => 'After setting up Wi-Fi with TAT, sign in to TAT again when your campus portal password changes and follow the prompt to update your Wi-Fi configuration.';
+	@override String get avoidAutoJoinTitle => 'Avoid unexpected connections';
+	@override String get avoidAutoJoinDescription => 'To prevent your device from joining campus Wi-Fi automatically, turn off auto-join in system Wi-Fi settings and connect manually when needed.';
+	@override String get iosSettingsHint => 'Go to Settings → Wi-Fi.';
+}
+
+// Path: ntutWifi.setupFeedback
+class _Translations$ntutWifi$setupFeedback$en_US extends Translations$ntutWifi$setupFeedback$zh_TW {
+	_Translations$ntutWifi$setupFeedback$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+
+	final TranslationsEnUs _root; // ignore: unused_field
+
+	// Translations
+	@override String get approvalRejectedRetry => 'Wi-Fi control permission was denied. Try again or set up Wi-Fi manually.';
+	@override String get approvalRejectedManual => 'Wi-Fi control permission was denied. Follow the manual guide.';
+	@override String get failedRetry => 'Setup failed. Try again or set up Wi-Fi manually.';
+	@override String get cancelled => 'Setup cancelled.';
+	@override String get compatSuccess => 'Wi-Fi configuration saved. Check the connection in system settings.';
+	@override String get compatAlreadyExists => 'This network already exists. Check the saved credentials in Wi-Fi settings.';
+}
+
 // Path: ntutWifi.manualGuide
 class _Translations$ntutWifi$manualGuide$en_US extends Translations$ntutWifi$manualGuide$zh_TW {
 	_Translations$ntutWifi$manualGuide$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
@@ -1158,11 +1198,11 @@ class _Translations$ntutWifi$provisioning$en_US extends Translations$ntutWifi$pr
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get success => 'NTUT-802.1X added.';
-	@override String get successPendingWifi => 'Network added. Turn on Wi-Fi to connect.';
-	@override String get approvalPending => 'Awaiting Wi-Fi suggestion approval.';
-	@override String get approvalRejected => 'Allow TAT in Wi-Fi control settings.';
-	@override String get validationUnavailable => 'Use manual setup on this device.';
+	@override String get success => 'Wi-Fi network suggestion added.';
+	@override String get successPendingWifi => 'Network suggestion added. Turn on Wi-Fi.';
+	@override String get approvalPending => 'Approve the Wi-Fi setup request from your device.';
+	@override String get approvalRejected => 'Allow TAT in Wi-Fi control settings or set up Wi-Fi manually.';
+	@override String get validationUnavailable => 'Wi-Fi setup could not be completed. Follow the manual guide.';
 	@override String get unsupportedPlatform => 'Automatic setup is unavailable.';
 	@override String get failed => 'Setup failed. Try manual setup.';
 	@override String get compatSuccess => 'Wi-Fi configuration saved.';
@@ -1746,11 +1786,31 @@ extension on TranslationsEnUs {
 			'scanner.guide.step3' => '3. Click "Scan QR code"',
 			'scanner.guide.button' => 'Got it',
 			'scanner.invalidUrl' => 'Invalid URL',
-			'ntutWifi.permissionRequired' => 'Wi-Fi control permission was denied. Allow TAT to control Wi-Fi in settings, then return and try again.',
+			'ntutWifi.manualOnlyPermission' => 'NTUT-802.1X can currently only be set up manually.',
+			'ntutWifi.compatAvailablePermission' => 'Wi-Fi can be set up using compatibility mode. Allow TAT to control Wi-Fi to use network suggestions.',
+			'ntutWifi.compatSavedPermission' => 'Wi-Fi was last set up using compatibility mode. Allow TAT to control Wi-Fi to use network suggestions.',
+			'ntutWifi.manualUpdateRequired' => 'TAT cannot update your Wi-Fi configuration. Update it manually in system Wi-Fi settings.',
+			'ntutWifi.accountLockoutWarning' => 'After changing your portal password, promptly update the Wi-Fi password on all your devices to avoid locking your account.',
+			'ntutWifi.openPermissionSettingsFailed' => 'Unable to open permission settings',
+			'ntutWifi.permissionRequired' => 'Allow TAT to control Wi-Fi for automatic setup, or follow the manual guide below.',
 			'ntutWifi.connectTitle' => 'Connect to campus WiFi',
 			'ntutWifi.description' => 'Follow the manual connection guide below, or use the button at the bottom to set up NTUT-802.1X automatically.',
 			'ntutWifi.addConfiguration' => 'Enable auto-join',
 			'ntutWifi.removeConfiguration' => 'Remove auto-join configuration',
+			'ntutWifi.autoSetup.title' => 'Automatic connection setup',
+			'ntutWifi.autoSetup.automaticUpdateTitle' => 'Update your Wi-Fi password automatically',
+			'ntutWifi.autoSetup.automaticUpdateDescription' => 'After setting up Wi-Fi with TAT, sign in to TAT again when your campus portal password changes to update your Wi-Fi configuration automatically.',
+			'ntutWifi.autoSetup.confirmUpdateTitle' => 'Update your Wi-Fi password',
+			'ntutWifi.autoSetup.confirmUpdateDescription' => 'After setting up Wi-Fi with TAT, sign in to TAT again when your campus portal password changes and follow the prompt to update your Wi-Fi configuration.',
+			'ntutWifi.autoSetup.avoidAutoJoinTitle' => 'Avoid unexpected connections',
+			'ntutWifi.autoSetup.avoidAutoJoinDescription' => 'To prevent your device from joining campus Wi-Fi automatically, turn off auto-join in system Wi-Fi settings and connect manually when needed.',
+			'ntutWifi.autoSetup.iosSettingsHint' => 'Go to Settings → Wi-Fi.',
+			'ntutWifi.setupFeedback.approvalRejectedRetry' => 'Wi-Fi control permission was denied. Try again or set up Wi-Fi manually.',
+			'ntutWifi.setupFeedback.approvalRejectedManual' => 'Wi-Fi control permission was denied. Follow the manual guide.',
+			'ntutWifi.setupFeedback.failedRetry' => 'Setup failed. Try again or set up Wi-Fi manually.',
+			'ntutWifi.setupFeedback.cancelled' => 'Setup cancelled.',
+			'ntutWifi.setupFeedback.compatSuccess' => 'Wi-Fi configuration saved. Check the connection in system settings.',
+			'ntutWifi.setupFeedback.compatAlreadyExists' => 'This network already exists. Check the saved credentials in Wi-Fi settings.',
 			'ntutWifi.manualGuide.title' => 'Manual connection guide',
 			'ntutWifi.manualGuide.selectNetwork' => '1. Select the network',
 			'ntutWifi.manualGuide.openAndroid' => 'Open Wi-Fi settings and select NTUT-802.1X.',
@@ -1768,7 +1828,7 @@ extension on TranslationsEnUs {
 			'ntutWifi.intro' => 'Add NTUT-802.1X with your saved portal credentials.',
 			'ntutWifi.accountHint' => 'Use your student or staff ID directly. Do not append @ntut.edu.tw.',
 			'ntutWifi.androidVersion' => ({required Object sdkInt}) => 'Android API ${sdkInt}',
-			'ntutWifi.unsupportedPlatform' => 'Automatic Wi-Fi setup is unavailable on this device.',
+			'ntutWifi.unsupportedPlatform' => 'This device only supports manual setup. Follow the guide below to connect to campus Wi-Fi.',
 			'ntutWifi.notLoggedIn' => 'Sign in to use your portal credentials.',
 			'ntutWifi.credentialsMissing' => 'Sign in again to save your portal password.',
 			'ntutWifi.olderAndroidWarning' => 'Field names may differ on Android 10 and 11.',
@@ -1777,10 +1837,10 @@ extension on TranslationsEnUs {
 			'ntutWifi.openPanelFailed' => 'Unable to open the Wi-Fi quick panel',
 			'ntutWifi.systemCertificatesHint' => 'Uses system certificates, domain ntut.edu.tw, and PEAP/GTC.',
 			'ntutWifi.automaticProvisionUnavailable' => 'Use the manual settings below.',
-			'ntutWifi.compatModeSavedHint' => 'Saved to system Wi-Fi. Update it here if your password changes.',
-			'ntutWifi.compatUpdateRequired' => 'Your password changed. Update the saved Wi-Fi configuration.',
-			'ntutWifi.suggestionFallbackRequired' => 'Automatic update failed. Use compatibility mode.',
-			'ntutWifi.legacyManualOnly' => 'Android 9 and earlier require manual setup.',
+			'ntutWifi.compatModeSavedHint' => 'Wi-Fi was last set up using compatibility mode.',
+			'ntutWifi.compatUpdateRequired' => 'Your portal credentials changed. Set up Wi-Fi again to update them.',
+			'ntutWifi.suggestionFallbackRequired' => 'Automatic setup did not finish. Try again or follow the manual guide below.',
+			'ntutWifi.legacyManualOnly' => 'This Android version only supports manual setup. Follow the guide below to connect to campus Wi-Fi.',
 			'ntutWifi.removal.button' => 'Remove NTUT-802.1X configuration',
 			'ntutWifi.removal.title' => 'Remove NTUT-802.1X?',
 			'ntutWifi.removal.confirmation.android10' => 'Remove TAT\'s network suggestions and stop automatic updates? This may disconnect Wi-Fi. Manually saved networks must be forgotten in Wi-Fi settings.',
@@ -1831,11 +1891,11 @@ extension on TranslationsEnUs {
 			'ntutWifi.fallbackSteps.openSettings' => '1. Open Wi-Fi settings or the Wi-Fi quick panel.',
 			'ntutWifi.fallbackSteps.selectNetwork' => '2. Choose or add NTUT-802.1X.',
 			'ntutWifi.fallbackSteps.useDisplayedValues' => '3. Fill in the SSID, PEAP, GTC, identity, password, and domain shown below.',
-			'ntutWifi.provisioning.success' => 'NTUT-802.1X added.',
-			'ntutWifi.provisioning.successPendingWifi' => 'Network added. Turn on Wi-Fi to connect.',
-			'ntutWifi.provisioning.approvalPending' => 'Awaiting Wi-Fi suggestion approval.',
-			'ntutWifi.provisioning.approvalRejected' => 'Allow TAT in Wi-Fi control settings.',
-			'ntutWifi.provisioning.validationUnavailable' => 'Use manual setup on this device.',
+			'ntutWifi.provisioning.success' => 'Wi-Fi network suggestion added.',
+			'ntutWifi.provisioning.successPendingWifi' => 'Network suggestion added. Turn on Wi-Fi.',
+			'ntutWifi.provisioning.approvalPending' => 'Approve the Wi-Fi setup request from your device.',
+			'ntutWifi.provisioning.approvalRejected' => 'Allow TAT in Wi-Fi control settings or set up Wi-Fi manually.',
+			'ntutWifi.provisioning.validationUnavailable' => 'Wi-Fi setup could not be completed. Follow the manual guide.',
 			'ntutWifi.provisioning.unsupportedPlatform' => 'Automatic setup is unavailable.',
 			'ntutWifi.provisioning.failed' => 'Setup failed. Try manual setup.',
 			'ntutWifi.provisioning.compatSuccess' => 'Wi-Fi configuration saved.',
@@ -1878,6 +1938,8 @@ extension on TranslationsEnUs {
 			'regedit.fetch' => 'Fetch from remote',
 			'regedit.noRegistry' => 'No Registry Keys',
 			'regedit.refreshed' => 'Registry refreshed',
+			_ => null,
+		} ?? switch (path) {
 			'regedit.reset' => 'Reset to default',
 			'regedit.status.local' => 'Local Default',
 			'regedit.status.remote' => 'Remote Config',
@@ -1898,8 +1960,6 @@ extension on TranslationsEnUs {
 			'changePassword.errors.mismatch' => 'New passwords do not match',
 			'changePassword.errors.failed' => ({required Object error}) => 'Password change failed: ${error}',
 			'changePassword.errors.invalidLength' => 'Password length must be between 8 and 14 characters',
-			_ => null,
-		} ?? switch (path) {
 			'changePassword.errors.invalidComplexity' => 'Password must contain uppercase, lowercase, numbers, and symbols',
 			'changePassword.errors.sameAsUsername' => 'Password cannot be the same as your student ID',
 			'changePassword.errors.server.authFailed' => 'Current password is incorrect',

@@ -437,11 +437,33 @@ scanner:
     button: 我知道了
   invalidUrl: 無效的網址
 ntutWifi:
-  permissionRequired: Wi-Fi控制權限已被拒絕。請前往設定允許TAT控制Wi-Fi，再回來重試。
+  manualOnlyPermission: 目前僅能手動設定NTUT-802.1X。
+  compatAvailablePermission: 目前可使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi後，可使用網路建議模式。
+  compatSavedPermission: 上次使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi後，可使用網路建議模式。
+  manualUpdateRequired: 無法透過TAT更新Wi-Fi設定，請至系統Wi-Fi設定手動更新。
+  accountLockoutWarning: 更改入口密碼後，請盡速更新所有裝置的Wi-Fi密碼，避免帳號鎖定。
+  openPermissionSettingsFailed: 無法開啟權限設定
+  permissionRequired: 若要使用自動設定，請允許TAT控制Wi-Fi，或依下方教學手動設定。
   connectTitle: 連接到校園WiFi
   description: 以下提供手動連線設定教學，也可以按底下的按鈕自動設定NTUT-802.1X。
   addConfiguration: 啟用自動連線
   removeConfiguration: 移除自動連線設定
+  autoSetup:
+    title: 自動連線設定
+    automaticUpdateTitle: 自動更新Wi-Fi密碼
+    automaticUpdateDescription: 透過TAT設定後，校園入口網站密碼變更時，重新登入TAT即可自動更新Wi-Fi設定。
+    confirmUpdateTitle: 更新Wi-Fi密碼
+    confirmUpdateDescription: 透過TAT設定後，校園入口網站密碼變更時，請重新登入TAT，並依提示更新Wi-Fi設定。
+    avoidAutoJoinTitle: 避免非預期連線
+    avoidAutoJoinDescription: 可在系統Wi-Fi設定中關閉自動連線，並於有需求時手動連線，以避免裝置自動連上校園Wi-Fi。
+    iosSettingsHint: 請前往「設定」→「Wi-Fi」操作。
+  setupFeedback:
+    approvalRejectedRetry: 未取得Wi-Fi控制權限，請再試一次或手動設定。
+    approvalRejectedManual: 未取得Wi-Fi控制權限，請依教學手動設定。
+    failedRetry: 設定失敗，請再試一次或手動設定。
+    cancelled: 已取消設定。
+    compatSuccess: 已儲存Wi-Fi設定，請至系統設定確認連線。
+    compatAlreadyExists: 網路已存在，請至Wi-Fi設定確認帳密。
   manualGuide:
     title: 手動連線設定教學
     selectNetwork: 1. 選擇網路
@@ -460,19 +482,19 @@ ntutWifi:
   intro: 使用已儲存的入口帳密加入NTUT-802.1X。
   accountHint: 帳號直接使用學號或員編，不要加上@ntut.edu.tw。
   androidVersion: Android API ${sdkInt}
-  unsupportedPlatform: 這台裝置不支援自動設定Wi-Fi。
+  unsupportedPlatform: 此裝置僅支援手動設定，請依下方教學連接校園Wi-Fi。
   notLoggedIn: 請先登入以使用入口帳密。
   credentialsMissing: 請重新登入以儲存入口密碼。
   olderAndroidWarning: Android 10及11的設定欄位名稱可能不同。
   copyFailed: 複製失敗
-  openSettingsFailed: 無法開啟Wi‑Fi設定
-  openPanelFailed: 無法開啟Wi‑Fi快捷面板
+  openSettingsFailed: 無法開啟Wi-Fi設定
+  openPanelFailed: 無法開啟Wi-Fi快捷面板
   systemCertificatesHint: 使用系統憑證、網域ntut.edu.tw及PEAP/GTC。
   automaticProvisionUnavailable: 請依下方資訊手動設定。
-  compatModeSavedHint: 已儲存至系統Wi-Fi，密碼變更後請在此更新。
-  compatUpdateRequired: 密碼已變更，請更新已儲存的Wi-Fi設定。
-  suggestionFallbackRequired: 自動更新失敗，請改用相容模式。
-  legacyManualOnly: Android 9及更舊版本需手動設定。
+  compatModeSavedHint: 上次使用相容模式設定Wi-Fi。
+  compatUpdateRequired: 入口帳密已變更，請再次設定Wi-Fi以更新帳密。
+  suggestionFallbackRequired: 自動設定未完成，請再試一次或依下方教學手動設定。
+  legacyManualOnly: 此Android版本僅支援手動設定，請依下方教學連接校園Wi-Fi。
   removal:
     button: 移除NTUT-802.1X設定
     title: 移除NTUT-802.1X？
@@ -513,7 +535,7 @@ ntutWifi:
     autoProvisioning: 正在加入NTUT-802.1X…
     retryCompatProvision: 使用相容模式重試
     updateCompatProvision: 使用相容模式更新
-    openWifiSettings: 開啟Wi‑Fi設定
+    openWifiSettings: 開啟Wi-Fi設定
     openWifiPanel: 開啟Wi‑Fi快捷面板
     openWifiPermissionSettings: 前往權限設定
   fields:
@@ -533,11 +555,11 @@ ntutWifi:
     selectNetwork: 2. 選擇或新增NTUT-802.1X。
     useDisplayedValues: 3. 將下方顯示的SSID、PEAP、GTC、帳號、密碼與網域填入。
   provisioning:
-    success: 已加入NTUT-802.1X。
-    successPendingWifi: 已加入網路，請開啟Wi-Fi以連線。
-    approvalPending: 等待允許Wi-Fi建議。
-    approvalRejected: 請在Wi-Fi控制設定允許TAT。
-    validationUnavailable: 請在這台裝置上手動設定。
+    success: 已新增Wi-Fi網路建議。
+    successPendingWifi: 已新增網路建議，請開啟Wi-Fi。
+    approvalPending: 請允許系統的Wi-Fi設定請求。
+    approvalRejected: 請在Wi-Fi控制設定允許TAT，或手動設定。
+    validationUnavailable: 無法完成Wi-Fi設定，請依教學手動設定。
     unsupportedPlatform: 不支援自動設定。
     failed: 設定失敗，請改用手動設定。
     compatSuccess: 已儲存Wi-Fi設定。

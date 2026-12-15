@@ -709,8 +709,26 @@ class Translations$ntutWifi$zh_TW {
 
 	// Translations
 
-	/// zh-TW: 'Wi-Fi控制權限已被拒絕。請前往設定允許TAT控制Wi-Fi，再回來重試。'
-	String get permissionRequired => 'Wi-Fi控制權限已被拒絕。請前往設定允許TAT控制Wi-Fi，再回來重試。';
+	/// zh-TW: '目前僅能手動設定NTUT-802.1X。'
+	String get manualOnlyPermission => '目前僅能手動設定NTUT-802.1X。';
+
+	/// zh-TW: '目前可使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi後，可使用網路建議模式。'
+	String get compatAvailablePermission => '目前可使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi後，可使用網路建議模式。';
+
+	/// zh-TW: '上次使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi後，可使用網路建議模式。'
+	String get compatSavedPermission => '上次使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi後，可使用網路建議模式。';
+
+	/// zh-TW: '無法透過TAT更新Wi-Fi設定，請至系統Wi-Fi設定手動更新。'
+	String get manualUpdateRequired => '無法透過TAT更新Wi-Fi設定，請至系統Wi-Fi設定手動更新。';
+
+	/// zh-TW: '更改入口密碼後，請盡速更新所有裝置的Wi-Fi密碼，避免帳號鎖定。'
+	String get accountLockoutWarning => '更改入口密碼後，請盡速更新所有裝置的Wi-Fi密碼，避免帳號鎖定。';
+
+	/// zh-TW: '無法開啟權限設定'
+	String get openPermissionSettingsFailed => '無法開啟權限設定';
+
+	/// zh-TW: '若要使用自動設定，請允許TAT控制Wi-Fi，或依下方教學手動設定。'
+	String get permissionRequired => '若要使用自動設定，請允許TAT控制Wi-Fi，或依下方教學手動設定。';
 
 	/// zh-TW: '連接到校園WiFi'
 	String get connectTitle => '連接到校園WiFi';
@@ -724,6 +742,8 @@ class Translations$ntutWifi$zh_TW {
 	/// zh-TW: '移除自動連線設定'
 	String get removeConfiguration => '移除自動連線設定';
 
+	late final Translations$ntutWifi$autoSetup$zh_TW autoSetup = Translations$ntutWifi$autoSetup$zh_TW.internal(_root);
+	late final Translations$ntutWifi$setupFeedback$zh_TW setupFeedback = Translations$ntutWifi$setupFeedback$zh_TW.internal(_root);
 	late final Translations$ntutWifi$manualGuide$zh_TW manualGuide = Translations$ntutWifi$manualGuide$zh_TW.internal(_root);
 
 	/// zh-TW: 'NTUT-802.1X'
@@ -741,8 +761,8 @@ class Translations$ntutWifi$zh_TW {
 	/// zh-TW: 'Android API ${sdkInt}'
 	String androidVersion({required Object sdkInt}) => 'Android API ${sdkInt}';
 
-	/// zh-TW: '這台裝置不支援自動設定Wi-Fi。'
-	String get unsupportedPlatform => '這台裝置不支援自動設定Wi-Fi。';
+	/// zh-TW: '此裝置僅支援手動設定，請依下方教學連接校園Wi-Fi。'
+	String get unsupportedPlatform => '此裝置僅支援手動設定，請依下方教學連接校園Wi-Fi。';
 
 	/// zh-TW: '請先登入以使用入口帳密。'
 	String get notLoggedIn => '請先登入以使用入口帳密。';
@@ -756,11 +776,11 @@ class Translations$ntutWifi$zh_TW {
 	/// zh-TW: '複製失敗'
 	String get copyFailed => '複製失敗';
 
-	/// zh-TW: '無法開啟Wi‑Fi設定'
-	String get openSettingsFailed => '無法開啟Wi‑Fi設定';
+	/// zh-TW: '無法開啟Wi-Fi設定'
+	String get openSettingsFailed => '無法開啟Wi-Fi設定';
 
-	/// zh-TW: '無法開啟Wi‑Fi快捷面板'
-	String get openPanelFailed => '無法開啟Wi‑Fi快捷面板';
+	/// zh-TW: '無法開啟Wi-Fi快捷面板'
+	String get openPanelFailed => '無法開啟Wi-Fi快捷面板';
 
 	/// zh-TW: '使用系統憑證、網域ntut.edu.tw及PEAP/GTC。'
 	String get systemCertificatesHint => '使用系統憑證、網域ntut.edu.tw及PEAP/GTC。';
@@ -768,17 +788,17 @@ class Translations$ntutWifi$zh_TW {
 	/// zh-TW: '請依下方資訊手動設定。'
 	String get automaticProvisionUnavailable => '請依下方資訊手動設定。';
 
-	/// zh-TW: '已儲存至系統Wi-Fi，密碼變更後請在此更新。'
-	String get compatModeSavedHint => '已儲存至系統Wi-Fi，密碼變更後請在此更新。';
+	/// zh-TW: '上次使用相容模式設定Wi-Fi。'
+	String get compatModeSavedHint => '上次使用相容模式設定Wi-Fi。';
 
-	/// zh-TW: '密碼已變更，請更新已儲存的Wi-Fi設定。'
-	String get compatUpdateRequired => '密碼已變更，請更新已儲存的Wi-Fi設定。';
+	/// zh-TW: '入口帳密已變更，請再次設定Wi-Fi以更新帳密。'
+	String get compatUpdateRequired => '入口帳密已變更，請再次設定Wi-Fi以更新帳密。';
 
-	/// zh-TW: '自動更新失敗，請改用相容模式。'
-	String get suggestionFallbackRequired => '自動更新失敗，請改用相容模式。';
+	/// zh-TW: '自動設定未完成，請再試一次或依下方教學手動設定。'
+	String get suggestionFallbackRequired => '自動設定未完成，請再試一次或依下方教學手動設定。';
 
-	/// zh-TW: 'Android 9及更舊版本需手動設定。'
-	String get legacyManualOnly => 'Android 9及更舊版本需手動設定。';
+	/// zh-TW: '此Android版本僅支援手動設定，請依下方教學連接校園Wi-Fi。'
+	String get legacyManualOnly => '此Android版本僅支援手動設定，請依下方教學連接校園Wi-Fi。';
 
 	late final Translations$ntutWifi$removal$zh_TW removal = Translations$ntutWifi$removal$zh_TW.internal(_root);
 	late final Translations$ntutWifi$ios$zh_TW ios = Translations$ntutWifi$ios$zh_TW.internal(_root);
@@ -1645,6 +1665,66 @@ class Translations$scanner$guide$zh_TW {
 	String get button => '我知道了';
 }
 
+// Path: ntutWifi.autoSetup
+class Translations$ntutWifi$autoSetup$zh_TW {
+	Translations$ntutWifi$autoSetup$zh_TW.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// zh-TW: '自動連線設定'
+	String get title => '自動連線設定';
+
+	/// zh-TW: '自動更新Wi-Fi密碼'
+	String get automaticUpdateTitle => '自動更新Wi-Fi密碼';
+
+	/// zh-TW: '透過TAT設定後，校園入口網站密碼變更時，重新登入TAT即可自動更新Wi-Fi設定。'
+	String get automaticUpdateDescription => '透過TAT設定後，校園入口網站密碼變更時，重新登入TAT即可自動更新Wi-Fi設定。';
+
+	/// zh-TW: '更新Wi-Fi密碼'
+	String get confirmUpdateTitle => '更新Wi-Fi密碼';
+
+	/// zh-TW: '透過TAT設定後，校園入口網站密碼變更時，請重新登入TAT，並依提示更新Wi-Fi設定。'
+	String get confirmUpdateDescription => '透過TAT設定後，校園入口網站密碼變更時，請重新登入TAT，並依提示更新Wi-Fi設定。';
+
+	/// zh-TW: '避免非預期連線'
+	String get avoidAutoJoinTitle => '避免非預期連線';
+
+	/// zh-TW: '可在系統Wi-Fi設定中關閉自動連線，並於有需求時手動連線，以避免裝置自動連上校園Wi-Fi。'
+	String get avoidAutoJoinDescription => '可在系統Wi-Fi設定中關閉自動連線，並於有需求時手動連線，以避免裝置自動連上校園Wi-Fi。';
+
+	/// zh-TW: '請前往「設定」→「Wi-Fi」操作。'
+	String get iosSettingsHint => '請前往「設定」→「Wi-Fi」操作。';
+}
+
+// Path: ntutWifi.setupFeedback
+class Translations$ntutWifi$setupFeedback$zh_TW {
+	Translations$ntutWifi$setupFeedback$zh_TW.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// zh-TW: '未取得Wi-Fi控制權限，請再試一次或手動設定。'
+	String get approvalRejectedRetry => '未取得Wi-Fi控制權限，請再試一次或手動設定。';
+
+	/// zh-TW: '未取得Wi-Fi控制權限，請依教學手動設定。'
+	String get approvalRejectedManual => '未取得Wi-Fi控制權限，請依教學手動設定。';
+
+	/// zh-TW: '設定失敗，請再試一次或手動設定。'
+	String get failedRetry => '設定失敗，請再試一次或手動設定。';
+
+	/// zh-TW: '已取消設定。'
+	String get cancelled => '已取消設定。';
+
+	/// zh-TW: '已儲存Wi-Fi設定，請至系統設定確認連線。'
+	String get compatSuccess => '已儲存Wi-Fi設定，請至系統設定確認連線。';
+
+	/// zh-TW: '網路已存在，請至Wi-Fi設定確認帳密。'
+	String get compatAlreadyExists => '網路已存在，請至Wi-Fi設定確認帳密。';
+}
+
 // Path: ntutWifi.manualGuide
 class Translations$ntutWifi$manualGuide$zh_TW {
 	Translations$ntutWifi$manualGuide$zh_TW.internal(this._root);
@@ -1807,8 +1887,8 @@ class Translations$ntutWifi$actions$zh_TW {
 	/// zh-TW: '使用相容模式更新'
 	String get updateCompatProvision => '使用相容模式更新';
 
-	/// zh-TW: '開啟Wi‑Fi設定'
-	String get openWifiSettings => '開啟Wi‑Fi設定';
+	/// zh-TW: '開啟Wi-Fi設定'
+	String get openWifiSettings => '開啟Wi-Fi設定';
 
 	/// zh-TW: '開啟Wi‑Fi快捷面板'
 	String get openWifiPanel => '開啟Wi‑Fi快捷面板';
@@ -1891,20 +1971,20 @@ class Translations$ntutWifi$provisioning$zh_TW {
 
 	// Translations
 
-	/// zh-TW: '已加入NTUT-802.1X。'
-	String get success => '已加入NTUT-802.1X。';
+	/// zh-TW: '已新增Wi-Fi網路建議。'
+	String get success => '已新增Wi-Fi網路建議。';
 
-	/// zh-TW: '已加入網路，請開啟Wi-Fi以連線。'
-	String get successPendingWifi => '已加入網路，請開啟Wi-Fi以連線。';
+	/// zh-TW: '已新增網路建議，請開啟Wi-Fi。'
+	String get successPendingWifi => '已新增網路建議，請開啟Wi-Fi。';
 
-	/// zh-TW: '等待允許Wi-Fi建議。'
-	String get approvalPending => '等待允許Wi-Fi建議。';
+	/// zh-TW: '請允許系統的Wi-Fi設定請求。'
+	String get approvalPending => '請允許系統的Wi-Fi設定請求。';
 
-	/// zh-TW: '請在Wi-Fi控制設定允許TAT。'
-	String get approvalRejected => '請在Wi-Fi控制設定允許TAT。';
+	/// zh-TW: '請在Wi-Fi控制設定允許TAT，或手動設定。'
+	String get approvalRejected => '請在Wi-Fi控制設定允許TAT，或手動設定。';
 
-	/// zh-TW: '請在這台裝置上手動設定。'
-	String get validationUnavailable => '請在這台裝置上手動設定。';
+	/// zh-TW: '無法完成Wi-Fi設定，請依教學手動設定。'
+	String get validationUnavailable => '無法完成Wi-Fi設定，請依教學手動設定。';
 
 	/// zh-TW: '不支援自動設定。'
 	String get unsupportedPlatform => '不支援自動設定。';
@@ -2642,11 +2722,31 @@ extension on Translations {
 			'scanner.guide.step3' => '3. 點擊「QR Code 登入」',
 			'scanner.guide.button' => '我知道了',
 			'scanner.invalidUrl' => '無效的網址',
-			'ntutWifi.permissionRequired' => 'Wi-Fi控制權限已被拒絕。請前往設定允許TAT控制Wi-Fi，再回來重試。',
+			'ntutWifi.manualOnlyPermission' => '目前僅能手動設定NTUT-802.1X。',
+			'ntutWifi.compatAvailablePermission' => '目前可使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi後，可使用網路建議模式。',
+			'ntutWifi.compatSavedPermission' => '上次使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi後，可使用網路建議模式。',
+			'ntutWifi.manualUpdateRequired' => '無法透過TAT更新Wi-Fi設定，請至系統Wi-Fi設定手動更新。',
+			'ntutWifi.accountLockoutWarning' => '更改入口密碼後，請盡速更新所有裝置的Wi-Fi密碼，避免帳號鎖定。',
+			'ntutWifi.openPermissionSettingsFailed' => '無法開啟權限設定',
+			'ntutWifi.permissionRequired' => '若要使用自動設定，請允許TAT控制Wi-Fi，或依下方教學手動設定。',
 			'ntutWifi.connectTitle' => '連接到校園WiFi',
 			'ntutWifi.description' => '以下提供手動連線設定教學，也可以按底下的按鈕自動設定NTUT-802.1X。',
 			'ntutWifi.addConfiguration' => '啟用自動連線',
 			'ntutWifi.removeConfiguration' => '移除自動連線設定',
+			'ntutWifi.autoSetup.title' => '自動連線設定',
+			'ntutWifi.autoSetup.automaticUpdateTitle' => '自動更新Wi-Fi密碼',
+			'ntutWifi.autoSetup.automaticUpdateDescription' => '透過TAT設定後，校園入口網站密碼變更時，重新登入TAT即可自動更新Wi-Fi設定。',
+			'ntutWifi.autoSetup.confirmUpdateTitle' => '更新Wi-Fi密碼',
+			'ntutWifi.autoSetup.confirmUpdateDescription' => '透過TAT設定後，校園入口網站密碼變更時，請重新登入TAT，並依提示更新Wi-Fi設定。',
+			'ntutWifi.autoSetup.avoidAutoJoinTitle' => '避免非預期連線',
+			'ntutWifi.autoSetup.avoidAutoJoinDescription' => '可在系統Wi-Fi設定中關閉自動連線，並於有需求時手動連線，以避免裝置自動連上校園Wi-Fi。',
+			'ntutWifi.autoSetup.iosSettingsHint' => '請前往「設定」→「Wi-Fi」操作。',
+			'ntutWifi.setupFeedback.approvalRejectedRetry' => '未取得Wi-Fi控制權限，請再試一次或手動設定。',
+			'ntutWifi.setupFeedback.approvalRejectedManual' => '未取得Wi-Fi控制權限，請依教學手動設定。',
+			'ntutWifi.setupFeedback.failedRetry' => '設定失敗，請再試一次或手動設定。',
+			'ntutWifi.setupFeedback.cancelled' => '已取消設定。',
+			'ntutWifi.setupFeedback.compatSuccess' => '已儲存Wi-Fi設定，請至系統設定確認連線。',
+			'ntutWifi.setupFeedback.compatAlreadyExists' => '網路已存在，請至Wi-Fi設定確認帳密。',
 			'ntutWifi.manualGuide.title' => '手動連線設定教學',
 			'ntutWifi.manualGuide.selectNetwork' => '1. 選擇網路',
 			'ntutWifi.manualGuide.openAndroid' => '開啟Wi-Fi設定，選擇NTUT-802.1X。',
@@ -2664,19 +2764,19 @@ extension on Translations {
 			'ntutWifi.intro' => '使用已儲存的入口帳密加入NTUT-802.1X。',
 			'ntutWifi.accountHint' => '帳號直接使用學號或員編，不要加上@ntut.edu.tw。',
 			'ntutWifi.androidVersion' => ({required Object sdkInt}) => 'Android API ${sdkInt}',
-			'ntutWifi.unsupportedPlatform' => '這台裝置不支援自動設定Wi-Fi。',
+			'ntutWifi.unsupportedPlatform' => '此裝置僅支援手動設定，請依下方教學連接校園Wi-Fi。',
 			'ntutWifi.notLoggedIn' => '請先登入以使用入口帳密。',
 			'ntutWifi.credentialsMissing' => '請重新登入以儲存入口密碼。',
 			'ntutWifi.olderAndroidWarning' => 'Android 10及11的設定欄位名稱可能不同。',
 			'ntutWifi.copyFailed' => '複製失敗',
-			'ntutWifi.openSettingsFailed' => '無法開啟Wi‑Fi設定',
-			'ntutWifi.openPanelFailed' => '無法開啟Wi‑Fi快捷面板',
+			'ntutWifi.openSettingsFailed' => '無法開啟Wi-Fi設定',
+			'ntutWifi.openPanelFailed' => '無法開啟Wi-Fi快捷面板',
 			'ntutWifi.systemCertificatesHint' => '使用系統憑證、網域ntut.edu.tw及PEAP/GTC。',
 			'ntutWifi.automaticProvisionUnavailable' => '請依下方資訊手動設定。',
-			'ntutWifi.compatModeSavedHint' => '已儲存至系統Wi-Fi，密碼變更後請在此更新。',
-			'ntutWifi.compatUpdateRequired' => '密碼已變更，請更新已儲存的Wi-Fi設定。',
-			'ntutWifi.suggestionFallbackRequired' => '自動更新失敗，請改用相容模式。',
-			'ntutWifi.legacyManualOnly' => 'Android 9及更舊版本需手動設定。',
+			'ntutWifi.compatModeSavedHint' => '上次使用相容模式設定Wi-Fi。',
+			'ntutWifi.compatUpdateRequired' => '入口帳密已變更，請再次設定Wi-Fi以更新帳密。',
+			'ntutWifi.suggestionFallbackRequired' => '自動設定未完成，請再試一次或依下方教學手動設定。',
+			'ntutWifi.legacyManualOnly' => '此Android版本僅支援手動設定，請依下方教學連接校園Wi-Fi。',
 			'ntutWifi.removal.button' => '移除NTUT-802.1X設定',
 			'ntutWifi.removal.title' => '移除NTUT-802.1X？',
 			'ntutWifi.removal.confirmation.android10' => '移除TAT的網路建議並停用自動更新？這可能中斷Wi-Fi。手動儲存的網路需至Wi-Fi設定忘記。',
@@ -2711,7 +2811,7 @@ extension on Translations {
 			'ntutWifi.actions.autoProvisioning' => '正在加入NTUT-802.1X…',
 			'ntutWifi.actions.retryCompatProvision' => '使用相容模式重試',
 			'ntutWifi.actions.updateCompatProvision' => '使用相容模式更新',
-			'ntutWifi.actions.openWifiSettings' => '開啟Wi‑Fi設定',
+			'ntutWifi.actions.openWifiSettings' => '開啟Wi-Fi設定',
 			'ntutWifi.actions.openWifiPanel' => '開啟Wi‑Fi快捷面板',
 			'ntutWifi.actions.openWifiPermissionSettings' => '前往權限設定',
 			'ntutWifi.fields.ssid' => '網路名稱',
@@ -2727,11 +2827,11 @@ extension on Translations {
 			'ntutWifi.fallbackSteps.openSettings' => '1. 開啟Wi‑Fi設定或快捷面板。',
 			'ntutWifi.fallbackSteps.selectNetwork' => '2. 選擇或新增NTUT-802.1X。',
 			'ntutWifi.fallbackSteps.useDisplayedValues' => '3. 將下方顯示的SSID、PEAP、GTC、帳號、密碼與網域填入。',
-			'ntutWifi.provisioning.success' => '已加入NTUT-802.1X。',
-			'ntutWifi.provisioning.successPendingWifi' => '已加入網路，請開啟Wi-Fi以連線。',
-			'ntutWifi.provisioning.approvalPending' => '等待允許Wi-Fi建議。',
-			'ntutWifi.provisioning.approvalRejected' => '請在Wi-Fi控制設定允許TAT。',
-			'ntutWifi.provisioning.validationUnavailable' => '請在這台裝置上手動設定。',
+			'ntutWifi.provisioning.success' => '已新增Wi-Fi網路建議。',
+			'ntutWifi.provisioning.successPendingWifi' => '已新增網路建議，請開啟Wi-Fi。',
+			'ntutWifi.provisioning.approvalPending' => '請允許系統的Wi-Fi設定請求。',
+			'ntutWifi.provisioning.approvalRejected' => '請在Wi-Fi控制設定允許TAT，或手動設定。',
+			'ntutWifi.provisioning.validationUnavailable' => '無法完成Wi-Fi設定，請依教學手動設定。',
 			'ntutWifi.provisioning.unsupportedPlatform' => '不支援自動設定。',
 			'ntutWifi.provisioning.failed' => '設定失敗，請改用手動設定。',
 			'ntutWifi.provisioning.compatSuccess' => '已儲存Wi-Fi設定。',
@@ -2774,6 +2874,8 @@ extension on Translations {
 			'regedit.fetch' => '從遠端獲取',
 			'regedit.noRegistry' => '沒有登錄項目',
 			'regedit.refreshed' => '登錄檔已更新',
+			_ => null,
+		} ?? switch (path) {
 			'regedit.reset' => '重設為預設值',
 			'regedit.status.local' => '預設值',
 			'regedit.status.remote' => '雲端設定',
@@ -2794,8 +2896,6 @@ extension on Translations {
 			'changePassword.errors.mismatch' => '兩次輸入的密碼不一致',
 			'changePassword.errors.failed' => ({required Object error}) => '變更密碼失敗：${error}',
 			'changePassword.errors.invalidLength' => '密碼長度須介於8至14個字元之間',
-			_ => null,
-		} ?? switch (path) {
 			'changePassword.errors.invalidComplexity' => '密碼須包含英文大小寫字母、數字及符號',
 			'changePassword.errors.sameAsUsername' => '密碼不可與學號相同',
 			'changePassword.errors.server.authFailed' => '目前密碼錯誤',

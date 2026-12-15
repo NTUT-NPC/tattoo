@@ -437,11 +437,33 @@ scanner:
     button: Got it
   invalidUrl: Invalid URL
 ntutWifi:
-  permissionRequired: Wi-Fi control permission was denied. Allow TAT to control Wi-Fi in settings, then return and try again.
+  manualOnlyPermission: NTUT-802.1X can currently only be set up manually.
+  compatAvailablePermission: Wi-Fi can be set up using compatibility mode. Allow TAT to control Wi-Fi to use network suggestions.
+  compatSavedPermission: Wi-Fi was last set up using compatibility mode. Allow TAT to control Wi-Fi to use network suggestions.
+  manualUpdateRequired: TAT cannot update your Wi-Fi configuration. Update it manually in system Wi-Fi settings.
+  accountLockoutWarning: After changing your portal password, promptly update the Wi-Fi password on all your devices to avoid locking your account.
+  openPermissionSettingsFailed: Unable to open permission settings
+  permissionRequired: Allow TAT to control Wi-Fi for automatic setup, or follow the manual guide below.
   connectTitle: Connect to campus WiFi
   description: Follow the manual connection guide below, or use the button at the bottom to set up NTUT-802.1X automatically.
   addConfiguration: Enable auto-join
   removeConfiguration: Remove auto-join configuration
+  autoSetup:
+    title: Automatic connection setup
+    automaticUpdateTitle: Update your Wi-Fi password automatically
+    automaticUpdateDescription: After setting up Wi-Fi with TAT, sign in to TAT again when your campus portal password changes to update your Wi-Fi configuration automatically.
+    confirmUpdateTitle: Update your Wi-Fi password
+    confirmUpdateDescription: After setting up Wi-Fi with TAT, sign in to TAT again when your campus portal password changes and follow the prompt to update your Wi-Fi configuration.
+    avoidAutoJoinTitle: Avoid unexpected connections
+    avoidAutoJoinDescription: To prevent your device from joining campus Wi-Fi automatically, turn off auto-join in system Wi-Fi settings and connect manually when needed.
+    iosSettingsHint: Go to Settings → Wi-Fi.
+  setupFeedback:
+    approvalRejectedRetry: Wi-Fi control permission was denied. Try again or set up Wi-Fi manually.
+    approvalRejectedManual: Wi-Fi control permission was denied. Follow the manual guide.
+    failedRetry: Setup failed. Try again or set up Wi-Fi manually.
+    cancelled: Setup cancelled.
+    compatSuccess: Wi-Fi configuration saved. Check the connection in system settings.
+    compatAlreadyExists: This network already exists. Check the saved credentials in Wi-Fi settings.
   manualGuide:
     title: Manual connection guide
     selectNetwork: 1. Select the network
@@ -460,7 +482,7 @@ ntutWifi:
   intro: Add NTUT-802.1X with your saved portal credentials.
   accountHint: Use your student or staff ID directly. Do not append @ntut.edu.tw.
   androidVersion: Android API ${sdkInt}
-  unsupportedPlatform: Automatic Wi-Fi setup is unavailable on this device.
+  unsupportedPlatform: This device only supports manual setup. Follow the guide below to connect to campus Wi-Fi.
   notLoggedIn: Sign in to use your portal credentials.
   credentialsMissing: Sign in again to save your portal password.
   olderAndroidWarning: Field names may differ on Android 10 and 11.
@@ -469,10 +491,10 @@ ntutWifi:
   openPanelFailed: Unable to open the Wi-Fi quick panel
   systemCertificatesHint: Uses system certificates, domain ntut.edu.tw, and PEAP/GTC.
   automaticProvisionUnavailable: Use the manual settings below.
-  compatModeSavedHint: Saved to system Wi-Fi. Update it here if your password changes.
-  compatUpdateRequired: Your password changed. Update the saved Wi-Fi configuration.
-  suggestionFallbackRequired: Automatic update failed. Use compatibility mode.
-  legacyManualOnly: Android 9 and earlier require manual setup.
+  compatModeSavedHint: Wi-Fi was last set up using compatibility mode.
+  compatUpdateRequired: Your portal credentials changed. Set up Wi-Fi again to update them.
+  suggestionFallbackRequired: Automatic setup did not finish. Try again or follow the manual guide below.
+  legacyManualOnly: This Android version only supports manual setup. Follow the guide below to connect to campus Wi-Fi.
   removal:
     button: Remove NTUT-802.1X configuration
     title: Remove NTUT-802.1X?
@@ -533,11 +555,11 @@ ntutWifi:
     selectNetwork: 2. Choose or add NTUT-802.1X.
     useDisplayedValues: 3. Fill in the SSID, PEAP, GTC, identity, password, and domain shown below.
   provisioning:
-    success: NTUT-802.1X added.
-    successPendingWifi: Network added. Turn on Wi-Fi to connect.
-    approvalPending: Awaiting Wi-Fi suggestion approval.
-    approvalRejected: Allow TAT in Wi-Fi control settings.
-    validationUnavailable: Use manual setup on this device.
+    success: Wi-Fi network suggestion added.
+    successPendingWifi: Network suggestion added. Turn on Wi-Fi.
+    approvalPending: Approve the Wi-Fi setup request from your device.
+    approvalRejected: Allow TAT in Wi-Fi control settings or set up Wi-Fi manually.
+    validationUnavailable: Wi-Fi setup could not be completed. Follow the manual guide.
     unsupportedPlatform: Automatic setup is unavailable.
     failed: Setup failed. Try manual setup.
     compatSuccess: Wi-Fi configuration saved.
