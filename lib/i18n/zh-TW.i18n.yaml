@@ -437,17 +437,12 @@ scanner:
     button: 我知道了
   invalidUrl: 無效的網址
 ntutWifi:
-  manualOnlyPermission: 目前僅能手動設定NTUT-802.1X。
-  compatAvailablePermission: 目前可使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi後，可使用網路建議模式。
-  compatSavedPermission: 上次使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi後，可使用網路建議模式。
-  manualUpdateRequired: 無法透過TAT更新Wi-Fi設定，請至系統Wi-Fi設定手動更新。
-  accountLockoutWarning: 更改入口密碼後，請盡速更新所有裝置的Wi-Fi密碼，避免帳號鎖定。
-  openPermissionSettingsFailed: 無法開啟權限設定
-  permissionRequired: 若要使用自動設定，請允許TAT控制Wi-Fi，或依下方教學手動設定。
+  title: NTUT-802.1X
   connectTitle: 連接到校園WiFi
   description: 以下提供手動連線設定教學，也可以按底下的按鈕自動設定NTUT-802.1X。
-  addConfiguration: 啟用自動連線
-  removeConfiguration: 移除自動連線設定
+  manualOnlyPermission: 目前僅能手動設定NTUT-802.1X。
+  legacyManualOnly: 此Android版本僅支援手動設定，請依下方教學連接校園Wi-Fi。
+  unsupportedPlatform: 此裝置僅支援手動設定，請依下方教學連接校園Wi-Fi。
   autoSetup:
     title: 自動連線設定
     automaticUpdateTitle: 自動更新Wi-Fi密碼
@@ -457,6 +452,40 @@ ntutWifi:
     avoidAutoJoinTitle: 避免非預期連線
     avoidAutoJoinDescription: 可在系統Wi-Fi設定中關閉自動連線，並於有需求時手動連線，以避免裝置自動連上校園Wi-Fi。
     iosSettingsHint: 請前往「設定」→「Wi-Fi」操作。
+  notLoggedIn: 請先登入以使用校園入口網站帳密。
+  credentialsMissing: 請重新登入以儲存校園入口網站密碼。
+  manualUpdateRequired: 無法透過TAT更新Wi-Fi設定，請至系統Wi-Fi設定手動更新。
+  compatUpdateRequired: 校園入口網站帳密已變更，請再次設定Wi-Fi以更新帳密。
+  suggestionFallbackRequired: 自動設定未完成，請再試一次或依下方教學手動設定。
+  permissionRequired: 若要使用自動設定，請允許TAT控制Wi-Fi，或依下方教學手動設定。
+  compatAvailablePermission: 目前可使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi可獲得更好的連線體驗。
+  compatSavedPermission: 上次使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi可獲得更好的連線體驗。
+  compatModeSavedHint: 上次使用相容模式設定Wi-Fi。
+  accountLockoutWarning: 更改校園入口網站密碼後，請盡速更新所有裝置的Wi-Fi密碼，避免帳號因自動連線重試鎖定。
+  manualGuide:
+    title: 手動連線設定教學
+    selectNetwork: 選擇網路
+    openAndroid: 開啟Wi-Fi設定，選擇NTUT-802.1X。
+    openIos: 前往「設定」→「Wi-Fi」，選擇NTUT-802.1X。
+    enterAccount: 輸入校園入口網站帳密
+    accountHint: 帳號直接使用學號或員編，不要加上@ntut.edu.tw。
+    copyIdentity: 複製帳號
+    copyPassword: 複製密碼
+    connect: 選擇正確設定並連線
+    configureAndroid: CA憑證選「使用系統憑證」，網域填ntut.edu.tw；EAP方法選PEAP，第二階段驗證選GTC。部分設定可能需要點選「檢視更多」。
+    iosJoin: 加入校園Wi-Fi
+    trustIos: 點選「加入」。若出現憑證提示，確認為ntut.edu.tw的憑證後再按「信任」。
+    passwordChangeTitle: 手動更新密碼
+    passwordChangeHint: 校園入口網站密碼變更後，請盡速更新各裝置的Wi-Fi密碼，以免因自動重試造成帳號鎖定。
+  addConfiguration: 啟用自動連線
+  removeConfiguration: 移除自動連線設定
+  actions:
+    openWifiSettings: 開啟Wi-Fi設定
+    openWifiPermissionSettings: 前往權限設定
+  copyFailed: 複製失敗
+  openSettingsFailed: 無法開啟Wi-Fi設定
+  openPanelFailed: 無法開啟Wi-Fi快捷面板
+  openPermissionSettingsFailed: 無法開啟權限設定
   setupFeedback:
     approvalRejectedRetry: 未取得Wi-Fi控制權限，請再試一次或手動設定。
     approvalRejectedManual: 未取得Wi-Fi控制權限，請依教學手動設定。
@@ -464,96 +493,6 @@ ntutWifi:
     cancelled: 已取消設定。
     compatSuccess: 已儲存Wi-Fi設定，請至系統設定確認連線。
     compatAlreadyExists: 網路已存在，請至Wi-Fi設定確認帳密。
-  manualGuide:
-    title: 手動連線設定教學
-    selectNetwork: 1. 選擇網路
-    openAndroid: 開啟Wi-Fi設定，選擇NTUT-802.1X。
-    openIos: 前往「設定」→「Wi-Fi」，選擇NTUT-802.1X。
-    enterAccount: 2. 輸入入口帳密
-    connect: 3. 確認並連線
-    configureAndroid: 選擇PEAP與GTC，CA憑證選「使用系統憑證」，網域填ntut.edu.tw，再連線。
-    configureOlderAndroid: 選擇PEAP與GTC、使用系統憑證，網域填ntut.edu.tw。欄位名稱可能因版本不同。
-    copyIdentity: 複製帳號
-    copyPassword: 複製密碼
-    removeManually: 若要移除設定，請至系統Wi-Fi設定忘記此網路。
-    trustIos: 點選「加入」。若出現憑證提示，確認為校園伺服器ntut.edu.tw的憑證後再信任。
-  title: NTUT-802.1X
-  entryDescription: 使用既有校園入口帳密自動加入NTUT-802.1X校園Wi‑Fi
-  intro: 使用已儲存的入口帳密加入NTUT-802.1X。
-  accountHint: 帳號直接使用學號或員編，不要加上@ntut.edu.tw。
-  androidVersion: Android API ${sdkInt}
-  unsupportedPlatform: 此裝置僅支援手動設定，請依下方教學連接校園Wi-Fi。
-  notLoggedIn: 請先登入以使用入口帳密。
-  credentialsMissing: 請重新登入以儲存入口密碼。
-  olderAndroidWarning: Android 10及11的設定欄位名稱可能不同。
-  copyFailed: 複製失敗
-  openSettingsFailed: 無法開啟Wi-Fi設定
-  openPanelFailed: 無法開啟Wi-Fi快捷面板
-  systemCertificatesHint: 使用系統憑證、網域ntut.edu.tw及PEAP/GTC。
-  automaticProvisionUnavailable: 請依下方資訊手動設定。
-  compatModeSavedHint: 上次使用相容模式設定Wi-Fi。
-  compatUpdateRequired: 入口帳密已變更，請再次設定Wi-Fi以更新帳密。
-  suggestionFallbackRequired: 自動設定未完成，請再試一次或依下方教學手動設定。
-  legacyManualOnly: 此Android版本僅支援手動設定，請依下方教學連接校園Wi-Fi。
-  removal:
-    button: 移除NTUT-802.1X設定
-    title: 移除NTUT-802.1X？
-    confirmation:
-      android10: 移除TAT的網路建議並停用自動更新？這可能中斷Wi-Fi。手動儲存的網路需至Wi-Fi設定忘記。
-      android: 移除TAT的網路建議並停用自動更新？這可能中斷Wi-Fi。相容模式或手動儲存的網路需至Wi-Fi設定忘記。
-      ios: 請求移除TAT的設定並停用自動更新？這可能中斷Wi-Fi，其他來源的設定不受影響。
-    confirm: 移除設定
-    removing: 正在移除設定…
-    removed: 已移除TAT的網路建議並停用自動更新。手動儲存的網路仍需至Wi-Fi設定忘記。
-    requested: 已請求移除並停用自動更新，請至「設定」>「Wi-Fi」確認。
-    manualRequired: 已停用自動更新，請至Wi-Fi設定忘記已儲存的網路。
-    unsupported: 請至Wi-Fi設定手動忘記網路。
-    failed: 移除失敗，請重試或至Wi-Fi設定忘記網路。
-    snackbar:
-      removed: 已移除網路建議
-      requested: 已送出移除請求
-      manualRequired: 請至Wi-Fi設定忘記網路
-      unsupported: 需要手動移除網路
-      failed: 移除失敗
-  ios:
-    intro: 使用已儲存的入口帳密連接NTUT-802.1X，並允許系統提示。
-    connect: 連接NTUT-802.1X
-    certificatesHint: 使用PEAP及ntut.edu.tw的系統信任憑證。
-    deviceRequired: 自動設定需要實體iPhone或iPad。
-    configured: 已儲存設定，請至「設定」>「Wi-Fi」確認連線。
-    cancelled: 已取消請求。
-    alreadyAssociated: 目前已連線，請至「設定」>「Wi-Fi」確認儲存的帳密。
-    updateRequired: 帳密已變更，請再次連接以更新。
-    openSettings: 1. 開啟「設定」>「Wi-Fi」。
-    enterCredentials: 3. 輸入帳密，僅信任校園伺服器的憑證。
-  sections:
-    quickActions: 快速操作
-    recommendedSettings: 建議設定
-    fallback: 手動設定
-  actions:
-    autoProvision: 自動加入NTUT-802.1X
-    autoProvisioning: 正在加入NTUT-802.1X…
-    retryCompatProvision: 使用相容模式重試
-    updateCompatProvision: 使用相容模式更新
-    openWifiSettings: 開啟Wi-Fi設定
-    openWifiPanel: 開啟Wi‑Fi快捷面板
-    openWifiPermissionSettings: 前往權限設定
-  fields:
-    ssid: 網路名稱
-    eapMethod: EAP方法
-    phase2Auth: 第二階段驗證
-    identity: 身分
-    password: 密碼
-    caCertificate: CA憑證
-    domain: 網域
-  fieldValues:
-    passwordSaved: 已儲存在裝置，可直接複製
-    passwordUnavailable: 需要重新登入才能複製密碼
-    systemCertificates: 使用系統憑證
-  fallbackSteps:
-    openSettings: 1. 開啟Wi‑Fi設定或快捷面板。
-    selectNetwork: 2. 選擇或新增NTUT-802.1X。
-    useDisplayedValues: 3. 將下方顯示的SSID、PEAP、GTC、帳號、密碼與網域填入。
   provisioning:
     success: 已新增Wi-Fi網路建議。
     successPendingWifi: 已新增網路建議，請開啟Wi-Fi。
@@ -566,11 +505,28 @@ ntutWifi:
     compatAlreadyExists: 網路已儲存，請至Wi-Fi設定確認密碼。
     compatCancelled: 已取消更新。
     compatFailed: 更新失敗，請改用手動設定。
+  removal:
+    title: 移除NTUT-802.1X？
+    confirmation:
+      android10: 移除TAT的網路建議並停用自動更新？這可能中斷Wi-Fi。手動儲存的網路需至Wi-Fi設定忘記。
+      android: 移除TAT的網路建議並停用自動更新？這可能中斷Wi-Fi。相容模式或手動儲存的網路需至Wi-Fi設定忘記。
+      ios: 請求移除TAT的設定並停用自動更新？這可能中斷Wi-Fi，其他來源的設定不受影響。
+    confirm: 移除設定
+    removed: 已移除TAT的網路建議並停用自動更新。手動儲存的網路仍需至Wi-Fi設定忘記。
+    requested: 已請求移除並停用自動更新，請至「設定」>「Wi-Fi」確認。
+    manualRequired: 已停用自動更新，請至Wi-Fi設定忘記已儲存的網路。
+    unsupported: 請至Wi-Fi設定手動忘記網路。
+    failed: 移除失敗，請重試或至Wi-Fi設定忘記網路。
+  ios:
+    deviceRequired: 自動設定需要實體iPhone或iPad。
+    configured: 已儲存設定，請至「設定」>「Wi-Fi」確認連線。
+    cancelled: 已取消請求。
+    alreadyAssociated: 目前已連線，請至「設定」>「Wi-Fi」確認儲存的帳密。
   compatPrompt:
     title: 更新 NTUT-802.1X
     updateNow: 立即更新
     later: 稍後
-    credentialChanged: 入口帳密已變更，請更新先前儲存的NTUT-802.1X系統Wi-Fi設定。
+    credentialChanged: 校園入口網站帳密已變更，請更新先前儲存的NTUT-802.1X系統Wi-Fi設定。
     suggestionFallbackRequired: 系統無法自動更新 NTUT-802.1X，是否現在改用相容模式完成更新？
 kioskLogin:
   qrCode: 登入QR code
