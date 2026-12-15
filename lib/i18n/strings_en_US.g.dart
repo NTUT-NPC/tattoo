@@ -54,6 +54,7 @@ class TranslationsEnUs extends Translations with BaseTranslations<AppLocale, Tra
 	@override late final _Translations$score$en_US score = _Translations$score$en_US._(_root);
 	@override late final _Translations$calendar$en_US calendar = _Translations$calendar$en_US._(_root);
 	@override late final _Translations$courseTable$en_US courseTable = _Translations$courseTable$en_US._(_root);
+	@override late final _Translations$courseDetail$en_US courseDetail = _Translations$courseDetail$en_US._(_root);
 	@override late final _Translations$iSchoolPlus$en_US iSchoolPlus = _Translations$iSchoolPlus$en_US._(_root);
 	@override late final _Translations$profile$en_US profile = _Translations$profile$en_US._(_root);
 	@override late final _Translations$scanner$en_US scanner = _Translations$scanner$en_US._(_root);
@@ -103,14 +104,22 @@ class _Translations$campusMap$en_US extends Translations$campusMap$zh_TW {
 	@override String get title => 'Campus Map';
 	@override String get selectBuilding => 'Select a building';
 	@override String get search => 'Search';
-	@override String get searchHint => 'Classroom name or number (e.g. A1T101)';
-	@override String searchResults({required Object count}) => 'Found ${count} spaces';
-	@override String get noResults => 'No matching classrooms or spaces. Try another name or number.';
+	@override String get searchHint => 'Building, room name or number';
+	@override String searchResults({required Object count}) => 'Found ${count} locations';
+	@override String get searchSuggestions => 'Suggested locations';
+	@override String searchBuilding({required Object code}) => 'Building · ${code}';
+	@override String get noResults => 'No matching locations. Try another name or number.';
 	@override String get searchFailed => 'Search failed. Check your connection and try again.';
-	@override String get locationUnavailable => 'This space has no available location data.';
+	@override String get locationUnavailable => 'This location has no available map data.';
 	@override String get loadFailed => 'Map data could not be loaded. Check your connection and try again.';
 	@override String get refresh => 'Refresh map data';
 	@override String get resetOrientation => 'Reset map orientation';
+	@override String get roomDetails => 'Space details';
+	@override String get copyId => 'Copy ID';
+	@override String get copyDetails => 'Copy details';
+	@override String get copyDart => 'Copy Dart';
+	@override String get close => 'Close';
+	@override late final _Translations$campusMap$facility$en_US facility = _Translations$campusMap$facility$en_US._(_root);
 	@override Map<String, String> get campusNames => {
 		'1': 'West Campus',
 		'2': 'East Campus',
@@ -202,8 +211,10 @@ class _Translations$general$en_US extends Translations$general$zh_TW {
 	@override String get student => 'Student';
 	@override String get unknown => 'Unknown';
 	@override String get notLoggedIn => 'Not logged in';
-	@override String get copy => 'Copy';
+	@override String get copy => 'Copy Object';
 	@override String get copied => 'Copied';
+	@override String get copiedToClipboard => 'Copied to clipboard';
+	@override String get copyToClipboardFailed => 'Failed to copy to clipboard';
 	@override String get back => 'Back';
 	@override String get ok => 'OK';
 	@override String get cancel => 'Cancel';
@@ -388,6 +399,16 @@ class _Translations$courseTable$en_US extends Translations$courseTable$zh_TW {
 		'friday': 'Friday',
 		'saturday': 'Saturday',
 	};
+}
+
+// Path: courseDetail
+class _Translations$courseDetail$en_US extends Translations$courseDetail$zh_TW {
+	_Translations$courseDetail$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+
+	final TranslationsEnUs _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$courseDetail$infoCard$en_US infoCard = _Translations$courseDetail$infoCard$en_US._(_root);
 }
 
 // Path: iSchoolPlus
@@ -642,6 +663,31 @@ class _Translations$newFeatures$ntutSu$en_US extends Translations$newFeatures$nt
 	@override String get description => 'Find links to student rights resources and get help from the Student Union with everyday campus issues.';
 }
 
+// Path: campusMap.facility
+class _Translations$campusMap$facility$en_US extends Translations$campusMap$facility$zh_TW {
+	_Translations$campusMap$facility$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+
+	final TranslationsEnUs _root; // ignore: unused_field
+
+	// Translations
+	@override String get periodProducts => 'Period products';
+	@override TextSpan periodProductsNotice({required InlineSpanBuilder announcement}) => TextSpan(children: [
+		const TextSpan(text: 'A range of period products is available to anyone who needs them urgently during their period or does not have any on hand. No name registration is required. Please refer to the '),
+		announcement('NTUT official announcement'),
+		const TextSpan(text: '.'),
+	]);
+	@override String get aed => 'AED';
+	@override TextSpan aedNotice({required InlineSpanBuilder announcement}) => TextSpan(children: [
+		const TextSpan(text: 'Keep doing chest compressions and ask someone to call 119. Follow the AED instructions and remember “Open, Apply, Plug in, Shock.” Make sure no one is touching the person during a shock. Resume compressions immediately after and continue until help arrives. Locations are subject to the '),
+		announcement('NTUT official announcement'),
+		const TextSpan(text: '.'),
+	]);
+	@override String aedPinGroup({required Object building, required Object count}) => '${building} · ${count} AEDs';
+	@override String get floorOnly => 'Map shows the floor only';
+	@override String get buildingOnly => 'Map shows the building only';
+	@override String pinGroup({required Object building, required Object count}) => '${building} · ${count} pickup points';
+}
+
 // Path: preferences.startWithCourseTable
 class _Translations$preferences$startWithCourseTable$en_US extends Translations$preferences$startWithCourseTable$zh_TW {
 	_Translations$preferences$startWithCourseTable$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
@@ -817,6 +863,26 @@ class _Translations$courseTable$actions$en_US extends Translations$courseTable$a
 	@override String get displayOptions => 'Display options';
 	@override String get showWeeklyView => 'Switch to weekly view';
 	@override String get showGridView => 'Switch to grid view';
+}
+
+// Path: courseDetail.infoCard
+class _Translations$courseDetail$infoCard$en_US extends Translations$courseDetail$infoCard$zh_TW {
+	_Translations$courseDetail$infoCard$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+
+	final TranslationsEnUs _root; // ignore: unused_field
+
+	// Translations
+	@override String get teacher => 'Instructor';
+	@override String get classes => 'Classes';
+	@override String get period => 'Class Time';
+	@override String get credits => 'Credits';
+	@override String get hours => 'Hours';
+	@override String get phase => 'Phase';
+	@override String get type => 'Type';
+	@override String get typeDescription => '○ Department Required\n△ University Required\n☆ General Elective\n● Department Required (Major)\n▲ University Required (Major)\n★ Major Elective';
+	@override String get classroom => 'Classroom';
+	@override String get findClassroomComingSoon => 'Classroom search is coming soon.';
+	@override String get findClassroomOnMap => 'Find classroom on map';
 }
 
 // Path: iSchoolPlus.network
@@ -1323,14 +1389,29 @@ extension on TranslationsEnUs {
 			'campusMap.title' => 'Campus Map',
 			'campusMap.selectBuilding' => 'Select a building',
 			'campusMap.search' => 'Search',
-			'campusMap.searchHint' => 'Classroom name or number (e.g. A1T101)',
-			'campusMap.searchResults' => ({required Object count}) => 'Found ${count} spaces',
-			'campusMap.noResults' => 'No matching classrooms or spaces. Try another name or number.',
+			'campusMap.searchHint' => 'Building, room name or number',
+			'campusMap.searchResults' => ({required Object count}) => 'Found ${count} locations',
+			'campusMap.searchSuggestions' => 'Suggested locations',
+			'campusMap.searchBuilding' => ({required Object code}) => 'Building · ${code}',
+			'campusMap.noResults' => 'No matching locations. Try another name or number.',
 			'campusMap.searchFailed' => 'Search failed. Check your connection and try again.',
-			'campusMap.locationUnavailable' => 'This space has no available location data.',
+			'campusMap.locationUnavailable' => 'This location has no available map data.',
 			'campusMap.loadFailed' => 'Map data could not be loaded. Check your connection and try again.',
 			'campusMap.refresh' => 'Refresh map data',
 			'campusMap.resetOrientation' => 'Reset map orientation',
+			'campusMap.roomDetails' => 'Space details',
+			'campusMap.copyId' => 'Copy ID',
+			'campusMap.copyDetails' => 'Copy details',
+			'campusMap.copyDart' => 'Copy Dart',
+			'campusMap.close' => 'Close',
+			'campusMap.facility.periodProducts' => 'Period products',
+			'campusMap.facility.periodProductsNotice' => ({required InlineSpanBuilder announcement}) => TextSpan(children: [ const TextSpan(text: 'A range of period products is available to anyone who needs them urgently during their period or does not have any on hand. No name registration is required. Please refer to the '), announcement('NTUT official announcement'), const TextSpan(text: '.'), ]), 
+			'campusMap.facility.aed' => 'AED',
+			'campusMap.facility.aedNotice' => ({required InlineSpanBuilder announcement}) => TextSpan(children: [ const TextSpan(text: 'Keep doing chest compressions and ask someone to call 119. Follow the AED instructions and remember “Open, Apply, Plug in, Shock.” Make sure no one is touching the person during a shock. Resume compressions immediately after and continue until help arrives. Locations are subject to the '), announcement('NTUT official announcement'), const TextSpan(text: '.'), ]), 
+			'campusMap.facility.aedPinGroup' => ({required Object building, required Object count}) => '${building} · ${count} AEDs',
+			'campusMap.facility.floorOnly' => 'Map shows the floor only',
+			'campusMap.facility.buildingOnly' => 'Map shows the building only',
+			'campusMap.facility.pinGroup' => ({required Object building, required Object count}) => '${building} · ${count} pickup points',
 			'campusMap.campusNames."1"' => 'West Campus',
 			'campusMap.campusNames."2"' => 'East Campus',
 			'campusMap.campusNames."3"' => 'South Campus',
@@ -1410,8 +1491,10 @@ extension on TranslationsEnUs {
 			'general.student' => 'Student',
 			'general.unknown' => 'Unknown',
 			'general.notLoggedIn' => 'Not logged in',
-			'general.copy' => 'Copy',
+			'general.copy' => 'Copy Object',
 			'general.copied' => 'Copied',
+			'general.copiedToClipboard' => 'Copied to clipboard',
+			'general.copyToClipboardFailed' => 'Failed to copy to clipboard',
 			'general.back' => 'Back',
 			'general.ok' => 'OK',
 			'general.cancel' => 'Cancel',
@@ -1554,6 +1637,17 @@ extension on TranslationsEnUs {
 			'courseTable.dayOfWeekLong.thursday' => 'Thursday',
 			'courseTable.dayOfWeekLong.friday' => 'Friday',
 			'courseTable.dayOfWeekLong.saturday' => 'Saturday',
+			'courseDetail.infoCard.teacher' => 'Instructor',
+			'courseDetail.infoCard.classes' => 'Classes',
+			'courseDetail.infoCard.period' => 'Class Time',
+			'courseDetail.infoCard.credits' => 'Credits',
+			'courseDetail.infoCard.hours' => 'Hours',
+			'courseDetail.infoCard.phase' => 'Phase',
+			'courseDetail.infoCard.type' => 'Type',
+			'courseDetail.infoCard.typeDescription' => '○ Department Required\n△ University Required\n☆ General Elective\n● Department Required (Major)\n▲ University Required (Major)\n★ Major Elective',
+			'courseDetail.infoCard.classroom' => 'Classroom',
+			'courseDetail.infoCard.findClassroomComingSoon' => 'Classroom search is coming soon.',
+			'courseDetail.infoCard.findClassroomOnMap' => 'Find classroom on map',
 			'iSchoolPlus.network.loadingNetworkHint' => 'I-School Plus requires the NTUT network.',
 			'iSchoolPlus.network.title' => 'Unable to connect to I-School Plus',
 			'iSchoolPlus.network.description' => 'I-School Plus is restricted by NTUT security policy. Connect through campus Wi-Fi or VPN, then try this feature again.',
@@ -1789,6 +1883,8 @@ extension on TranslationsEnUs {
 			'changePassword.errors.server.authFailed' => 'Current password is incorrect',
 			'changePassword.errors.server.minAge' => 'Password cannot be changed more than once per day',
 			'changePassword.errors.server.historyRepeat' => 'Password cannot be the same as any of the last 3 passwords used',
+			_ => null,
+		} ?? switch (path) {
 			'changePassword.errors.server.sameAsUsername' => 'Password cannot be the same as your student ID',
 			'changePassword.errors.server.length' => 'Password length must be between 8 and 14 characters',
 			'changePassword.errors.server.complexity' => 'Password must contain uppercase, lowercase, numbers, and symbols',

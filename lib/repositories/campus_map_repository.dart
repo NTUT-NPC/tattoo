@@ -5,9 +5,13 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:tattoo/database/database.dart';
+import 'package:tattoo/i18n/strings.g.dart';
 import 'package:tattoo/models/campus_map.dart';
+import 'package:tattoo/models/campus_map_building_aliases.dart';
+import 'package:tattoo/models/campus_map_room_aliases.dart';
 import 'package:tattoo/repositories/campus_map_campus_outlines.dart';
 import 'package:tattoo/repositories/campus_map_first_floor_outlines.dart';
+import 'package:tattoo/repositories/campus_map_search.dart';
 import 'package:tattoo/services/demo_mode.dart';
 import 'package:tattoo/services/map/campus_map_service.dart';
 
@@ -64,8 +68,8 @@ class CampusMapRepository {
       ),
   ]);
 
-  Future<MapSyncRecord?> _sync() => (_db.select(
-    _db.campusMapSyncs,
+  static Future<MapSyncRecord?> _sync(AppDatabase db) => (db.select(
+    db.campusMapSyncs,
   )..where((table) => table.namespace.equals(_namespace))).getSingleOrNull();
 
   /// Watches building outlines with their own available floors from Drift.
@@ -85,7 +89,7 @@ class CampusMapRepository {
       ),
     ]);
     await for (final rows in query.watch()) {
-      final stamp = (await _sync())?.catalogFetchedAt;
+      final stamp = (await _sync(_db))?.catalogFetchedAt;
       if (stamp == null && !attempted) {
         attempted = true;
         try {
@@ -333,6 +337,14 @@ class CampusMapRepository {
     ),
   ]);
 
+  /// Finds indexed indoor spaces by their GeoServer feature IDs.
+  Future<Map<String, CampusMapRoom>> findRoomsById(Set<String> ids) async {
+    if (ids.isEmpty) return {};
+    final rows = await (_roomQuery()..where(_db.campusMapRooms.id.isIn(ids)))
+        .get();
+    return {for (final row in rows) _room(row).id: _room(row)};
+  }
+
   CampusMapRoom _room(TypedResult result) {
     final room = result.readTable(_db.campusMapRooms);
     final floor = result.readTable(_db.campusMapFloors);
@@ -351,39 +363,67 @@ class CampusMapRepository {
     );
   }
 
-  /// Searches room names, numbers, and building-qualified classroom references.
+  /// Searches buildings, room names, and building-qualified room references.
   ///
   /// The complete metadata index loads on first search and expires after 14 days.
   /// Existing complete data remains usable offline. Without a complete index,
   /// network failure propagates so a partial match cannot cause a wrong unique
-  /// navigation. Exact matches take precedence over substring matches.
-  /// [buildingNames] optionally maps building codes to additional display-name
-  /// aliases. Original server names remain searchable and are returned intact.
+  /// navigation. Both supported building-name locales are searched together.
   /// Only overview buildings with an advertised first floor are searchable;
   /// their rooms on other floors remain eligible.
-  Future<List<CampusMapRoom>> searchRooms(
-    String query, {
-    Map<String, String> buildingNames = const {},
-  }) async {
-    final normalized = normalizeCampusMapQuery(query);
-    if (normalized.isEmpty) return [];
-    var stamp = (await _sync())?.indexFetchedAt;
+  Future<CampusMapSearchResult> searchPlaces(String query) async {
+    if (normalizeCampusMapSearchText(query).isEmpty) {
+      return const CampusMapSearchResult([]);
+    }
+    return (await searchPlaceQueries([query])).single;
+  }
+
+  /// Matches several queries against one complete metadata snapshot.
+  Future<List<CampusMapSearchResult>> searchPlaceQueries(
+    List<String> queries,
+  ) async {
+    if (queries.isEmpty) return [];
+    final namesZh = AppLocale.zhTw.translations.campusMap.buildingNames;
+    // English translations are deferred. Build them directly if needed, since
+    // Slang can return the base locale while another caller is loading English.
+    final english = LocaleSettings.instance.isLocaleLoaded(.enUs)
+        ? AppLocale.enUs.translations
+        : await AppLocale.enUs.build();
+    final namesEn = english.campusMap.buildingNames;
+    var stamp = (await _sync(_db))?.indexFetchedAt;
     if (stamp == null || _now().difference(stamp) >= _cacheTtl) {
       try {
         await _refreshRoomIndex();
       } catch (_) {
-        stamp = (await _sync())?.indexFetchedAt;
+        stamp = (await _sync(_db))?.indexFetchedAt;
         if (stamp == null) rethrow;
       }
     }
+    final outlineNames = _firstFloorOutlines?.map(
+      (code, outline) => MapEntry(code, outline.name),
+    );
+    return _db.computeWithDatabase(
+      connect: AppDatabase.new,
+      computation: (db) =>
+          _searchSnapshot(db, queries, namesZh, namesEn, outlineNames),
+    );
+  }
+
+  static Future<List<CampusMapSearchResult>> _searchSnapshot(
+    AppDatabase db,
+    List<String> queries,
+    Map<String, String> namesZh,
+    Map<String, String> namesEn,
+    Map<String, String>? outlineNames,
+  ) async {
     // Do not select geometry when searching thousands of lightweight rows.
-    final table = _db.campusMapRooms;
-    final floors = _db.campusMapFloors;
-    final buildings = _db.campusMapBuildings;
-    final browsableBuildings = _db.selectOnly(floors)
+    final table = db.campusMapRooms;
+    final floors = db.campusMapFloors;
+    final buildings = db.campusMapBuildings;
+    final browsableBuildings = db.selectOnly(floors)
       ..addColumns([floors.building])
       ..where(floors.code.equals('1F'));
-    final searchQuery = _db.selectOnly(table)
+    final searchQuery = db.selectOnly(buildings)
       ..addColumns([
         table.id,
         table.layerName,
@@ -391,64 +431,73 @@ class CampusMapRepository {
         table.nameEn,
         table.number,
         floors.code,
-        floors.building,
+        buildings.code,
         buildings.name,
       ])
       ..join([
-        innerJoin(floors, floors.layerName.equalsExp(table.layerName)),
-        innerJoin(buildings, buildings.code.equalsExp(floors.building)),
+        leftOuterJoin(floors, floors.building.equalsExp(buildings.code)),
+        leftOuterJoin(table, table.layerName.equalsExp(floors.layerName)),
       ])
-      ..where(floors.building.isInQuery(browsableBuildings));
-    if (_firstFloorOutlines case final outlines?) {
-      searchQuery.where(floors.building.isIn(outlines.keys));
+      ..where(buildings.code.isInQuery(browsableBuildings));
+    if (outlineNames != null) {
+      searchQuery.where(buildings.code.isIn(outlineNames.keys));
     }
-    final exact = <CampusMapRoom>[];
-    final partial = <CampusMapRoom>[];
-    for (final row in await searchQuery.get()) {
-      final room = CampusMapRoom(
-        id: row.read(table.id)!,
-        buildingCode: row.read(floors.building)!,
-        buildingName:
-            _firstFloorOutlines?[row.read(floors.building)!]?.name ??
-            row.read(buildings.name)!,
-        floor: CampusMapFloor(
-          layerName: row.read(table.layerName)!,
-          code: row.read(floors.code)!,
+    final rows = await db.transaction(() async {
+      // A concurrent catalog refresh may have invalidated the index since the
+      // initial check. Validate completeness in the same snapshot as the rows.
+      if ((await _sync(db))?.indexFetchedAt == null) {
+        throw StateError('Campus map catalog changed before search');
+      }
+      return searchQuery.get();
+    });
+    final searchableBuildings = <String, CampusMapSearchBuilding>{};
+    final rooms = <CampusMapRoom>[];
+    for (final row in rows) {
+      final code = row.read(buildings.code)!;
+      final sourceName = row.read(buildings.name)!;
+      final name = outlineNames?[code] ?? sourceName;
+      searchableBuildings.putIfAbsent(
+        code,
+        () => (
+          name: name,
+          aliases: [
+            sourceName,
+            ?namesZh[code],
+            ?namesEn[code],
+            ...?campusMapBuildingAliases[code],
+          ],
         ),
-        nameZh: row.read(table.nameZh)!,
-        nameEn: row.read(table.nameEn)!,
-        number: row.read(table.number)!,
       );
-      final candidates = [
-        room.nameZh,
-        room.nameEn,
-        room.number,
-        '${room.buildingCode}${room.number}',
-        '${room.buildingName}${room.number}',
-        '${room.buildingName}${room.nameZh}',
-        if (buildingNames[room.buildingCode] case final displayName?) ...[
-          '$displayName${room.number}',
-          '$displayName${room.nameZh}',
-          '$displayName${room.nameEn}',
-        ],
-      ].where((value) => value.isNotEmpty).map(normalizeCampusMapQuery);
-      if (candidates.contains(normalized)) {
-        exact.add(room);
-      } else if (candidates.any((value) => value.contains(normalized))) {
-        partial.add(room);
+      if (row.read(table.id) case final id?) {
+        rooms.add(
+          CampusMapRoom(
+            id: id,
+            buildingCode: code,
+            buildingName: name,
+            floor: CampusMapFloor(
+              layerName: row.read(table.layerName)!,
+              code: row.read(floors.code)!,
+            ),
+            nameZh: row.read(table.nameZh)!,
+            nameEn: row.read(table.nameEn)!,
+            number: row.read(table.number)!,
+          ),
+        );
       }
     }
-    final matches = exact.isNotEmpty ? exact : partial;
-    return matches..sort((a, b) {
-      final byBuilding = a.buildingName.compareTo(b.buildingName);
-      if (byBuilding != 0) return byBuilding;
-      final byFloor = a.floor.order.compareTo(b.floor.order);
-      return byFloor == 0 ? a.number.compareTo(b.number) : byFloor;
-    });
+    return [
+      for (final query in queries)
+        matchCampusMapPlaces(
+          query,
+          buildings: searchableBuildings,
+          rooms: rooms,
+          roomAliases: campusMapRoomAliases,
+        ),
+    ];
   }
 
   Future<void> _refreshRoomIndex() => _coalesce('index', () async {
-    if ((await _sync())?.catalogFetchedAt == null) await refreshBuildings();
+    if ((await _sync(_db))?.catalogFetchedAt == null) await refreshBuildings();
     final layers = await _db.select(_db.campusMapFloors).get();
     final names = layers.map((floor) => floor.layerName).toSet();
     final revisions = Map<String, int>.of(_floorRevisions);

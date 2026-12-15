@@ -331,6 +331,50 @@ class FloatingActionBarActionButton extends StatelessWidget {
   }
 }
 
+/// A compact labeled action that shares the floating bar's material surface.
+class FloatingActionBarChip extends StatelessWidget {
+  const FloatingActionBarChip({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.foregroundColor,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Color? foregroundColor;
+
+  @override
+  Widget build(BuildContext context) => _FloatingActionBarSurface(
+    shape: const StadiumBorder(),
+    child: InkWell(
+      customBorder: const StadiumBorder(),
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 36),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Row(
+            mainAxisSize: .min,
+            spacing: 6,
+            children: [
+              Icon(icon, size: 16, color: foregroundColor),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: foregroundColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// A circular trailing action that expands into a popup menu.
 ///
 /// This is the menu counterpart to [FloatingActionBarActionButton]. It reuses

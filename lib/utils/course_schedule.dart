@@ -78,6 +78,39 @@ extension PeriodScheduleTime on Period {
   };
 }
 
+String _formatScheduleTime(CourseScheduleTime time) =>
+    '${time.hour.toString().padLeft(2, '0')}\u2060:\u2060'
+    '${time.minute.toString().padLeft(2, '0')}';
+
+String _formatScheduleTimeRange(Period start, Period end) =>
+    '${_formatScheduleTime(start.startTime)}'
+    '\u2060 \u2060-\u2060 \u2060'
+    '${_formatScheduleTime(end.endTime)}';
+
+/// Formats consecutive [periods] as merged time ranges in schedule order.
+///
+/// Duplicate periods are ignored. Missing periods, including noon, separate
+/// ranges, which are joined with an ideographic comma.
+String formatPeriodTimeRanges(Iterable<Period> periods) {
+  final sorted = periods.toSet().toList()
+    ..sort((first, second) => first.index.compareTo(second.index));
+  if (sorted.isEmpty) return '';
+
+  final ranges = <String>[];
+  var start = sorted.first;
+  var end = start;
+  for (final period in sorted.skip(1)) {
+    if (period.index == end.index + 1) {
+      end = period;
+    } else {
+      ranges.add(_formatScheduleTimeRange(start, end));
+      start = end = period;
+    }
+  }
+  ranges.add(_formatScheduleTimeRange(start, end));
+  return ranges.join('、\u200B'); // Prevent line breaks within time ranges.
+}
+
 /// Returns the final period occupied by a merged course-table cell.
 Period courseMeetingEndPeriod({
   required Period startPeriod,

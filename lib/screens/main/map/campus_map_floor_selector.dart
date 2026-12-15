@@ -66,6 +66,9 @@ class _CampusMapFloorSelectorState extends State<CampusMapFloorSelector>
   Widget build(BuildContext context) => ChipTabSwitcher(
     tabs: [for (final floor in widget.floors) floor.code],
     controller: _controller,
+    onReselected: (index) {
+      if (widget.selectedFloor == null) widget.onSelected(widget.floors[index]);
+    },
     padding: const .symmetric(horizontal: 12),
   );
 }

@@ -26,14 +26,30 @@ campusMap:
   title: Campus Map
   selectBuilding: Select a building
   search: Search
-  searchHint: Classroom name or number (e.g. A1T101)
-  searchResults: Found $count spaces
-  noResults: No matching classrooms or spaces. Try another name or number.
+  searchHint: Building, room name or number
+  searchResults: Found $count locations
+  searchSuggestions: Suggested locations
+  searchBuilding: Building · $code
+  noResults: No matching locations. Try another name or number.
   searchFailed: Search failed. Check your connection and try again.
-  locationUnavailable: This space has no available location data.
+  locationUnavailable: This location has no available map data.
   loadFailed: Map data could not be loaded. Check your connection and try again.
   refresh: Refresh map data
   resetOrientation: Reset map orientation
+  roomDetails: Space details
+  copyId: Copy ID
+  copyDetails: Copy details
+  copyDart: Copy Dart
+  close: Close
+  facility:
+    periodProducts: Period products
+    periodProductsNotice(rich): A range of period products is available to anyone who needs them urgently during their period or does not have any on hand. No name registration is required. Please refer to the ${announcement(NTUT official announcement)}.
+    aed: AED
+    aedNotice(rich): Keep doing chest compressions and ask someone to call 119. Follow the AED instructions and remember “Open, Apply, Plug in, Shock.” Make sure no one is touching the person during a shock. Resume compressions immediately after and continue until help arrives. Locations are subject to the ${announcement(NTUT official announcement)}.
+    aedPinGroup: $building · $count AEDs
+    floorOnly: Map shows the floor only
+    buildingOnly: Map shows the building only
+    pinGroup: $building · $count pickup points
   campusNames(map):
     '1': West Campus
     '2': East Campus
@@ -122,8 +138,10 @@ general:
   student: Student
   unknown: Unknown
   notLoggedIn: Not logged in
-  copy: Copy
+  copy: Copy Object
   copied: Copied
+  copiedToClipboard: Copied to clipboard
+  copyToClipboardFailed: Failed to copy to clipboard
   back: Back
   ok: OK
   cancel: Cancel
@@ -300,6 +318,25 @@ courseTable:
     thursday: Thursday
     friday: Friday
     saturday: Saturday
+courseDetail:
+  infoCard:
+    teacher: Instructor
+    classes: Classes
+    period: Class Time
+    credits: Credits
+    hours: Hours
+    phase: Phase
+    type: Type
+    typeDescription: |-
+      ○ Department Required
+      △ University Required
+      ☆ General Elective
+      ● Department Required (Major)
+      ▲ University Required (Major)
+      ★ Major Elective
+    classroom: Classroom
+    findClassroomComingSoon: Classroom search is coming soon.
+    findClassroomOnMap: Find classroom on map
 iSchoolPlus:
   network:
     loadingNetworkHint: I-School Plus requires the NTUT network.

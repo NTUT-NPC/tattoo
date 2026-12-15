@@ -56,6 +56,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$score$zh_TW score = Translations$score$zh_TW.internal(_root);
 	late final Translations$calendar$zh_TW calendar = Translations$calendar$zh_TW.internal(_root);
 	late final Translations$courseTable$zh_TW courseTable = Translations$courseTable$zh_TW.internal(_root);
+	late final Translations$courseDetail$zh_TW courseDetail = Translations$courseDetail$zh_TW.internal(_root);
 	late final Translations$iSchoolPlus$zh_TW iSchoolPlus = Translations$iSchoolPlus$zh_TW.internal(_root);
 	late final Translations$profile$zh_TW profile = Translations$profile$zh_TW.internal(_root);
 	late final Translations$scanner$zh_TW scanner = Translations$scanner$zh_TW.internal(_root);
@@ -120,20 +121,26 @@ class Translations$campusMap$zh_TW {
 	/// zh-TW: '搜尋'
 	String get search => '搜尋';
 
-	/// zh-TW: '教室名稱或編號（如A1T101）'
-	String get searchHint => '教室名稱或編號（如A1T101）';
+	/// zh-TW: '建築、房名或房號'
+	String get searchHint => '建築、房名或房號';
 
-	/// zh-TW: '找到$count個空間'
-	String searchResults({required Object count}) => '找到${count}個空間';
+	/// zh-TW: '找到$count個地點'
+	String searchResults({required Object count}) => '找到${count}個地點';
 
-	/// zh-TW: '找不到符合的教室或空間，請試試其他名稱或編號。'
-	String get noResults => '找不到符合的教室或空間，請試試其他名稱或編號。';
+	/// zh-TW: '可能符合的地點'
+	String get searchSuggestions => '可能符合的地點';
+
+	/// zh-TW: '建築物 · $code'
+	String searchBuilding({required Object code}) => '建築物 · ${code}';
+
+	/// zh-TW: '找不到符合的地點，請試試其他名稱或編號。'
+	String get noResults => '找不到符合的地點，請試試其他名稱或編號。';
 
 	/// zh-TW: '無法完成搜尋，請檢查網路後重試。'
 	String get searchFailed => '無法完成搜尋，請檢查網路後重試。';
 
-	/// zh-TW: '目前沒有此空間的位置資料。'
-	String get locationUnavailable => '目前沒有此空間的位置資料。';
+	/// zh-TW: '目前沒有此地點的位置資料。'
+	String get locationUnavailable => '目前沒有此地點的位置資料。';
 
 	/// zh-TW: '無法載入地圖資料，請檢查網路後重試。'
 	String get loadFailed => '無法載入地圖資料，請檢查網路後重試。';
@@ -144,6 +151,22 @@ class Translations$campusMap$zh_TW {
 	/// zh-TW: '回正地圖'
 	String get resetOrientation => '回正地圖';
 
+	/// zh-TW: '空間詳細資料'
+	String get roomDetails => '空間詳細資料';
+
+	/// zh-TW: '複製ID'
+	String get copyId => '複製ID';
+
+	/// zh-TW: '複製完整資訊'
+	String get copyDetails => '複製完整資訊';
+
+	/// zh-TW: '複製Dart物件'
+	String get copyDart => '複製Dart物件';
+
+	/// zh-TW: '關閉'
+	String get close => '關閉';
+
+	late final Translations$campusMap$facility$zh_TW facility = Translations$campusMap$facility$zh_TW.internal(_root);
 	Map<String, String> get campusNames => {
 		'1': '西校區',
 		'2': '東校區',
@@ -262,6 +285,12 @@ class Translations$general$zh_TW {
 
 	/// zh-TW: '已複製'
 	String get copied => '已複製';
+
+	/// zh-TW: '已複製到剪貼簿'
+	String get copiedToClipboard => '已複製到剪貼簿';
+
+	/// zh-TW: '複製到剪貼簿失敗'
+	String get copyToClipboardFailed => '複製到剪貼簿失敗';
 
 	/// zh-TW: '返回'
 	String get back => '返回';
@@ -566,6 +595,16 @@ class Translations$courseTable$zh_TW {
 		'friday': '星期五',
 		'saturday': '星期六',
 	};
+}
+
+// Path: courseDetail
+class Translations$courseDetail$zh_TW {
+	Translations$courseDetail$zh_TW.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$courseDetail$infoCard$zh_TW infoCard = Translations$courseDetail$infoCard$zh_TW.internal(_root);
 }
 
 // Path: iSchoolPlus
@@ -1006,6 +1045,47 @@ class Translations$newFeatures$ntutSu$zh_TW {
 	String get description => '提供學生權益相關連結，與學生會一起陪你解決校園大小事。';
 }
 
+// Path: campusMap.facility
+class Translations$campusMap$facility$zh_TW {
+	Translations$campusMap$facility$zh_TW.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// zh-TW: '生理用品'
+	String get periodProducts => '生理用品';
+
+	/// zh-TW: '針對生理期間有緊急需求或未隨身攜帶生理用品者，提供多元生理用品，採免實名登記方式領取。以${announcement(學校公告)}為準。'
+	TextSpan periodProductsNotice({required InlineSpanBuilder announcement}) => TextSpan(children: [
+		const TextSpan(text: '針對生理期間有緊急需求或未隨身攜帶生理用品者，提供多元生理用品，採免實名登記方式領取。以'),
+		announcement('學校公告'),
+		const TextSpan(text: '為準。'),
+	]);
+
+	/// zh-TW: 'AED'
+	String get aed => 'AED';
+
+	/// zh-TW: '請持續壓胸，立即請旁人撥打119。取得AED後遵循說明，謹記口訣「開、貼、插、電」。電擊時請確認無人接觸；電擊後立即持續壓胸直到救護人員接手。位置以${announcement(學校公告)}為準。'
+	TextSpan aedNotice({required InlineSpanBuilder announcement}) => TextSpan(children: [
+		const TextSpan(text: '請持續壓胸，立即請旁人撥打119。取得AED後遵循說明，謹記口訣「開、貼、插、電」。電擊時請確認無人接觸；電擊後立即持續壓胸直到救護人員接手。位置以'),
+		announcement('學校公告'),
+		const TextSpan(text: '為準。'),
+	]);
+
+	/// zh-TW: '$building · $count台AED'
+	String aedPinGroup({required Object building, required Object count}) => '${building} · ${count}台AED';
+
+	/// zh-TW: '地圖僅顯示樓層'
+	String get floorOnly => '地圖僅顯示樓層';
+
+	/// zh-TW: '地圖僅顯示建築'
+	String get buildingOnly => '地圖僅顯示建築';
+
+	/// zh-TW: '$building · $count處'
+	String pinGroup({required Object building, required Object count}) => '${building} · ${count}處';
+}
+
 // Path: preferences.startWithCourseTable
 class Translations$preferences$startWithCourseTable$zh_TW {
 	Translations$preferences$startWithCourseTable$zh_TW.internal(this._root);
@@ -1276,6 +1356,48 @@ class Translations$courseTable$actions$zh_TW {
 
 	/// zh-TW: '切換至網格檢視'
 	String get showGridView => '切換至網格檢視';
+}
+
+// Path: courseDetail.infoCard
+class Translations$courseDetail$infoCard$zh_TW {
+	Translations$courseDetail$infoCard$zh_TW.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// zh-TW: '老師'
+	String get teacher => '老師';
+
+	/// zh-TW: '班級'
+	String get classes => '班級';
+
+	/// zh-TW: '上課時間'
+	String get period => '上課時間';
+
+	/// zh-TW: '學分'
+	String get credits => '學分';
+
+	/// zh-TW: '時數'
+	String get hours => '時數';
+
+	/// zh-TW: '階段'
+	String get phase => '階段';
+
+	/// zh-TW: '類型'
+	String get type => '類型';
+
+	/// zh-TW: '○ 系共同必修 △ 校共同必修 ☆ 共同選修 ● 系專業必修 ▲ 校專業必修 ★ 專業選修'
+	String get typeDescription => '○ 系共同必修\n△ 校共同必修\n☆ 共同選修\n● 系專業必修\n▲ 校專業必修\n★ 專業選修';
+
+	/// zh-TW: '教室'
+	String get classroom => '教室';
+
+	/// zh-TW: '尋找教室功能即將推出'
+	String get findClassroomComingSoon => '尋找教室功能即將推出';
+
+	/// zh-TW: '在地圖上尋找教室'
+	String get findClassroomOnMap => '在地圖上尋找教室';
 }
 
 // Path: iSchoolPlus.network
@@ -2152,14 +2274,29 @@ extension on Translations {
 			'campusMap.title' => '校園地圖',
 			'campusMap.selectBuilding' => '選擇建築物',
 			'campusMap.search' => '搜尋',
-			'campusMap.searchHint' => '教室名稱或編號（如A1T101）',
-			'campusMap.searchResults' => ({required Object count}) => '找到${count}個空間',
-			'campusMap.noResults' => '找不到符合的教室或空間，請試試其他名稱或編號。',
+			'campusMap.searchHint' => '建築、房名或房號',
+			'campusMap.searchResults' => ({required Object count}) => '找到${count}個地點',
+			'campusMap.searchSuggestions' => '可能符合的地點',
+			'campusMap.searchBuilding' => ({required Object code}) => '建築物 · ${code}',
+			'campusMap.noResults' => '找不到符合的地點，請試試其他名稱或編號。',
 			'campusMap.searchFailed' => '無法完成搜尋，請檢查網路後重試。',
-			'campusMap.locationUnavailable' => '目前沒有此空間的位置資料。',
+			'campusMap.locationUnavailable' => '目前沒有此地點的位置資料。',
 			'campusMap.loadFailed' => '無法載入地圖資料，請檢查網路後重試。',
 			'campusMap.refresh' => '更新地圖資料',
 			'campusMap.resetOrientation' => '回正地圖',
+			'campusMap.roomDetails' => '空間詳細資料',
+			'campusMap.copyId' => '複製ID',
+			'campusMap.copyDetails' => '複製完整資訊',
+			'campusMap.copyDart' => '複製Dart物件',
+			'campusMap.close' => '關閉',
+			'campusMap.facility.periodProducts' => '生理用品',
+			'campusMap.facility.periodProductsNotice' => ({required InlineSpanBuilder announcement}) => TextSpan(children: [ const TextSpan(text: '針對生理期間有緊急需求或未隨身攜帶生理用品者，提供多元生理用品，採免實名登記方式領取。以'), announcement('學校公告'), const TextSpan(text: '為準。'), ]), 
+			'campusMap.facility.aed' => 'AED',
+			'campusMap.facility.aedNotice' => ({required InlineSpanBuilder announcement}) => TextSpan(children: [ const TextSpan(text: '請持續壓胸，立即請旁人撥打119。取得AED後遵循說明，謹記口訣「開、貼、插、電」。電擊時請確認無人接觸；電擊後立即持續壓胸直到救護人員接手。位置以'), announcement('學校公告'), const TextSpan(text: '為準。'), ]), 
+			'campusMap.facility.aedPinGroup' => ({required Object building, required Object count}) => '${building} · ${count}台AED',
+			'campusMap.facility.floorOnly' => '地圖僅顯示樓層',
+			'campusMap.facility.buildingOnly' => '地圖僅顯示建築',
+			'campusMap.facility.pinGroup' => ({required Object building, required Object count}) => '${building} · ${count}處',
 			'campusMap.campusNames."1"' => '西校區',
 			'campusMap.campusNames."2"' => '東校區',
 			'campusMap.campusNames."3"' => '南側校區',
@@ -2241,6 +2378,8 @@ extension on Translations {
 			'general.notLoggedIn' => '未登入',
 			'general.copy' => '複製',
 			'general.copied' => '已複製',
+			'general.copiedToClipboard' => '已複製到剪貼簿',
+			'general.copyToClipboardFailed' => '複製到剪貼簿失敗',
 			'general.back' => '返回',
 			'general.ok' => '確定',
 			'general.cancel' => '取消',
@@ -2383,6 +2522,17 @@ extension on Translations {
 			'courseTable.dayOfWeekLong.thursday' => '星期四',
 			'courseTable.dayOfWeekLong.friday' => '星期五',
 			'courseTable.dayOfWeekLong.saturday' => '星期六',
+			'courseDetail.infoCard.teacher' => '老師',
+			'courseDetail.infoCard.classes' => '班級',
+			'courseDetail.infoCard.period' => '上課時間',
+			'courseDetail.infoCard.credits' => '學分',
+			'courseDetail.infoCard.hours' => '時數',
+			'courseDetail.infoCard.phase' => '階段',
+			'courseDetail.infoCard.type' => '類型',
+			'courseDetail.infoCard.typeDescription' => '○ 系共同必修\n△ 校共同必修\n☆ 共同選修\n● 系專業必修\n▲ 校專業必修\n★ 專業選修',
+			'courseDetail.infoCard.classroom' => '教室',
+			'courseDetail.infoCard.findClassroomComingSoon' => '尋找教室功能即將推出',
+			'courseDetail.infoCard.findClassroomOnMap' => '在地圖上尋找教室',
 			'iSchoolPlus.network.loadingNetworkHint' => 'i學園功能需要使用學校網路。',
 			'iSchoolPlus.network.title' => '無法連接到i學園服務',
 			'iSchoolPlus.network.description' => 'i學園受學校資安政策限制，請先連接學校網路，例如校園Wi-Fi或VPN，再重試此功能。',
@@ -2618,6 +2768,8 @@ extension on Translations {
 			'changePassword.errors.server.authFailed' => '目前密碼錯誤',
 			'changePassword.errors.server.minAge' => '密碼於1天內不得再修改',
 			'changePassword.errors.server.historyRepeat' => '密碼不可與前3組重複',
+			_ => null,
+		} ?? switch (path) {
 			'changePassword.errors.server.sameAsUsername' => '密碼不可與學號相同',
 			'changePassword.errors.server.length' => '密碼長度須介於8至14個字元之間',
 			'changePassword.errors.server.complexity' => '密碼須包含英文大小寫字母、數字及符號',
