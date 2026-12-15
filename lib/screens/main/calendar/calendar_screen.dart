@@ -155,7 +155,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             rowHeight: 52.5,
             daysOfWeekHeight: 18.5,
             daysOfWeekStyle: const DaysOfWeekStyle(
-              weekdayStyle: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+              weekdayStyle: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
               weekendStyle: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
@@ -257,7 +260,9 @@ class _DayCell extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.125,
                 // 選中 / 今日加粗
-                fontWeight: selected || today ? FontWeight.w600 : FontWeight.w500,
+                fontWeight: selected || today
+                    ? FontWeight.w600
+                    : FontWeight.w500,
                 // 今日藍色，週末紅色
                 color: weekend ? _weekendColor : (today ? Colors.blue : null),
               ),
@@ -291,9 +296,9 @@ class _CalendarBars {
     // 排序：持續時間較長的事件優先，再按開始時間。
     final sorted = unique.values.toList()
       ..sort((a, b) {
-        final span = b.displayEndDate.difference(b.start).compareTo(
-          a.displayEndDate.difference(a.start),
-        );
+        final span = b.displayEndDate
+            .difference(b.start)
+            .compareTo(a.displayEndDate.difference(a.start));
         return span != 0 ? span : a.start.compareTo(b.start);
       });
     // 每天最多 5 個膠囊，避免格子塞爆。
@@ -302,7 +307,10 @@ class _CalendarBars {
       // 找出事件開始日與結束日，超出本週的部分截到週首或週末。
       final first = days.indexWhere((d) => isSameDay(d, event.start));
       final last = days.indexWhere((d) => isSameDay(d, event.displayEndDate));
-      final cells = rows.sublist(first < 0 ? 0 : first, last < 0 ? 7 : last + 1);
+      final cells = rows.sublist(
+        first < 0 ? 0 : first,
+        last < 0 ? 7 : last + 1,
+      );
       for (var row = 0; row < 5; row++) {
         if (cells.any((cell) => cell[row] != null)) continue;
         for (final cell in cells) {
