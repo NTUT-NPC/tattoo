@@ -13,6 +13,17 @@ import 'package:tattoo/services/firebase_service.dart';
 
 export 'package:dio/dio.dart';
 
+/// An adapter that can prepare routing before a request deadline begins.
+abstract interface class DioRequestPreparation {
+  Future<void> prepare(Uri uri);
+}
+
+Future<void> prepareDioRequest(Dio dio, Uri uri) async {
+  if (dio.httpClientAdapter case final DioRequestPreparation adapter) {
+    await adapter.prepare(uri);
+  }
+}
+
 /// Thrown when an NTUT service returns a success response but the content
 /// indicates the session has expired (e.g., a redirect page instead of data).
 ///

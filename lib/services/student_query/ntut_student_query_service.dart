@@ -8,13 +8,12 @@ import 'package:tattoo/services/student_query/student_query_service.dart';
 import 'package:tattoo/utils/http.dart';
 
 class NtutStudentQueryService implements StudentQueryService {
-  late final Dio _studentQueryDio;
+  final Dio _studentQueryDio;
 
-  NtutStudentQueryService() {
-    _studentQueryDio = createDio()
-      ..options.baseUrl = 'https://aps-stu.ntut.edu.tw/StuQuery/'
-      ..interceptors.add(_SessionCheckInterceptor());
-  }
+  NtutStudentQueryService({Dio? dio})
+    : _studentQueryDio = (dio ?? createDio())
+        ..options.baseUrl = 'https://aps-stu.ntut.edu.tw/StuQuery/'
+        ..interceptors.add(_SessionCheckInterceptor());
 
   @override
   Future<StudentProfileDto> getStudentProfile() async {

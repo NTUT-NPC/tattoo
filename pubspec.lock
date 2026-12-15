@@ -1418,6 +1418,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.3.0"
+  tattoo_tunnels:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: caa9be85ecfd9656d7a60c69f713b0292f02330b
+      resolved-ref: caa9be85ecfd9656d7a60c69f713b0292f02330b
+      url: "https://github.com/NTUT-NPC/tattoo-tunnels.git"
+    source: git
+    version: "0.2.1"
   term_glyph:
     dependency: transitive
     description:
@@ -1652,4 +1661,4 @@ packages:
     version: "2.2.4"
 sdks:
   dart: ">=3.13.2 <4.0.0"
-  flutter: ">=3.47.0"
+  flutter: ">=3.47.9"

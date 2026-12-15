@@ -12,6 +12,10 @@ dependencies:
     sdk: flutter
   dio: ^5.11.1
   native_dio_adapter: ^1.8.0
+  tattoo_tunnels:
+    git:
+      url: https://github.com/NTUT-NPC/tattoo-tunnels.git
+      ref: caa9be85ecfd9656d7a60c69f713b0292f02330b # v0.2.1
   cookie_jar: ^4.0.9
   dio_cookie_manager: ^3.5.0
   html: ^0.15.7

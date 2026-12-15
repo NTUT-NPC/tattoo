@@ -34,9 +34,12 @@ typedef _OfferingHeader = ({
 });
 
 class NtutCourseService implements CourseService {
-  late final Dio _courseDio = createDio()
-    ..options.baseUrl = 'https://aps.ntut.edu.tw/course/'
-    ..interceptors.add(_SessionCheckInterceptor());
+  final Dio _courseDio;
+
+  NtutCourseService({Dio? dio})
+    : _courseDio = (dio ?? createDio())
+        ..options.baseUrl = 'https://aps.ntut.edu.tw/course/'
+        ..interceptors.add(_SessionCheckInterceptor());
 
   @override
   Future<List<SemesterDto>> getCourseSemesterList() async {

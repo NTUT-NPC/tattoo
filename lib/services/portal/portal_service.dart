@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:riverpod/riverpod.dart';
+import 'package:tattoo/services/campus_dio.dart';
 import 'package:tattoo/services/demo_mode.dart';
 import 'package:tattoo/services/portal/mock_portal_service.dart';
 import 'package:tattoo/services/portal/ntut_portal_service.dart';
@@ -121,7 +122,7 @@ final portalServiceProvider = Provider<PortalService>((ref) {
   if (ref.watch(isDemoProvider)) {
     return MockPortalService();
   }
-  return NtutPortalService();
+  return NtutPortalService(dio: ref.watch(campusDioFactoryProvider)());
 });
 
 /// Service for authenticating with NTUT Portal and performing SSO.

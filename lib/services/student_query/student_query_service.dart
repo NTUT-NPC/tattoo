@@ -3,6 +3,7 @@ import 'package:tattoo/models/course.dart';
 import 'package:tattoo/models/ranking.dart';
 import 'package:tattoo/models/score.dart';
 import 'package:tattoo/models/user.dart';
+import 'package:tattoo/services/campus_dio.dart';
 import 'package:tattoo/services/demo_mode.dart';
 import 'package:tattoo/services/student_query/mock_student_query_service.dart';
 import 'package:tattoo/services/student_query/ntut_student_query_service.dart';
@@ -133,7 +134,7 @@ final studentQueryServiceProvider = Provider<StudentQueryService>((ref) {
   if (ref.watch(isDemoProvider)) {
     return MockStudentQueryService();
   }
-  return NtutStudentQueryService();
+  return NtutStudentQueryService(dio: ref.watch(campusDioFactoryProvider)());
 });
 
 /// Service for accessing NTUT's student query system (學生查詢專區).

@@ -43,6 +43,13 @@ class _AuthFailedException implements Exception {
 
 const _secureStorage = FlutterSecureStorage();
 
+/// Reads the saved portal login without constructing authenticated HTTP clients.
+final storedPortalCredentialsReaderProvider =
+    Provider<Future<({String username, String password})?> Function()>(
+      (ref) =>
+          () => AuthRepository._readStoredCredentials(_secureStorage),
+    );
+
 void _logCampusWifi(String message) {
   log(message, name: 'CampusWifi');
   debugPrint('[CampusWifi] $message');
@@ -520,9 +527,14 @@ class AuthRepository {
   }
 
   /// Returns the stored portal credentials, or `null` if either value is missing.
-  Future<({String username, String password})?> getStoredCredentials() async {
-    final username = await _secureStorage.read(key: _usernameKey);
-    final password = await _secureStorage.read(key: _passwordKey);
+  Future<({String username, String password})?> getStoredCredentials() =>
+      _readStoredCredentials(_secureStorage);
+
+  static Future<({String username, String password})?> _readStoredCredentials(
+    FlutterSecureStorage storage,
+  ) async {
+    final username = await storage.read(key: _usernameKey);
+    final password = await storage.read(key: _passwordKey);
     if (username == null || password == null) return null;
     return (username: username, password: password);
   }

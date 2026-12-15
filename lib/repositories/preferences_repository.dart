@@ -98,6 +98,12 @@ enum PrefKey<T> {
   /// Whether I-School Plus materials are shown in course details.
   showCourseMaterials<bool>(.boolean, true),
 
+  /// Enables on-demand campus access and host reporting when NTUT requests it.
+  useCampusTunnel<bool>(.boolean, false),
+
+  /// Exact NTUT HTTPS origins eligible for campus tunneling, as a JSON array.
+  campusTunnelOrigins<String>(.string, '["https://istudy.ntut.edu.tw"]'),
+
   /// Link to instructions for connecting to the NTUT network remotely.
   iSchoolPlusNetworkGuideUrl<String>(.string, defaultISchoolPlusNetworkGuideUrl),
 
