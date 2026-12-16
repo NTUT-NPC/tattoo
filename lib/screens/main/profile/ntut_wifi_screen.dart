@@ -421,7 +421,7 @@ class _AssistantBody extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            child: _WifiBottomActionsOverlay(child: actions),
+            child: actions,
           ),
       ],
     );
@@ -575,59 +575,40 @@ class _WifiBottomActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wifi = t.ntutWifi;
+    final buttons = [
+      if (showPrimaryButton)
+        FilledButton(
+          onPressed: isBusy ? null : primaryAction,
+          child: Padding(
+            padding: const .all(6),
+            child: isProvisioning || isSavingCompat
+                ? const _ButtonProgress()
+                : Text(
+                    (showAutoSetup
+                            ? wifi.addConfiguration
+                            : wifi.actions.openWifiSettings)
+                        .spaced,
+                  ),
+          ),
+        ),
+      if (onRemove case final remove?)
+        OutlinedButton(
+          onPressed: isBusy ? null : remove,
+          child: Padding(
+            padding: const .all(6),
+            child: isRemoving
+                ? const _ButtonProgress()
+                : Text(wifi.removeConfiguration.spaced),
+          ),
+        ),
+    ];
 
-    return Padding(
-      padding: const .fromLTRB(16, 8, 16, 0),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        mainAxisSize: .min,
-        spacing: 8,
-        children: [
-          if (showPrimaryButton)
-            FilledButton(
-              onPressed: isBusy ? null : primaryAction,
-              child: Padding(
-                padding: const .all(6),
-                child: isProvisioning || isSavingCompat
-                    ? const _ButtonProgress()
-                    : Text(
-                        (showAutoSetup
-                                ? wifi.addConfiguration
-                                : wifi.actions.openWifiSettings)
-                            .spaced,
-                      ),
-              ),
-            ),
-          if (onRemove case final remove?)
-            OutlinedButton(
-              onPressed: isBusy ? null : remove,
-              child: Padding(
-                padding: const .all(6),
-                child: isRemoving
-                    ? const _ButtonProgress()
-                    : Text(wifi.removeConfiguration.spaced),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WifiBottomActionsOverlay extends StatelessWidget {
-  const _WifiBottomActionsOverlay({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
     final backgroundColor = Theme.of(context).scaffoldBackgroundColor;
-
     return Stack(
       clipBehavior: .none,
       children: [
         Positioned.fill(
-          top: -48,
+          top: -(buttons.length == 1 ? 24.0 : 48.0),
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -645,7 +626,15 @@ class _WifiBottomActionsOverlay extends StatelessWidget {
             ),
           ),
         ),
-        child,
+        Padding(
+          padding: const .fromLTRB(16, 8, 16, 0),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            mainAxisSize: .min,
+            spacing: 8,
+            children: buttons,
+          ),
+        ),
       ],
     );
   }
