@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart' show CancelToken, ProgressCallback;
 import 'package:riverpod/riverpod.dart';
+import 'package:tattoo/services/campus_dio.dart';
 import 'package:tattoo/services/demo_mode.dart';
 import 'package:tattoo/services/i_school_plus/mock_i_school_plus_service.dart';
 import 'package:tattoo/services/i_school_plus/ntut_i_school_plus_service.dart';
@@ -67,7 +68,11 @@ final iSchoolPlusServiceProvider = Provider<ISchoolPlusService>((ref) {
   if (ref.watch(isDemoProvider)) {
     return MockISchoolPlusService();
   }
-  return NtutISchoolPlusService();
+  final createCampusDio = ref.watch(campusDioFactoryProvider);
+  return NtutISchoolPlusService(
+    dio: createCampusDio(),
+    availabilityDio: createCampusDio(useCookies: false),
+  );
 });
 
 /// Service for accessing NTUT's I-School Plus learning management system.

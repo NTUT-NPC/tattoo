@@ -1,4 +1,5 @@
 import 'package:riverpod/riverpod.dart';
+import 'package:tattoo/services/campus_dio.dart';
 import 'package:tattoo/services/demo_mode.dart';
 import 'package:tattoo/services/map/mock_campus_map_service.dart';
 import 'package:tattoo/services/map/ntut_campus_map_service.dart';
@@ -62,9 +63,9 @@ typedef CampusMapRoomDto = ({
 /// Provides the public campus map client or a local demo implementation.
 final campusMapServiceProvider = Provider<CampusMapService>((ref) {
   if (ref.watch(isDemoProvider)) return MockCampusMapService();
-  final service = NtutCampusMapService();
-  ref.onDispose(service.close);
-  return service;
+  final dio = ref.watch(campusDioFactoryProvider)();
+  ref.onDispose(() => dio.close(force: true));
+  return NtutCampusMapService(dio: dio);
 });
 
 /// Reads public building and indoor data from NTUT's WFS service.

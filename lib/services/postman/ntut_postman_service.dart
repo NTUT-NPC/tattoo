@@ -9,9 +9,9 @@ class NtutPostmanService implements PostmanService {
   static final _pagination = RegExp(r'第\s*(\d+)\s*頁\s*/\s*共\s*(\d+)\s*頁');
   static final _dateFormat = DateFormat('yyyy-MM-dd');
 
-  NtutPostmanService({Dio? dio}) : _dio = dio ?? createDio() {
-    _dio.options.baseUrl = 'https://postman.ntut.edu.tw/CI/';
-  }
+  NtutPostmanService({Dio? dio})
+    : _dio = (dio ?? createDio())
+        ..options.baseUrl = 'https://postman.ntut.edu.tw/CI/';
 
   @override
   Future<PostmanAnnouncementPageDto> getAnnouncements({int page = 1}) async {

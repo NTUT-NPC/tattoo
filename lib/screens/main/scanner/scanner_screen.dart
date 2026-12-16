@@ -6,6 +6,7 @@ import 'package:tattoo/i18n/strings.g.dart';
 import 'package:tattoo/models/login_exception.dart';
 import 'package:tattoo/repositories/auth_repository.dart';
 import 'package:tattoo/screens/main/scanner/scanner_guide_bottom_sheet.dart';
+import 'package:tattoo/services/campus_dio.dart';
 import 'package:tattoo/services/portal/portal_service.dart';
 import 'package:tattoo/utils/auto_spacing.dart';
 import 'package:tattoo/utils/http.dart';
@@ -85,6 +86,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
 
     try {
       final authRepository = ref.read(authRepositoryProvider);
+      final createCampusDio = ref.read(campusDioFactoryProvider);
 
       // 1. Ensure SSO for i-School Plus
       await authRepository.withAuth(
@@ -93,7 +95,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
       );
 
       // 2. Fetch the QR code URL in the background
-      final dio = createDio();
+      final dio = createCampusDio();
 
       if (uri.host.contains('ntut.edu.tw')) {
         dio.interceptors.insert(0, InvalidCookieFilter());

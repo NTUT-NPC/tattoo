@@ -41,10 +41,8 @@ class NtutPortalService implements PortalService {
   Future<void> _portalLocaleOperation = Future.value();
   bool _portalLocaleStateUncertain = false;
 
-  NtutPortalService({
-    Dio? dio,
-    Duration? iSchoolSsoTimeout,
-  }) : _iSchoolSsoTimeout = iSchoolSsoTimeout ?? _defaultISchoolSsoTimeout {
+  NtutPortalService({Dio? dio, Duration? iSchoolSsoTimeout})
+    : _iSchoolSsoTimeout = iSchoolSsoTimeout ?? _defaultISchoolSsoTimeout {
     // Emulate the NTUT iOS app's HTTP client
     _portalDio = (dio ?? createDio())
       ..options.baseUrl = 'https://app.ntut.edu.tw/'

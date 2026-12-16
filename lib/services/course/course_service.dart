@@ -1,5 +1,6 @@
 import 'package:riverpod/riverpod.dart';
 import 'package:tattoo/models/course.dart';
+import 'package:tattoo/services/campus_dio.dart';
 import 'package:tattoo/services/course/mock_course_service.dart';
 import 'package:tattoo/services/course/ntut_course_service.dart';
 import 'package:tattoo/services/demo_mode.dart';
@@ -169,7 +170,7 @@ final courseServiceProvider = Provider<CourseService>((ref) {
   if (ref.watch(isDemoProvider)) {
     return MockCourseService();
   }
-  return NtutCourseService();
+  return NtutCourseService(dio: ref.watch(campusDioFactoryProvider)());
 });
 
 /// Service for accessing NTUT's course selection and catalog system.

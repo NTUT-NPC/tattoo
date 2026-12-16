@@ -52,6 +52,16 @@ void main() {
       expect(PrefKey.showAllCampusMapBuildings.type, PrefType.boolean);
       expect(PrefKey.showAllCampusMapBuildings.defaultValue, false);
 
+      expect(PrefKey.showCampusTunnelSetting.type, PrefType.boolean);
+      expect(PrefKey.showCampusTunnelSetting.defaultValue, false);
+      expect(PrefKey.campusTunnelEnabled.type, PrefType.boolean);
+      expect(PrefKey.campusTunnelEnabled.defaultValue, false);
+      expect(PrefKey.campusTunnelOrigins.type, PrefType.string);
+      expect(
+        PrefKey.campusTunnelOrigins.defaultValue,
+        '["https://istudy.ntut.edu.tw"]',
+      );
+
       expect(PrefKey.iSchoolPlusNetworkGuideUrl.type, PrefType.string);
       expect(
         PrefKey.iSchoolPlusNetworkGuideUrl.defaultValue,

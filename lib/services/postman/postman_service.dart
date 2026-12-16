@@ -1,4 +1,5 @@
 import 'package:riverpod/riverpod.dart';
+import 'package:tattoo/services/campus_dio.dart';
 import 'package:tattoo/services/demo_mode.dart';
 import 'package:tattoo/services/postman/mock_postman_service.dart';
 import 'package:tattoo/services/postman/ntut_postman_service.dart';
@@ -39,7 +40,7 @@ typedef PostmanAttachmentDto = ({String name, Uri url});
 
 final postmanServiceProvider = Provider<PostmanService>((ref) {
   if (ref.watch(isDemoProvider)) return MockPostmanService();
-  return NtutPostmanService();
+  return NtutPostmanService(dio: ref.watch(campusDioFactoryProvider)());
 });
 
 /// School announcements from NTUT's 小郵差 (`test_postman`).

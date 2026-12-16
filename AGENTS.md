@@ -77,6 +77,8 @@ MVVM pattern with Riverpod for DI and reactive state (manual providers, no codeg
 - CampusWifiPlatform — Method-channel client wrapper that exposes Android-only system Wi-Fi APIs (suggestions and settings) to the Dart application via the `campusWifiPlatformProvider` Riverpod provider and structured method-channel DTOs (`CampusWifiCapabilitiesDto`, `Ntut8021xProvisioningDto`).
 - Ntut8021xStateStore — Securely stores device-local provisioning state (modes, credential fingerprint, pending compat prompts) using SharedPreferences, exposed via the `ntut8021xStateStoreProvider`.
 - NTUT services share single cookie jar (NTUT session state)
+- **Campus HTTP clients:** Inject separate Dio clients from `campusDioFactoryProvider` in app providers. The factory applies split routing centrally; service implementations configure their own Dio options but do not depend on the tunnel.
+- **Experimental campus access:** `CampusTunnelService` (`lib/services/campus_tunnel_service.dart`) starts the shared tunnel on the first request to a configured campus HTTPS origin in a signed-in session. Other requests remain direct. The pinned `tattoo_tunnels` Flutter package owns native asset verification, packaging, and the Android trust plugin; Tattoo needs no separate installer. The effective `useCampusTunnel` Remote Config flag defaults to off, and `campusTunnelOrigins` only selects destinations. Do not fall back to direct access after a tunneled request fails.
 - NTUT services return DTOs as records — no database writes
 - DTOs are typedef'd records co-located with service interfaces
 - **Integration tests:** copy `test/test_config.json.example` to `test/test_config.json`, then run `flutter test --dart-define-from-file=test/test_config.json -r failures-only`

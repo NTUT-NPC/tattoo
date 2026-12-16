@@ -112,6 +112,9 @@ campusMap:
 preferences:
   startWithCourseTable:
     title: Start with Course Table
+  campusTunnel:
+    title: Campus Network Tunnel
+    description: Connect to campus-only services like I-School Plus from outside campus using your portal account.
   darkMode: Dark Mode
   themeMode:
     system: Default

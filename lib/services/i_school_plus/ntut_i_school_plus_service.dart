@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio_redirect_interceptor/dio_redirect_interceptor.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:html/parser.dart';
 import 'package:path/path.dart' as p;
 import 'package:tattoo/services/i_school_plus/i_school_plus_service.dart';
@@ -11,6 +12,10 @@ import 'package:tattoo/utils/material_file_name.dart';
 class NtutISchoolPlusService implements ISchoolPlusService {
   static const _requestTimeout = Duration(seconds: 20);
   static const _availabilityTimeout = Duration(seconds: 5);
+  static final _availabilityUri = Uri.https(
+    'istudy.ntut.edu.tw',
+    '/mooc/index.php',
+  );
 
   late final Dio _iSchoolPlusDio;
   late final Dio _availabilityDio;
@@ -21,6 +26,7 @@ class NtutISchoolPlusService implements ISchoolPlusService {
   Future<void> _courseOperationTail = Future.value();
 
   /// [dio] permits deterministic protocol tests without contacting iSchool+.
+  /// [availabilityDio] must not send or store authenticated cookies.
   NtutISchoolPlusService({Dio? dio, Dio? availabilityDio}) {
     _iSchoolPlusDio = (dio ?? createDio())
       ..options.baseUrl = 'https://istudy.ntut.edu.tw/learn/'
@@ -42,6 +48,7 @@ class NtutISchoolPlusService implements ISchoolPlusService {
 
   @override
   Future<void> checkAvailability() async {
+    await prepareDioRequest(_availabilityDio, _availabilityUri);
     final cancelToken = CancelToken();
     final timer = Timer(
       _availabilityTimeout,
@@ -49,13 +56,22 @@ class NtutISchoolPlusService implements ISchoolPlusService {
     );
     try {
       await Future.any([
-        _availabilityDio.get<void>(
-          'https://istudy.ntut.edu.tw/mooc/index.php',
+        _availabilityDio.getUri<void>(
+          _availabilityUri,
           cancelToken: cancelToken,
           options: Options(responseType: .bytes),
         ),
         cancelToken.whenCancel.then((error) => throw error),
       ]);
+      if (kDebugMode) debugPrint('CampusTunnel: iSchool probe succeeded');
+    } on DioException catch (error) {
+      if (kDebugMode) {
+        debugPrint(
+          'CampusTunnel: iSchool probe ${error.type.name} '
+          'HTTP ${error.response?.statusCode}',
+        );
+      }
+      rethrow;
     } finally {
       timer.cancel();
     }
