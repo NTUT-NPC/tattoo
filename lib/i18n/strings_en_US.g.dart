@@ -1898,9 +1898,9 @@ extension on TranslationsEnUs {
 			'changePassword.errors.mismatch' => 'New passwords do not match',
 			'changePassword.errors.failed' => ({required Object error}) => 'Password change failed: ${error}',
 			'changePassword.errors.invalidLength' => 'Password length must be between 8 and 14 characters',
-			'changePassword.errors.invalidComplexity' => 'Password must contain uppercase, lowercase, numbers, and symbols',
 			_ => null,
 		} ?? switch (path) {
+			'changePassword.errors.invalidComplexity' => 'Password must contain uppercase, lowercase, numbers, and symbols',
 			'changePassword.errors.sameAsUsername' => 'Password cannot be the same as your student ID',
 			'changePassword.errors.server.authFailed' => 'Current password is incorrect',
 			'changePassword.errors.server.minAge' => 'Password cannot be changed more than once per day',

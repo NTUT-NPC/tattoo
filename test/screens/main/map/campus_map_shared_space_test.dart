@@ -89,6 +89,23 @@ void main() {
     expect(find.byType(CampusMapSheet), findsOneWidget);
     expect(find.byTooltip(t.campusMap.shareSpace), findsNothing);
   });
+
+  testWidgets('opening search cancels the shared-space retry', (tester) async {
+    final repository = _Repository();
+    await _openLink(tester, repository);
+    expect(find.text(t.campusMap.searchFailed), findsOneWidget);
+
+    await tester.drag(find.byType(SnackBar), const Offset(0, 100));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(t.campusMap.search));
+    await tester.pumpAndSettle();
+    repository.online = true;
+    await tester.tap(find.byTooltip(t.campusMap.refresh));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CampusMapSheet), findsOneWidget);
+    expect(find.byTooltip(t.campusMap.shareSpace), findsNothing);
+  });
 }
 
 Future<void> _openLink(
@@ -130,6 +147,9 @@ class _Repository extends Fake implements CampusMapRepository {
   @override
   Stream<CampusMapFloorData> watchFloor(String layerName) =>
       Stream.value(const CampusMapFloorData(rooms: [_room], hasCache: true));
+
+  @override
+  Future<void> refreshBuildings() async {}
 
   @override
   Future<void> refreshFloor(String layerName) async {}

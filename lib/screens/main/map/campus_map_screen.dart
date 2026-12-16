@@ -435,6 +435,7 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
     if (sheet != _searchSheet) _searchFocus.unfocus();
     setState(() {
       _cancelSheetLocation();
+      if (sheet != null) _failedSpaceLookupOperation = null;
       _animateSheetIn = _sheet == null || _sheetClosing;
       _sheetClosing = false;
       _sheet = sheet;
@@ -665,7 +666,10 @@ class _CampusMapScreenState extends ConsumerState<CampusMapScreen>
           action: SnackBarAction(
             label: t.general.retry,
             onPressed: () {
-              if (_operation == operation) _refresh();
+              if (_operation == operation &&
+                  _failedSpaceLookupOperation == operation) {
+                _refresh();
+              }
             },
           ),
         );
