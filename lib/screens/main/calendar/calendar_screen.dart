@@ -77,7 +77,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ),
             ),
             tooltip: t.calendar.today,
-            onPressed: _isOnToday() ? null : _goToToday,
+            onPressed: _goToToday,
           ),
         ],
       ),
@@ -91,13 +91,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         error: (_, _) => _buildBody(const {}),
       ),
     );
-  }
-
-  bool _isOnToday() {
-    final today = DateTime.now();
-    return _focusedDay.year == today.year &&
-        _focusedDay.month == today.month &&
-        isSameDay(_selectedDay, today);
   }
 
   void _goToToday() {
