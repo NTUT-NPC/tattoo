@@ -206,13 +206,14 @@ GoRouter createAppRouter({
             container.read(sessionProvider) || state.extra is String
             ? null
             : AppRoutes.login,
-        builder: (context, state) {
-          return _framed(
-            ChangePasswordScreen(
-              loginUsername: state.extra as String?,
-            ),
-          );
-        },
+        builder: (context, state) => _framed(
+          ChangePasswordScreen(
+            loginUsername: switch (state.extra) {
+              final String username => username,
+              _ => null,
+            },
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.about,
