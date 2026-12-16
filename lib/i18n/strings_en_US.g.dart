@@ -190,6 +190,7 @@ class _Translations$preferences$en_US extends Translations$preferences$zh_TW {
 
 	// Translations
 	@override late final _Translations$preferences$startWithCourseTable$en_US startWithCourseTable = _Translations$preferences$startWithCourseTable$en_US._(_root);
+	@override late final _Translations$preferences$campusTunnel$en_US campusTunnel = _Translations$preferences$campusTunnel$en_US._(_root);
 	@override String get darkMode => 'Dark Mode';
 	@override late final _Translations$preferences$themeMode$en_US themeMode = _Translations$preferences$themeMode$en_US._(_root);
 	@override late final _Translations$preferences$language$en_US language = _Translations$preferences$language$en_US._(_root);
@@ -696,6 +697,17 @@ class _Translations$preferences$startWithCourseTable$en_US extends Translations$
 
 	// Translations
 	@override String get title => 'Start with Course Table';
+}
+
+// Path: preferences.campusTunnel
+class _Translations$preferences$campusTunnel$en_US extends Translations$preferences$campusTunnel$zh_TW {
+	_Translations$preferences$campusTunnel$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+
+	final TranslationsEnUs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Campus Network Tunnel';
+	@override String get description => 'Connect to campus-only services like I-School Plus from outside campus using your portal account.';
 }
 
 // Path: preferences.themeMode
@@ -1469,6 +1481,8 @@ extension on TranslationsEnUs {
 			'campusMap.buildingNames.SS' => 'Xinsheng South Road Guardhouse',
 			'campusMap.buildingNames.SY' => 'Sun Yat-Sen Memorial Hall',
 			'preferences.startWithCourseTable.title' => 'Start with Course Table',
+			'preferences.campusTunnel.title' => 'Campus Network Tunnel',
+			'preferences.campusTunnel.description' => 'Connect to campus-only services like I-School Plus from outside campus using your portal account.',
 			'preferences.darkMode' => 'Dark Mode',
 			'preferences.themeMode.system' => 'Default',
 			'preferences.themeMode.light' => 'Light',
@@ -1881,10 +1895,10 @@ extension on TranslationsEnUs {
 			'changePassword.errors.invalidComplexity' => 'Password must contain uppercase, lowercase, numbers, and symbols',
 			'changePassword.errors.sameAsUsername' => 'Password cannot be the same as your student ID',
 			'changePassword.errors.server.authFailed' => 'Current password is incorrect',
-			'changePassword.errors.server.minAge' => 'Password cannot be changed more than once per day',
-			'changePassword.errors.server.historyRepeat' => 'Password cannot be the same as any of the last 3 passwords used',
 			_ => null,
 		} ?? switch (path) {
+			'changePassword.errors.server.minAge' => 'Password cannot be changed more than once per day',
+			'changePassword.errors.server.historyRepeat' => 'Password cannot be the same as any of the last 3 passwords used',
 			'changePassword.errors.server.sameAsUsername' => 'Password cannot be the same as your student ID',
 			'changePassword.errors.server.length' => 'Password length must be between 8 and 14 characters',
 			'changePassword.errors.server.complexity' => 'Password must contain uppercase, lowercase, numbers, and symbols',

@@ -33,7 +33,8 @@ void main() {
           starts++;
           return 12345;
         }, onStop: () => stopped.complete()),
-        enabled: null,
+        showSetting: false,
+        enabled: true,
         origins: PrefKey.campusTunnelOrigins.defaultValue,
       );
       final direct = _DirectRequests();
@@ -42,7 +43,7 @@ void main() {
       final course = Uri.parse('$_courseOrigin/learn/');
 
       await dio.getUri<void>(iSchool);
-      prefs.update(enabled: true);
+      prefs.update(showSetting: true);
       await pumpEventQueue(times: 1);
       await dio.getUri<void>(course);
       expect(starts, 0);
@@ -50,10 +51,67 @@ void main() {
       await prepareDioRequest(dio, iSchool);
       expect(starts, 1);
 
-      prefs.update(enabled: false);
+      prefs.update(showSetting: false);
       await stopped.future.timeout(const Duration(seconds: 2));
       await dio.getUri<void>(iSchool);
       expect(direct.requests, [iSchool, course, iSchool]);
+      expect(starts, 1);
+    },
+  );
+
+  test(
+    'tunnel stays inactive when either showCampusTunnelSetting or campusTunnelEnabled is false',
+    () async {
+      var starts = 0;
+      final (access, prefs) = _configuredAccess(
+        _TestTunnelFfi((_) {
+          starts++;
+          return 12345;
+        }),
+        showSetting: false,
+        enabled: true,
+        origins: PrefKey.campusTunnelOrigins.defaultValue,
+      );
+      final direct = _DirectRequests();
+      final dio = direct.dio(access);
+      final iSchool = Uri.parse(_iSchoolUrl);
+
+      await dio.getUri<void>(iSchool);
+      expect(starts, 0);
+
+      prefs.update(showSetting: true, enabled: false);
+      await pumpEventQueue(times: 1);
+      await dio.getUri<void>(iSchool);
+      expect(starts, 0);
+      expect(direct.requests, [iSchool, iSchool]);
+    },
+  );
+
+  test(
+    'disabling user toggle stops an active tunnel and routes direct',
+    () async {
+      var starts = 0;
+      final stopped = Completer<void>();
+      final (access, prefs) = _configuredAccess(
+        _TestTunnelFfi((_) {
+          starts++;
+          return 12345;
+        }, onStop: () => stopped.complete()),
+        showSetting: true,
+        enabled: true,
+        origins: PrefKey.campusTunnelOrigins.defaultValue,
+      );
+      final direct = _DirectRequests();
+      final dio = direct.dio(access);
+      final iSchool = Uri.parse(_iSchoolUrl);
+
+      await prepareDioRequest(dio, iSchool);
+      expect(starts, 1);
+
+      prefs.update(enabled: false);
+      await stopped.future.timeout(const Duration(seconds: 2));
+      await dio.getUri<void>(iSchool);
+      expect(direct.requests, [iSchool]);
       expect(starts, 1);
     },
   );
@@ -63,7 +121,8 @@ void main() {
     CampusTunnelStartRequest? startRequest;
     final prefs = _TestCampusPreferences(
       PrefKey.campusTunnelOrigins.defaultValue,
-      true,
+      showSetting: true,
+      enabled: true,
     );
     final container = ProviderContainer.test(
       overrides: [
@@ -530,9 +589,14 @@ void main() {
 (CampusTunnelService, _TestCampusPreferences) _configuredAccess(
   CampusTunnelFfi ffi, {
   required String origins,
+  bool? showSetting = true,
   bool? enabled = true,
 }) {
-  final prefs = _TestCampusPreferences(origins, enabled);
+  final prefs = _TestCampusPreferences(
+    origins,
+    showSetting: showSetting,
+    enabled: enabled,
+  );
   final container = ProviderContainer(
     overrides: [
       preferencesRepositoryProvider.overrideWithValue(prefs),
@@ -552,12 +616,18 @@ void main() {
 class _TestCampusPreferences implements PreferencesRepository {
   final _updates = StreamController<void>.broadcast();
   String _origins;
+  bool? _showSetting;
   bool? _enabled;
 
-  _TestCampusPreferences(this._origins, this._enabled);
+  _TestCampusPreferences(
+    this._origins, {
+    this._showSetting,
+    this._enabled,
+  });
 
-  void update({String? origins, bool? enabled}) {
+  void update({String? origins, bool? showSetting, bool? enabled}) {
     _origins = origins ?? _origins;
+    _showSetting = showSetting ?? _showSetting;
     _enabled = enabled ?? _enabled;
     _updates.add(null);
   }
@@ -569,10 +639,15 @@ class _TestCampusPreferences implements PreferencesRepository {
 
   @override
   Future<ResolvedPreference> resolve(PrefKey key) async => switch (key) {
-    PrefKey.useCampusTunnel => ResolvedPreference(
+    PrefKey.showCampusTunnelSetting => ResolvedPreference(
       key: key,
-      value: _enabled ?? PrefKey.useCampusTunnel.defaultValue,
-      source: _enabled == null ? .local : .remote,
+      value: _showSetting ?? PrefKey.showCampusTunnelSetting.defaultValue,
+      source: _showSetting == null ? .local : .remote,
+    ),
+    PrefKey.campusTunnelEnabled => ResolvedPreference(
+      key: key,
+      value: _enabled ?? PrefKey.campusTunnelEnabled.defaultValue,
+      source: _enabled == null ? .local : .override,
     ),
     PrefKey.campusTunnelOrigins => ResolvedPreference(
       key: key,

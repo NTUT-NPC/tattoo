@@ -6,6 +6,7 @@ import 'package:tattoo/i18n/strings.g.dart';
 import 'package:tattoo/repositories/preferences_repository.dart';
 import 'package:tattoo/router/app_router.dart';
 import 'package:tattoo/screens/main/profile/preference_providers.dart';
+import 'package:tattoo/services/campus_tunnel_service.dart';
 import 'package:tattoo/utils/auto_spacing.dart';
 
 class PreferencesScreen extends ConsumerStatefulWidget {
@@ -39,6 +40,7 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
   @override
   Widget build(BuildContext context) {
     final prefsAsync = ref.watch(preferencesProvider);
+    final isCampusTunnelSupported = ref.watch(campusTunnelFfiProvider) != null;
 
     return Scaffold(
       appBar: AppBar(title: Text(t.profile.options.preferences.spaced)),
@@ -88,12 +90,24 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
               );
             }
 
+            final showCampusTunnel =
+                isCampusTunnelSupported &&
+                (preferences[PrefKey.showCampusTunnelSetting]?.value as bool? ??
+                    PrefKey.showCampusTunnelSetting.defaultValue);
+
             final preferenceItems = <Widget>[
               toggle(
                 PrefKey.startWithCourseTable,
                 icon: Icons.dashboard_outlined,
                 title: t.preferences.startWithCourseTable.title,
               ),
+              if (showCampusTunnel)
+                toggle(
+                  PrefKey.campusTunnelEnabled,
+                  icon: Icons.vpn_lock_outlined,
+                  title: t.preferences.campusTunnel.title,
+                  description: t.preferences.campusTunnel.description,
+                ),
               OptionEntryTile.icon(
                 icon: Icons.dark_mode_outlined,
                 title: t.preferences.darkMode,

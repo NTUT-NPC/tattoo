@@ -237,6 +237,7 @@ class Translations$preferences$zh_TW {
 
 	// Translations
 	late final Translations$preferences$startWithCourseTable$zh_TW startWithCourseTable = Translations$preferences$startWithCourseTable$zh_TW.internal(_root);
+	late final Translations$preferences$campusTunnel$zh_TW campusTunnel = Translations$preferences$campusTunnel$zh_TW.internal(_root);
 
 	/// zh-TW: '深色模式'
 	String get darkMode => '深色模式';
@@ -1096,6 +1097,21 @@ class Translations$preferences$startWithCourseTable$zh_TW {
 
 	/// zh-TW: '啟動時開啟課表'
 	String get title => '啟動時開啟課表';
+}
+
+// Path: preferences.campusTunnel
+class Translations$preferences$campusTunnel$zh_TW {
+	Translations$preferences$campusTunnel$zh_TW.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// zh-TW: '校園網路通道'
+	String get title => '校園網路通道';
+
+	/// zh-TW: '在校外時使用入口帳號連線至i學園等校內限定服務。'
+	String get description => '在校外時使用入口帳號連線至i學園等校內限定服務。';
 }
 
 // Path: preferences.themeMode
@@ -2354,6 +2370,8 @@ extension on Translations {
 			'campusMap.buildingNames.SS' => '新生南路警衛室',
 			'campusMap.buildingNames.SY' => '國父百年紀念館',
 			'preferences.startWithCourseTable.title' => '啟動時開啟課表',
+			'preferences.campusTunnel.title' => '校園網路通道',
+			'preferences.campusTunnel.description' => '在校外時使用入口帳號連線至i學園等校內限定服務。',
 			'preferences.darkMode' => '深色模式',
 			'preferences.themeMode.system' => '預設',
 			'preferences.themeMode.light' => '淺色',
@@ -2766,10 +2784,10 @@ extension on Translations {
 			'changePassword.errors.invalidComplexity' => '密碼須包含英文大小寫字母、數字及符號',
 			'changePassword.errors.sameAsUsername' => '密碼不可與學號相同',
 			'changePassword.errors.server.authFailed' => '目前密碼錯誤',
-			'changePassword.errors.server.minAge' => '密碼於1天內不得再修改',
-			'changePassword.errors.server.historyRepeat' => '密碼不可與前3組重複',
 			_ => null,
 		} ?? switch (path) {
+			'changePassword.errors.server.minAge' => '密碼於1天內不得再修改',
+			'changePassword.errors.server.historyRepeat' => '密碼不可與前3組重複',
 			'changePassword.errors.server.sameAsUsername' => '密碼不可與學號相同',
 			'changePassword.errors.server.length' => '密碼長度須介於8至14個字元之間',
 			'changePassword.errors.server.complexity' => '密碼須包含英文大小寫字母、數字及符號',

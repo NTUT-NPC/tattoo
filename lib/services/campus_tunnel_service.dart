@@ -75,7 +75,8 @@ final _campusTunnelPolicyProvider = FutureProvider<_CampusOriginPolicy?>((
   final prefs = ref.watch(preferencesRepositoryProvider);
   final subscription = prefs.onUpdated.listen((_) => ref.invalidateSelf());
   ref.onDispose(subscription.cancel);
-  if (!await prefs.get(PrefKey.useCampusTunnel)) return null;
+  if (!await prefs.get(PrefKey.showCampusTunnelSetting)) return null;
+  if (!await prefs.get(PrefKey.campusTunnelEnabled)) return null;
   return _CampusOriginPolicy.fromConfig(
     await prefs.get(PrefKey.campusTunnelOrigins),
   );

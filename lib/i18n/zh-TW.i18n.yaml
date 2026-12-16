@@ -112,6 +112,9 @@ campusMap:
 preferences:
   startWithCourseTable:
     title: 啟動時開啟課表
+  campusTunnel:
+    title: 校園網路通道
+    description: 在校外時使用入口帳號連線至i學園等校內限定服務。
   darkMode: 深色模式
   themeMode:
     system: 預設
