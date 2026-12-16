@@ -961,6 +961,12 @@ class Translations$changePassword$zh_TW {
 	/// zh-TW: '密碼已變更，請使用新密碼登入'
 	String get signInWithNewPassword => '密碼已變更，請使用新密碼登入';
 
+	/// zh-TW: '密碼需要介於8到14個字元之間，包含「大小寫英文字母」、「數字」及「符號」，並不得與前三組或帳號相同。'
+	String get passwordRequirement => '密碼需要介於8到14個字元之間，包含「大小寫英文字母」、「數字」及「符號」，並不得與前三組或帳號相同。';
+
+	/// zh-TW: '更改密碼後，請盡速在其他裝置重新登入TAT，並更改Wi-Fi、Email客戶端等密碼，避免因頻繁自動重試導致帳號被鎖定。'
+	String get afterChangeNotice => '更改密碼後，請盡速在其他裝置重新登入TAT，並更改Wi-Fi、Email客戶端等密碼，避免因頻繁自動重試導致帳號被鎖定。';
+
 	late final Translations$changePassword$errors$zh_TW errors = Translations$changePassword$errors$zh_TW.internal(_root);
 }
 
@@ -2755,6 +2761,8 @@ extension on Translations {
 			'changePassword.submit' => '變更密碼',
 			'changePassword.success' => '密碼變更成功',
 			'changePassword.signInWithNewPassword' => '密碼已變更，請使用新密碼登入',
+			'changePassword.passwordRequirement' => '密碼需要介於8到14個字元之間，包含「大小寫英文字母」、「數字」及「符號」，並不得與前三組或帳號相同。',
+			'changePassword.afterChangeNotice' => '更改密碼後，請盡速在其他裝置重新登入TAT，並更改Wi-Fi、Email客戶端等密碼，避免因頻繁自動重試導致帳號被鎖定。',
 			'changePassword.errors.emptyFields' => '請填寫所有欄位',
 			'changePassword.errors.mismatch' => '兩次輸入的密碼不一致',
 			'changePassword.errors.failed' => ({required Object error}) => '變更密碼失敗：${error}',
@@ -2763,10 +2771,10 @@ extension on Translations {
 			'changePassword.errors.sameAsUsername' => '密碼不可與學號相同',
 			'changePassword.errors.server.authFailed' => '目前密碼錯誤',
 			'changePassword.errors.server.minAge' => '密碼於1天內不得再修改',
-			'changePassword.errors.server.historyRepeat' => '密碼不可與前3組重複',
-			'changePassword.errors.server.sameAsUsername' => '密碼不可與學號相同',
 			_ => null,
 		} ?? switch (path) {
+			'changePassword.errors.server.historyRepeat' => '密碼不可與前3組重複',
+			'changePassword.errors.server.sameAsUsername' => '密碼不可與學號相同',
 			'changePassword.errors.server.length' => '密碼長度須介於8至14個字元之間',
 			'changePassword.errors.server.complexity' => '密碼須包含英文大小寫字母、數字及符號',
 			_ => null,

@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tattoo/components/notices.dart';
 import 'package:tattoo/i18n/strings.g.dart';
 import 'package:tattoo/repositories/auth_repository.dart';
 import 'package:tattoo/repositories/preferences_repository.dart';
 import 'package:tattoo/router/app_router.dart';
 import 'package:tattoo/screens/welcome/change_password_providers.dart';
+import 'package:tattoo/utils/auto_spacing.dart';
 
 class ChangePasswordScreen extends ConsumerStatefulWidget {
   final String? loginUsername;
@@ -235,6 +237,17 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                                       },
                                     ),
                                   ),
+                                ),
+                                ClearNotice(
+                                  text: t
+                                      .changePassword
+                                      .passwordRequirement
+                                      .spaced,
+                                ),
+                                BackgroundNotice(
+                                  text:
+                                      t.changePassword.afterChangeNotice.spaced,
+                                  noticeType: .warning,
                                 ),
                               ],
                             ),

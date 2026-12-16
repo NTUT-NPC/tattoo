@@ -598,6 +598,8 @@ changePassword:
   submit: Change Password
   success: Password changed successfully
   signInWithNewPassword: Password changed. Sign in with your new password.
+  passwordRequirement: Passwords must be 8 to 14 characters and include uppercase and lowercase letters, a number, and a symbol. The new password must differ from your previous three passwords and your account ID.
+  afterChangeNotice: After changing your password, promptly sign in again on your other devices and update saved passwords in Wi-Fi, email clients, and other apps. Repeated automatic retries may lock your account.
   errors:
     emptyFields: Please fill in all fields
     mismatch: New passwords do not match
