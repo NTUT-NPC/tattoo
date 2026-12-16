@@ -603,7 +603,7 @@ class _Translations$changePassword$en_US extends Translations$changePassword$zh_
 	@override String get submit => 'Change Password';
 	@override String get success => 'Password changed successfully';
 	@override String get signInWithNewPassword => 'Password changed. Sign in with your new password.';
-	@override String get passwordRequirement => 'Passwords must be 8 to 14 characters and include uppercase and lowercase letters, a number, and a symbol. The new password must differ from your previous three passwords and your account ID.';
+	@override String get passwordRequirement => 'Passwords must be 8 to 14 characters and include uppercase and lowercase letters, a number, and a symbol. They must not contain your account ID or match any of your previous three passwords.';
 	@override String get afterChangeNotice => 'After changing your password, promptly sign in again on your other devices and update saved passwords in Wi-Fi, email clients, and other apps. Repeated automatic retries may lock your account.';
 	@override late final _Translations$changePassword$errors$en_US errors = _Translations$changePassword$errors$en_US._(_root);
 }
@@ -1874,7 +1874,7 @@ extension on TranslationsEnUs {
 			'changePassword.submit' => 'Change Password',
 			'changePassword.success' => 'Password changed successfully',
 			'changePassword.signInWithNewPassword' => 'Password changed. Sign in with your new password.',
-			'changePassword.passwordRequirement' => 'Passwords must be 8 to 14 characters and include uppercase and lowercase letters, a number, and a symbol. The new password must differ from your previous three passwords and your account ID.',
+			'changePassword.passwordRequirement' => 'Passwords must be 8 to 14 characters and include uppercase and lowercase letters, a number, and a symbol. They must not contain your account ID or match any of your previous three passwords.',
 			'changePassword.afterChangeNotice' => 'After changing your password, promptly sign in again on your other devices and update saved passwords in Wi-Fi, email clients, and other apps. Repeated automatic retries may lock your account.',
 			'changePassword.errors.emptyFields' => 'Please fill in all fields',
 			'changePassword.errors.mismatch' => 'New passwords do not match',
