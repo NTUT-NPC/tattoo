@@ -1190,9 +1190,6 @@ class Translations$login$errors$zh_TW {
 	/// zh-TW: '登入失敗次數過多，帳號已被鎖定，請稍後再試'
 	String get accountLocked => '登入失敗次數過多，帳號已被鎖定，請稍後再試';
 
-	/// zh-TW: '密碼已過期，請至校園入口網站變更密碼'
-	String get passwordExpired => '密碼已過期，請至校園入口網站變更密碼';
-
 	/// zh-TW: '需要進行手機驗證，請至校園入口網站完成驗證'
 	String get mobileVerificationRequired => '需要進行手機驗證，請至校園入口網站完成驗證';
 }
@@ -1440,6 +1437,9 @@ class Translations$profile$passwordExpiry$zh_TW {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// zh-TW: '您的密碼已經過期，請盡速更改'
+	String get expired => '您的密碼已經過期，請盡速更改';
 
 	/// zh-TW: '(one) {密碼將在1天後過期} (other) {密碼將在${days}天後過期}'
 	String warning({required num days}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(days,
@@ -2415,7 +2415,6 @@ extension on Translations {
 			'login.errors.loginFailed' => '登入失敗，請確認帳號密碼',
 			'login.errors.wrongCredentials' => '學號或密碼錯誤',
 			'login.errors.accountLocked' => '登入失敗次數過多，帳號已被鎖定，請稍後再試',
-			'login.errors.passwordExpired' => '密碼已過期，請至校園入口網站變更密碼',
 			'login.errors.mobileVerificationRequired' => '需要進行手機驗證，請至校園入口網站完成驗證',
 			'nav.home' => '首頁',
 			'nav.courseTable' => '課表',
@@ -2544,6 +2543,7 @@ extension on Translations {
 			'iSchoolPlus.network.openGuide' => '查看VPN連線說明',
 			'iSchoolPlus.network.openGuideFailed' => '無法開啟VPN連線說明，請稍後再試。',
 			'profile.dataDisclaimer' => '僅供參考，非正式文件',
+			'profile.passwordExpiry.expired' => '您的密碼已經過期，請盡速更改',
 			'profile.passwordExpiry.warning' => ({required num days}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(days, one: '密碼將在1天後過期', other: '密碼將在${days}天後過期', ), 
 			'profile.passwordExpiry.action' => '更改',
 			'profile.sections.accountSettings' => '帳號設定',

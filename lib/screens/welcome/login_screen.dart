@@ -46,7 +46,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ref.read(loginExceptionProvider.notifier).set(null);
     });
     final message = switch (exception.failure) {
-      .passwordExpired => t.login.errors.passwordExpired,
       .credentialsMissing ||
       .wrongCredentials ||
       .unknown => t.errors.credentialsInvalid,
@@ -163,8 +162,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           case .accountLocked:
             _setError(t.login.errors.accountLocked);
           case .passwordExpired:
-            _setError(t.login.errors.passwordExpired);
             _passwordController.clear();
+            _setLoading(false);
             context.push(AppRoutes.changePassword, extra: username);
           case .mobileVerificationRequired:
             _setError(t.login.errors.mobileVerificationRequired);

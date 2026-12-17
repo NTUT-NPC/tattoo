@@ -87,8 +87,9 @@ final loginExceptionProvider =
       LoginExceptionNotifier.new,
     );
 
-final startupPortalLoginProvider = Provider<Future<void>>(
-  (ref) => Future.value(),
+/// Whether the startup Portal login detected an expired password.
+final startupPortalLoginProvider = Provider<Future<bool>>(
+  (ref) => Future.value(false),
 );
 
 /// Provides the [AuthRepository] instance.
@@ -264,8 +265,10 @@ class AuthRepository {
       ).timeout(_restoreLoginTimeout);
       return (user: user, hadStoredLogin: true);
     } on LoginException catch (exception) {
-      await _clearCredentials();
-      _onSessionDestroyed(exception);
+      if (exception.failure != .passwordExpired) {
+        await _clearCredentials();
+        _onSessionDestroyed(exception);
+      }
       return (user: null, hadStoredLogin: true);
     } catch (error) {
       // Everything else is treated as transient — a network failure, a stalled
@@ -433,22 +436,45 @@ class AuthRepository {
     }
   }
 
-  Future<void> refreshPortalSession() async {
-    await _reauthenticate().timeout(const Duration(seconds: 10));
+  /// Prewarms the Portal session and reports whether to show the expiry notice.
+  Future<bool> refreshPortalSession() async {
+    final userBeforeLogin = await getLocalUser();
+    final credentials = await getStoredCredentials();
+    try {
+      await _reauthenticate(
+        propagatePasswordExpiry: true,
+      ).timeout(const Duration(seconds: 10));
+      return false;
+    } on LoginException catch (e) {
+      if (e.failure != .passwordExpired) rethrow;
+      // The credentials or local user row can change while login is in flight.
+      return userBeforeLogin != null &&
+          userBeforeLogin.studentId ==
+              (credentials?.username ?? (_isDemo ? demoUsername : null)) &&
+          await getStoredCredentials() == credentials &&
+          (await getLocalUser())?.id == userBeforeLogin.id;
+    }
   }
 
   /// Re-authenticates using stored credentials, coalescing concurrent calls.
   ///
-  /// Returns the [UserDto] from the login response. Concurrent callers
-  /// receive the same result.
+  /// An expired password still establishes the Portal session used for SSO.
+  /// Pass [propagatePasswordExpiry] to receive the [LoginException] in that case.
   ///
   /// Throws [_AuthFailedException] if credentials are missing or rejected
   /// (session is already destroyed). Rethrows [DioException] on network
   /// failure.
-  Future<UserDto> _reauthenticate() =>
-      _reauthenticateInFlight ??= _performReauthentication().whenComplete(() {
-        _reauthenticateInFlight = null;
-      });
+  Future<void> _reauthenticate({bool propagatePasswordExpiry = false}) async {
+    final login = _reauthenticateInFlight ??= _performReauthentication()
+        .whenComplete(() {
+          _reauthenticateInFlight = null;
+        });
+    try {
+      await login;
+    } on LoginException catch (e) {
+      if (propagatePasswordExpiry || e.failure != .passwordExpired) rethrow;
+    }
+  }
 
   Future<UserDto> _performReauthentication() async {
     try {
@@ -497,6 +523,11 @@ class AuthRepository {
       }
       return userDto;
     } on LoginException catch (e) {
+      if (e.failure == .passwordExpired) {
+        _ssoCache.clear();
+        _ssoInFlight.clear();
+        rethrow;
+      }
       await _clearCredentials();
       _onSessionDestroyed(e);
       throw const _AuthFailedException();

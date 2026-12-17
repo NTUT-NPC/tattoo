@@ -189,8 +189,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (ref.read(_passwordWarningShownProvider)) return;
     final auth = ref.read(authRepositoryProvider);
     try {
-      await ref.read(startupPortalLoginProvider);
-      if (!mounted || !ref.read(sessionProvider)) return;
+      final passwordExpired = await ref.read(startupPortalLoginProvider);
+      if (!mounted || !ref.read(sessionProvider) || passwordExpired) return;
 
       final user = await auth.getLocalUser();
       if (!mounted ||
