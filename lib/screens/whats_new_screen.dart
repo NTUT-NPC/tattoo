@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tattoo/components/feature_card.dart';
 import 'package:tattoo/components/notices.dart';
+import 'package:tattoo/components/option_entry_tile.dart';
 import 'package:tattoo/i18n/strings.g.dart';
 import 'package:tattoo/services/update_service.dart';
 import 'package:tattoo/shells/showcase_shell.dart';
 import 'package:tattoo/utils/auto_spacing.dart';
+import 'package:tattoo/utils/launch_url.dart';
 
 class WhatsNewScreen extends StatefulWidget {
   const WhatsNewScreen({super.key});
@@ -47,14 +49,33 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
     );
 
     final body = Column(
-      spacing: 8,
+      spacing: 24,
+      crossAxisAlignment: .center,
       children: [
-        for (final feature in currentWhatsNewFeatures())
-          FeatureCard(
-            icon: feature.icon,
-            title: feature.title.spaced,
-            description: feature.description.spaced,
+        Column(
+          spacing: 8,
+          children: [
+            for (final feature in currentWhatsNewFeatures())
+              FeatureCard(
+                icon: feature.icon,
+                title: feature.title.spaced,
+                description: feature.description.spaced,
+              ),
+          ],
+        ),
+
+        OptionEntryTile.svg(
+          svgIconAsset: 'assets/github_logo.svg',
+          title: '在GitHub上檢視更多'.spaced,
+          description: '如果你有GitHub帳號，歡迎幫我們按星星，可以加速開發。'.spaced,
+          actionIcon: .exitToApp,
+          onTap: () => launchUrl(
+            .parse(
+              'https://github.com/NTUT-NPC/tattoo/releases#release-v2.2.1',
+            ),
           ),
+        ),
+        
       ],
     );
 
