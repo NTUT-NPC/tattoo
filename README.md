@@ -96,17 +96,14 @@ flutter build ipa --flavor production
 
 PR previews and daily releases always build `staging`; the production release workflow always builds `production`.
 
-## Campus map links
+## Deep Links
 
-Select an indoor space and use **Share map space**. Tattoo (`staging`) shares
-`https://tattoo.ntut.app/campus-map`; TAT (`production`) shares
-`https://tat.ntut.app/campus-map`. The link opens the selected space after sign-in.
-In a browser, staging redirects to `https://ntut.app/beta` and production
-redirects to `https://ntut.app/`.
+Tattoo supports Android App Links and iOS Universal Links using flavor-specific HTTPS hosts:
 
-The Android and iOS association files deploy with the
-[`tat-deeplink-hosting`](https://github.com/NTUT-NPC/tat-deeplink-hosting) Worker.
-Both iOS App IDs and signing profiles must support **Associated Domains**.
+| Flavor | Link host | Browser landing page | Download fallback |
+| --- | --- | --- | --- |
+| `staging` | `tattoo.ntut.app` | `https://ntut.app/open/tattoo` | `https://ntut.app/beta` |
+| `production` | `tat.ntut.app` | `https://ntut.app/open/tat` | `https://ntut.app/` |
 
 ## Campus Wi-Fi
 
