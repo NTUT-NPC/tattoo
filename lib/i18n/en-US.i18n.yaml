@@ -1,26 +1,20 @@
 newFeatures:
   campusWifi:
     title: Auto-connect to campus Wi-Fi
-    iosDescription: Automatically join the NTUT-802.1X campus Wi-Fi with your 
-      portal account, no manual setup needed.
-    androidDescription: Fixed issues connecting to the NTUT-802.1X campus Wi-Fi,
-      so you can now connect reliably.
+    iosDescription: Automatically join the NTUT-802.1X campus Wi-Fi with your portal account, no manual setup needed.
+    androidDescription: Fixed issues connecting to the NTUT-802.1X campus Wi-Fi, so you can now connect reliably.
   androidWidget:
     title: Home screen widget
-    description: Add your latest timetable to your home screen for easy access 
-      anytime.
+    description: Add your latest timetable to your home screen for easy access anytime.
   campusMap:
     title: Campus map
-    description: View campus buildings and floor plans, and search for 
-      classrooms or teachers by name.
+    description: View campus buildings and floor plans, and search for classrooms or teachers by name.
   materialDownload:
     title: Course material downloads
-    description: Browse and download iSchool course materials from the course 
-      details.
+    description: Browse and download iSchool course materials from the course details.
   ntutSu:
     title: Student Union
-    description: Find links to student rights resources and get help from the 
-      Student Union with everyday campus issues.
+    description: Find links to student rights resources and get help from the Student Union with everyday campus issues.
 
 whatsNew:
   title: What's New
@@ -49,16 +43,9 @@ campusMap:
   close: Close
   facility:
     periodProducts: Period products
-    periodProductsNotice(rich): A range of period products is available to 
-      anyone who needs them urgently during their period or does not have any on
-      hand. No name registration is required. Please refer to the 
-      ${announcement(NTUT official announcement)}.
+    periodProductsNotice(rich): A range of period products is available to anyone who needs them urgently during their period or does not have any on hand. No name registration is required. Please refer to the ${announcement(NTUT official announcement)}.
     aed: AED
-    aedNotice(rich): Keep doing chest compressions and ask someone to call 119. 
-      Follow the AED instructions and remember “Open, Apply, Plug in, Shock.” 
-      Make sure no one is touching the person during a shock. Resume 
-      compressions immediately after and continue until help arrives. Locations 
-      are subject to the ${announcement(NTUT official announcement)}.
+    aedNotice(rich): Keep doing chest compressions and ask someone to call 119. Follow the AED instructions and remember “Open, Apply, Plug in, Shock.” Make sure no one is touching the person during a shock. Resume compressions immediately after and continue until help arrives. Locations are subject to the ${announcement(NTUT official announcement)}.
     aedPinGroup: $building · $count AEDs
     floorOnly: Map shows the floor only
     buildingOnly: Map shows the building only
@@ -141,8 +128,7 @@ preferences:
     openSettings: Open System Settings
     changeFailed: Unable to change the language. Please try again later.
     openFailed: Unable to open system language settings. Please try again later.
-  managed: This setting is managed by the system and cannot be changed right 
-    now.
+  managed: This setting is managed by the system and cannot be changed right now.
   loadFailed: Unable to load preferences
   saveFailed: Unable to save preferences. Please try again later.
 general:
@@ -168,46 +154,36 @@ errors:
   asyncError: An async error occurred
   sessionExpired: Session expired. Please sign in again.
   credentialsInvalid: Credentials are no longer valid. Please sign in again.
-  connectionFailed: Cannot connect to the server. Please check your network 
-    connection.
+  connectionFailed: Cannot connect to the server. Please check your network connection.
 intro:
   features:
     courseTable:
       title: Courses
-      description: Quickly view your course schedule and switch between 
-        semesters.
+      description: Quickly view your course schedule and switch between semesters.
     scores:
       title: Scores
-      description: Check your grades and credits with integrated historical 
-        records.
+      description: Check your grades and credits with integrated historical records.
     campusLife:
       title: Campus Life
-      description: Access campus life information, with more features coming 
-        soon.
-  developedBy: Developed by NTUT NPC Club\nAll information is for reference 
-    only. Please refer to the official university system.
+      description: Access campus life information, with more features coming soon.
+  developedBy: Developed by NTUT NPC Club\nAll information is for reference only. Please refer to the official university system.
   continue: Continue
 login:
   welcomeLine1: Welcome to
   welcomeLine2: Campus Life
-  instruction(rich): Sign in with your ${portalLink(NTUT Portal)} account 
-    credentials.
+  instruction(rich): Sign in with your ${portalLink(NTUT Portal)} account credentials.
   studentId: Student ID
   password: Password
   loginButton: Sign In
-  privacyNotice(rich): Your credentials are stored securely on your device\nBy 
-    signing in, you agree to our ${privacyPolicy(Privacy Policy)}.
+  privacyNotice(rich): Your credentials are stored securely on your device\nBy signing in, you agree to our ${privacyPolicy(Privacy Policy)}.
   errors:
     emptyFields: Please enter your student ID and password
     useStudentId: Please use your student ID to sign in, not an email address
     loginFailed: Login failed. Please verify your credentials.
     wrongCredentials: Incorrect student ID or password.
-    accountLocked: Account locked due to too many failed attempts. Please try 
-      again later.
-    passwordExpired: Your password has expired. Please change it on the NTUT 
-      portal.
-    mobileVerificationRequired: Mobile phone verification is required. Please 
-      complete it on the NTUT portal.
+    accountLocked: Account locked due to too many failed attempts. Please try again later.
+    passwordExpired: Your password has expired. Please change it on the NTUT portal.
+    mobileVerificationRequired: Mobile phone verification is required. Please complete it on the NTUT portal.
 nav:
   home: Home
   courseTable: Courses
@@ -217,8 +193,7 @@ nav:
   profile: Me
   vote: Vote Login
 portal:
-  sourceNotice: This feature is still under development and may change 
-    significantly.
+  sourceNotice: This feature is still under development and may change significantly.
   openPortal: Open Campus Portal
   empty: No information systems are currently available.
   favorites: My Favorites
@@ -293,24 +268,19 @@ courseTable:
       name: Name
       empty: No classmates are listed for this course
       loadFailed: Unable to load the course roster.
-      networkSnackbar: Attempting to update the course roster. This feature 
-        requires connecting to the NTUT network.
-      updateFailed: Unable to update the course roster. Previously cached data 
-        is still shown.
+      networkSnackbar: Attempting to update the course roster. This feature requires connecting to the NTUT network.
+      updateFailed: Unable to update the course roster. Previously cached data is still shown.
       updateSuccess: Course roster updated.
       backToRoster: Back to Course Roster
     materials:
       refresh: Refresh
       empty: No course materials available
       loadFailed: Unable to load course materials.
-      networkSnackbar: Trying to update course materials. This feature requires 
-        the campus network.
-      updateFailed: Unable to update course materials. This feature requires the
-        campus network.
+      networkSnackbar: Trying to update course materials. This feature requires the campus network.
+      updateFailed: Unable to update course materials. This feature requires the campus network.
       updateSuccess: Course materials updated.
       backToMaterials: Back to course materials
-      streamUnavailable: Course recordings cannot be downloaded due to system 
-        limitations.
+      streamUnavailable: Course recordings cannot be downloaded due to system limitations.
       download: Download
       downloading: Downloading…
       saving: Choose a save location…
@@ -318,8 +288,7 @@ courseTable:
       saved:
         ios: Saved to the Files app.
         other: Course material saved.
-      downloadFailed: Unable to download or save this material. This feature 
-        requires the campus network.
+      downloadFailed: Unable to download or save this material. This feature requires the campus network.
       unnamed: Untitled material
   summary:
     credits(plural, param=count):
@@ -372,14 +341,11 @@ iSchoolPlus:
   network:
     loadingNetworkHint: I-School Plus requires the NTUT network.
     title: Unable to connect to I-School Plus
-    description: I-School Plus is restricted by NTUT security policy. Connect 
-      through campus Wi-Fi or VPN, then try this feature again.
-    stillTrying: The connection attempt is still running. Retry will be 
-      available when it finishes.
+    description: I-School Plus is restricted by NTUT security policy. Connect through campus Wi-Fi or VPN, then try this feature again.
+    stillTrying: The connection attempt is still running. Retry will be available when it finishes.
     learnMore: Learn More
     openGuide: View VPN Instructions
-    openGuideFailed: Unable to open the VPN instructions. Please try again 
-      later.
+    openGuideFailed: Unable to open the VPN instructions. Please try again later.
 profile:
   dataDisclaimer: Reference only. Not official.
   passwordExpiry:
@@ -418,13 +384,13 @@ profile:
     barClosed: The bar has closed down
     goAction: Go to the bar and ${action}
     actions:
-    - order 0 beers
-    - order 999999999 beers
-    - order 1 lizard
-    - order -1 beer
-    - order 1 asdfghjkl
-    - order 1 bowl of fried rice
-    - get kicked out by the staff
+      - order 0 beers
+      - order 999999999 beers
+      - order 1 lizard
+      - order -1 beer
+      - order 1 asdfghjkl
+      - order 1 bowl of fried rice
+      - get kicked out by the staff
     clearCache: Clear Cache
     clearCookies: Clear Cookies
     clearPreferences: Clear Preferences
@@ -447,10 +413,8 @@ scanner:
   processing: Processing…
   loggingIn: Logging in…
   permissionDenied: Camera permission required to scan QR codes
-  permissionDeniedDescription: Please enable camera access in your device 
-    settings and try again.
-  cameraError: Unable to start the camera. Please check your hardware or try 
-    again later.
+  permissionDeniedDescription: Please enable camera access in your device settings and try again.
+  cameraError: Unable to start the camera. Please check your hardware or try again later.
   errors(map):
     '201': Mobile login required
     '202': Error occurred. Please go to "Home" and click "Outside school login"
@@ -469,11 +433,9 @@ scanner:
     button: Got it
   invalidUrl: Invalid URL
 ntutWifi:
-  permissionRequired: Wi-Fi control permission was denied. Allow TAT to control 
-    Wi-Fi in settings, then return and try again.
+  permissionRequired: Wi-Fi control permission was denied. Allow TAT to control Wi-Fi in settings, then return and try again.
   connectTitle: Connect to campus WiFi
-  description: Follow the manual connection guide below, or use the button at 
-    the bottom to set up NTUT-802.1X automatically.
+  description: Follow the manual connection guide below, or use the button at the bottom to set up NTUT-802.1X automatically.
   addConfiguration: Enable auto-join
   removeConfiguration: Remove auto-join configuration
   manualGuide:
@@ -483,21 +445,16 @@ ntutWifi:
     openIos: Go to Settings → Wi-Fi and select NTUT-802.1X.
     enterAccount: 2. Enter your portal credentials
     connect: 3. Confirm and connect
-    configureAndroid: Choose PEAP, GTC and system certificates. Set the domain 
-      to ntut.edu.tw, then connect.
-    configureOlderAndroid: Use PEAP, GTC, system certificates and the domain 
-      ntut.edu.tw. Field names may vary by version.
+    configureAndroid: Choose PEAP, GTC and system certificates. Set the domain to ntut.edu.tw, then connect.
+    configureOlderAndroid: Use PEAP, GTC, system certificates and the domain ntut.edu.tw. Field names may vary by version.
     copyIdentity: Copy username
     copyPassword: Copy password
     removeManually: To remove this network, forget it in system Wi-Fi settings.
-    trustIos: Tap Join. If prompted about a certificate, verify that it belongs 
-      to the campus server at ntut.edu.tw before trusting it.
+    trustIos: Tap Join. If prompted about a certificate, verify that it belongs to the campus server at ntut.edu.tw before trusting it.
   title: NTUT-802.1X
-  entryDescription: Automatically add NTUT-802.1X with your saved portal 
-    credentials
+  entryDescription: Automatically add NTUT-802.1X with your saved portal credentials
   intro: Add NTUT-802.1X with your saved portal credentials.
-  accountHint: Use your student or staff ID directly. Do not append 
-    @ntut.edu.tw.
+  accountHint: Use your student or staff ID directly. Do not append @ntut.edu.tw.
   androidVersion: Android API ${sdkInt}
   unsupportedPlatform: Automatic Wi-Fi setup is unavailable on this device.
   notLoggedIn: Sign in to use your portal credentials.
@@ -506,36 +463,24 @@ ntutWifi:
   copyFailed: Copy failed
   openSettingsFailed: Unable to open Wi-Fi settings
   openPanelFailed: Unable to open the Wi-Fi quick panel
-  systemCertificatesHint: Uses system certificates, domain ntut.edu.tw, and 
-    PEAP/GTC.
+  systemCertificatesHint: Uses system certificates, domain ntut.edu.tw, and PEAP/GTC.
   automaticProvisionUnavailable: Use the manual settings below.
-  compatModeSavedHint: Saved to system Wi-Fi. Update it here if your password 
-    changes.
-  compatUpdateRequired: Your password changed. Update the saved Wi-Fi 
-    configuration.
+  compatModeSavedHint: Saved to system Wi-Fi. Update it here if your password changes.
+  compatUpdateRequired: Your password changed. Update the saved Wi-Fi configuration.
   suggestionFallbackRequired: Automatic update failed. Use compatible mode.
   legacyManualOnly: Android 9 and earlier require manual setup.
   removal:
     button: Remove NTUT-802.1X configuration
     title: Remove NTUT-802.1X?
     confirmation:
-      android10: Remove TAT's network suggestions and stop automatic updates? 
-        This may disconnect Wi-Fi. Manually saved networks must be forgotten in 
-        Wi-Fi settings.
-      android: Remove TAT's network suggestions and stop automatic updates? This
-        may disconnect Wi-Fi. Compatibility-mode or manually saved networks must
-        be forgotten in Wi-Fi settings.
-      ios: Request removal of TAT's configuration and stop automatic updates? 
-        This may disconnect Wi-Fi. Configurations added elsewhere remain 
-        unchanged.
+      android10: Remove TAT's network suggestions and stop automatic updates? This may disconnect Wi-Fi. Manually saved networks must be forgotten in Wi-Fi settings.
+      android: Remove TAT's network suggestions and stop automatic updates? This may disconnect Wi-Fi. Compatibility-mode or manually saved networks must be forgotten in Wi-Fi settings.
+      ios: Request removal of TAT's configuration and stop automatic updates? This may disconnect Wi-Fi. Configurations added elsewhere remain unchanged.
     confirm: Remove configuration
     removing: Removing configuration…
-    removed: TAT's suggestions were removed and automatic updates are off. 
-      Forget manually saved networks in Wi-Fi settings.
-    requested: Removal requested and automatic updates are off. Check Settings >
-      Wi-Fi to confirm.
-    manualRequired: Automatic updates are off. Forget the saved network in Wi-Fi
-      settings.
+    removed: TAT's suggestions were removed and automatic updates are off. Forget manually saved networks in Wi-Fi settings.
+    requested: Removal requested and automatic updates are off. Check Settings > Wi-Fi to confirm.
+    manualRequired: Automatic updates are off. Forget the saved network in Wi-Fi settings.
     unsupported: Forget the network manually in Wi-Fi settings.
     failed: Removal failed. Try again or forget the network in Wi-Fi settings.
     snackbar:
@@ -545,20 +490,16 @@ ntutWifi:
       unsupported: Manual removal required
       failed: Removal failed
   ios:
-    intro: Join NTUT-802.1X with your saved portal credentials and approve the 
-      system prompt.
+    intro: Join NTUT-802.1X with your saved portal credentials and approve the system prompt.
     connect: Connect to NTUT-802.1X
     certificatesHint: Uses PEAP and system-trusted certificates for ntut.edu.tw.
     deviceRequired: Automatic setup requires a physical iPhone or iPad.
-    configured: Configuration saved. Check Settings > Wi-Fi for connection 
-      status.
+    configured: Configuration saved. Check Settings > Wi-Fi for connection status.
     cancelled: Request cancelled.
-    alreadyAssociated: Already connected. Check the saved credentials in 
-      Settings > Wi-Fi.
+    alreadyAssociated: Already connected. Check the saved credentials in Settings > Wi-Fi.
     updateRequired: Your credentials changed. Connect again to update them.
     openSettings: 1. Open Settings > Wi-Fi.
-    enterCredentials: 3. Enter your credentials. Only trust the campus server's 
-      certificate.
+    enterCredentials: 3. Enter your credentials. Only trust the campus server's certificate.
   sections:
     quickActions: Quick Actions
     recommendedSettings: Recommended Settings
@@ -586,8 +527,7 @@ ntutWifi:
   fallbackSteps:
     openSettings: 1. Open Wi-Fi settings or the Wi-Fi quick panel.
     selectNetwork: 2. Choose or add NTUT-802.1X.
-    useDisplayedValues: 3. Fill in the SSID, PEAP, GTC, identity, password, and 
-      domain shown below.
+    useDisplayedValues: 3. Fill in the SSID, PEAP, GTC, identity, password, and domain shown below.
   provisioning:
     success: NTUT-802.1X added.
     successPendingWifi: Network added. Turn on Wi-Fi to connect.
@@ -597,23 +537,19 @@ ntutWifi:
     unsupportedPlatform: Automatic setup is unavailable.
     failed: Setup failed. Try manual setup.
     compatSuccess: Wi-Fi configuration saved.
-    compatAlreadyExists: Network already saved. Check its password in Wi-Fi 
-      settings.
+    compatAlreadyExists: Network already saved. Check its password in Wi-Fi settings.
     compatCancelled: Update cancelled.
     compatFailed: Update failed. Try manual setup.
   compatPrompt:
     title: Update NTUT-802.1X
     updateNow: Update now
     later: Wait
-    credentialChanged: Your portal credentials changed. Update the previously 
-      saved NTUT-802.1X system Wi-Fi configuration.
-    suggestionFallbackRequired: Automatic NTUT-802.1X refresh failed. Do you 
-      want to switch to compat mode and update it now?
+    credentialChanged: Your portal credentials changed. Update the previously saved NTUT-802.1X system Wi-Fi configuration.
+    suggestionFallbackRequired: Automatic NTUT-802.1X refresh failed. Do you want to switch to compat mode and update it now?
 kioskLogin:
   qrCode: login QR code
   refresh: Regenerate
-  notice: Use the iPad at the voting venue to scan this QR code.\nTo protect 
-    your privacy, do not share this QR code with anyone.
+  notice: Use the iPad at the voting venue to scan this QR code.\nTo protect your privacy, do not share this QR code with anyone.
   loadFailed: Unable to generate the login code. Please try again later.
   invalidSsoUrl: The login URL is invalid. Unable to generate the login code.
 enrollmentStatus:
@@ -622,9 +558,7 @@ enrollmentStatus:
   droppedOut: Dropped Out
   graduated: Graduated
 about:
-  description: Project Tattoo (TAT) is an unofficial campus life assistant for 
-    National Taipei University of Technology (NTUT). Our goal is to provide a 
-    better student experience through a modern and user-friendly interface.
+  description: Project Tattoo (TAT) is an unofficial campus life assistant for National Taipei University of Technology (NTUT). Our goal is to provide a better student experience through a modern and user-friendly interface.
   developers: Developers
   helpTranslate: Help us translate TAT!
   viewSource: View source code and contributions
@@ -633,8 +567,7 @@ about:
   privacyPolicyUrl: https://github.com/NTUT-NPC/tattoo/blob/main/PRIVACY.md
   viewPrivacyPolicy: View our privacy policy
   openSourceLicenses: Open Source Licenses
-  viewOpenSourceLicenses: TAT's implementation is made possible by the open 
-    source community
+  viewOpenSourceLicenses: TAT's implementation is made possible by the open source community
   copyright: © 2025 NTUT Programming Club\nLicensed under the GNU GPL v3.0
 forceUpdate:
   title: Update Available
@@ -665,26 +598,19 @@ changePassword:
   submit: Change Password
   success: Password changed successfully
   signInWithNewPassword: Password changed. Sign in with your new password.
-  passwordRequirement: Passwords must be 8 to 14 characters and include 
-    uppercase and lowercase letters, a number, and a symbol. They must not 
-    contain your account ID or match any of your previous three passwords.
-  afterChangeNotice: After changing your password, promptly sign in again on 
-    your other devices and update saved passwords in Wi-Fi, email clients, and 
-    other apps. Repeated automatic retries may lock your account.
+  passwordRequirement: Passwords must be 8 to 14 characters and include uppercase and lowercase letters, a number, and a symbol. They must not contain your account ID or match any of your previous three passwords.
+  afterChangeNotice: After changing your password, promptly sign in again on your other devices and update saved passwords in Wi-Fi, email clients, and other apps. Repeated automatic retries may lock your account.
   errors:
     emptyFields: Please fill in all fields
     mismatch: New passwords do not match
     failed: "Password change failed: ${error}"
     invalidLength: Password length must be between 8 and 14 characters
-    invalidComplexity: Password must contain uppercase, lowercase, numbers, and 
-      symbols
+    invalidComplexity: Password must contain uppercase, lowercase, numbers, and symbols
     sameAsUsername: Password cannot be the same as your student ID
     server:
       authFailed: Current password is incorrect
       minAge: Password cannot be changed more than once per day
-      historyRepeat: Password cannot be the same as any of the last 3 passwords 
-        used
+      historyRepeat: Password cannot be the same as any of the last 3 passwords used
       sameAsUsername: Password cannot be the same as your student ID
       length: Password length must be between 8 and 14 characters
-      complexity: Password must contain uppercase, lowercase, numbers, and 
-        symbols
+      complexity: Password must contain uppercase, lowercase, numbers, and symbols

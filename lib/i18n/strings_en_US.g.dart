@@ -497,7 +497,7 @@ class _Translations$ntutWifi$en_US extends Translations$ntutWifi$zh_TW {
 	@override String get automaticProvisionUnavailable => 'Use the manual settings below.';
 	@override String get compatModeSavedHint => 'Saved to system Wi-Fi. Update it here if your password changes.';
 	@override String get compatUpdateRequired => 'Your password changed. Update the saved Wi-Fi configuration.';
-	@override String get suggestionFallbackRequired => 'Automatic update failed. Use compatibility mode.';
+	@override String get suggestionFallbackRequired => 'Automatic update failed. Use compatible mode.';
 	@override String get legacyManualOnly => 'Android 9 and earlier require manual setup.';
 	@override late final _Translations$ntutWifi$removal$en_US removal = _Translations$ntutWifi$removal$en_US._(_root);
 	@override late final _Translations$ntutWifi$ios$en_US ios = _Translations$ntutWifi$ios$en_US._(_root);
@@ -1078,7 +1078,7 @@ class _Translations$ntutWifi$sections$en_US extends Translations$ntutWifi$sectio
 	// Translations
 	@override String get quickActions => 'Quick Actions';
 	@override String get recommendedSettings => 'Recommended Settings';
-	@override String get fallback => 'Manual Fallback';
+	@override String get fallback => 'Manual Settings';
 }
 
 // Path: ntutWifi.actions
@@ -1090,8 +1090,8 @@ class _Translations$ntutWifi$actions$en_US extends Translations$ntutWifi$actions
 	// Translations
 	@override String get autoProvision => 'Add NTUT-802.1X Automatically';
 	@override String get autoProvisioning => 'Adding NTUT-802.1X…';
-	@override String get retryCompatProvision => 'Retry with Compat Mode';
-	@override String get updateCompatProvision => 'Update with Compat Mode';
+	@override String get retryCompatProvision => 'Retry with Compatible Mode';
+	@override String get updateCompatProvision => 'Update with Compatible Mode';
 	@override String get openWifiSettings => 'Open Wi-Fi Settings';
 	@override String get openWifiPanel => 'Open Wi-Fi Panel';
 	@override String get openWifiPermissionSettings => 'Open permission settings';
@@ -1166,7 +1166,7 @@ class _Translations$ntutWifi$compatPrompt$en_US extends Translations$ntutWifi$co
 	// Translations
 	@override String get title => 'Update NTUT-802.1X';
 	@override String get updateNow => 'Update now';
-	@override String get later => 'Later';
+	@override String get later => 'Wait';
 	@override String get credentialChanged => 'Your portal credentials changed. Update the previously saved NTUT-802.1X system Wi-Fi configuration.';
 	@override String get suggestionFallbackRequired => 'Automatic NTUT-802.1X refresh failed. Do you want to switch to compat mode and update it now?';
 }
@@ -1264,11 +1264,11 @@ class _Translations$courseTable$detail$roster$en_US extends Translations$courseT
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get studentId => 'Student ID';
+	@override String get studentId => 'Student ID number';
 	@override String get name => 'Name';
 	@override String get empty => 'No classmates are listed for this course';
 	@override String get loadFailed => 'Unable to load the course roster.';
-	@override String get networkSnackbar => 'Attempting to update the course roster. This feature requires the NTUT network.';
+	@override String get networkSnackbar => 'Attempting to update the course roster. This feature requires connecting to the NTUT network.';
 	@override String get updateFailed => 'Unable to update the course roster. Previously cached data is still shown.';
 	@override String get updateSuccess => 'Course roster updated.';
 	@override String get backToRoster => 'Back to Course Roster';
@@ -1594,11 +1594,11 @@ extension on TranslationsEnUs {
 			'courseTable.detail.tabs.materials' => 'Materials',
 			'courseTable.detail.tabs.roster' => 'Course Roster',
 			'courseTable.detail.tabs.syllabus' => 'Syllabus',
-			'courseTable.detail.roster.studentId' => 'Student ID',
+			'courseTable.detail.roster.studentId' => 'Student ID number',
 			'courseTable.detail.roster.name' => 'Name',
 			'courseTable.detail.roster.empty' => 'No classmates are listed for this course',
 			'courseTable.detail.roster.loadFailed' => 'Unable to load the course roster.',
-			'courseTable.detail.roster.networkSnackbar' => 'Attempting to update the course roster. This feature requires the NTUT network.',
+			'courseTable.detail.roster.networkSnackbar' => 'Attempting to update the course roster. This feature requires connecting to the NTUT network.',
 			'courseTable.detail.roster.updateFailed' => 'Unable to update the course roster. Previously cached data is still shown.',
 			'courseTable.detail.roster.updateSuccess' => 'Course roster updated.',
 			'courseTable.detail.roster.backToRoster' => 'Back to Course Roster',
@@ -1762,7 +1762,7 @@ extension on TranslationsEnUs {
 			'ntutWifi.automaticProvisionUnavailable' => 'Use the manual settings below.',
 			'ntutWifi.compatModeSavedHint' => 'Saved to system Wi-Fi. Update it here if your password changes.',
 			'ntutWifi.compatUpdateRequired' => 'Your password changed. Update the saved Wi-Fi configuration.',
-			'ntutWifi.suggestionFallbackRequired' => 'Automatic update failed. Use compatibility mode.',
+			'ntutWifi.suggestionFallbackRequired' => 'Automatic update failed. Use compatible mode.',
 			'ntutWifi.legacyManualOnly' => 'Android 9 and earlier require manual setup.',
 			'ntutWifi.removal.button' => 'Remove NTUT-802.1X configuration',
 			'ntutWifi.removal.title' => 'Remove NTUT-802.1X?',
@@ -1793,11 +1793,11 @@ extension on TranslationsEnUs {
 			'ntutWifi.ios.enterCredentials' => '3. Enter your credentials. Only trust the campus server\'s certificate.',
 			'ntutWifi.sections.quickActions' => 'Quick Actions',
 			'ntutWifi.sections.recommendedSettings' => 'Recommended Settings',
-			'ntutWifi.sections.fallback' => 'Manual Fallback',
+			'ntutWifi.sections.fallback' => 'Manual Settings',
 			'ntutWifi.actions.autoProvision' => 'Add NTUT-802.1X Automatically',
 			'ntutWifi.actions.autoProvisioning' => 'Adding NTUT-802.1X…',
-			'ntutWifi.actions.retryCompatProvision' => 'Retry with Compat Mode',
-			'ntutWifi.actions.updateCompatProvision' => 'Update with Compat Mode',
+			'ntutWifi.actions.retryCompatProvision' => 'Retry with Compatible Mode',
+			'ntutWifi.actions.updateCompatProvision' => 'Update with Compatible Mode',
 			'ntutWifi.actions.openWifiSettings' => 'Open Wi-Fi Settings',
 			'ntutWifi.actions.openWifiPanel' => 'Open Wi-Fi Panel',
 			'ntutWifi.actions.openWifiPermissionSettings' => 'Open permission settings',
@@ -1827,7 +1827,7 @@ extension on TranslationsEnUs {
 			'ntutWifi.provisioning.compatFailed' => 'Update failed. Try manual setup.',
 			'ntutWifi.compatPrompt.title' => 'Update NTUT-802.1X',
 			'ntutWifi.compatPrompt.updateNow' => 'Update now',
-			'ntutWifi.compatPrompt.later' => 'Later',
+			'ntutWifi.compatPrompt.later' => 'Wait',
 			'ntutWifi.compatPrompt.credentialChanged' => 'Your portal credentials changed. Update the previously saved NTUT-802.1X system Wi-Fi configuration.',
 			'ntutWifi.compatPrompt.suggestionFallbackRequired' => 'Automatic NTUT-802.1X refresh failed. Do you want to switch to compat mode and update it now?',
 			'kioskLogin.qrCode' => 'login QR code',
