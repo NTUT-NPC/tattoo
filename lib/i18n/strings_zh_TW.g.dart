@@ -76,11 +76,9 @@ class Translations$newFeatures$zh_TW {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
-	late final Translations$newFeatures$campusWifi$zh_TW campusWifi = Translations$newFeatures$campusWifi$zh_TW.internal(_root);
-	late final Translations$newFeatures$androidWidget$zh_TW androidWidget = Translations$newFeatures$androidWidget$zh_TW.internal(_root);
-	late final Translations$newFeatures$campusMap$zh_TW campusMap = Translations$newFeatures$campusMap$zh_TW.internal(_root);
-	late final Translations$newFeatures$materialDownload$zh_TW materialDownload = Translations$newFeatures$materialDownload$zh_TW.internal(_root);
-	late final Translations$newFeatures$ntutSu$zh_TW ntutSu = Translations$newFeatures$ntutSu$zh_TW.internal(_root);
+	late final Translations$newFeatures$courseInfoPanel$zh_TW courseInfoPanel = Translations$newFeatures$courseInfoPanel$zh_TW.internal(_root);
+	late final Translations$newFeatures$campusMapUpgrade$zh_TW campusMapUpgrade = Translations$newFeatures$campusMapUpgrade$zh_TW.internal(_root);
+	late final Translations$newFeatures$smootherAndMoreStable$zh_TW smootherAndMoreStable = Translations$newFeatures$smootherAndMoreStable$zh_TW.internal(_root);
 }
 
 // Path: whatsNew
@@ -975,82 +973,49 @@ class Translations$changePassword$zh_TW {
 	late final Translations$changePassword$errors$zh_TW errors = Translations$changePassword$errors$zh_TW.internal(_root);
 }
 
-// Path: newFeatures.campusWifi
-class Translations$newFeatures$campusWifi$zh_TW {
-	Translations$newFeatures$campusWifi$zh_TW.internal(this._root);
+// Path: newFeatures.courseInfoPanel
+class Translations$newFeatures$courseInfoPanel$zh_TW {
+	Translations$newFeatures$courseInfoPanel$zh_TW.internal(this._root);
 
 	final Translations _root; // ignore: unused_field
 
 	// Translations
 
-	/// zh-TW: '自動連接校園Wi-Fi'
-	String get title => '自動連接校園Wi-Fi';
+	/// zh-TW: '課程資訊面板'
+	String get title => '課程資訊面板';
 
-	/// zh-TW: '現在可使用入口帳密自動加入NTUT-802.1X校園Wi-Fi，不必再手動設定。'
-	String get iosDescription => '現在可使用入口帳密自動加入NTUT-802.1X校園Wi-Fi，不必再手動設定。';
-
-	/// zh-TW: '修正連接NTUT-802.1X校園Wi-Fi時發生的問題，現在可以順利連線。'
-	String get androidDescription => '修正連接NTUT-802.1X校園Wi-Fi時發生的問題，現在可以順利連線。';
+	/// zh-TW: '經過重新設計，現在資訊排列更加清楚直覺。支援點擊複製課程資訊，也能直接在校園地圖上查看上課教室的位置。'
+	String get description => '經過重新設計，現在資訊排列更加清楚直覺。支援點擊複製課程資訊，也能直接在校園地圖上查看上課教室的位置。';
 }
 
-// Path: newFeatures.androidWidget
-class Translations$newFeatures$androidWidget$zh_TW {
-	Translations$newFeatures$androidWidget$zh_TW.internal(this._root);
+// Path: newFeatures.campusMapUpgrade
+class Translations$newFeatures$campusMapUpgrade$zh_TW {
+	Translations$newFeatures$campusMapUpgrade$zh_TW.internal(this._root);
 
 	final Translations _root; // ignore: unused_field
 
 	// Translations
 
-	/// zh-TW: '桌面小工具'
-	String get title => '桌面小工具';
+	/// zh-TW: '校園地圖大升級'
+	String get title => '校園地圖大升級';
 
-	/// zh-TW: '可將最新課表新增到桌面上，方便隨時查看。'
-	String get description => '可將最新課表新增到桌面上，方便隨時查看。';
+	/// zh-TW: '現在可以透過校園地圖快速查找生理用品取用處、AED等重要校園設施，也能將地圖上選取的空間以連結分享給他人。此外，搜尋功能現在更加強大，可以直接搜尋建築簡稱，或是教室編號如「三教 201」。'
+	String get description => '現在可以透過校園地圖快速查找生理用品取用處、AED等重要校園設施，也能將地圖上選取的空間以連結分享給他人。此外，搜尋功能現在更加強大，可以直接搜尋建築簡稱，或是教室編號如「三教 201」。';
 }
 
-// Path: newFeatures.campusMap
-class Translations$newFeatures$campusMap$zh_TW {
-	Translations$newFeatures$campusMap$zh_TW.internal(this._root);
+// Path: newFeatures.smootherAndMoreStable
+class Translations$newFeatures$smootherAndMoreStable$zh_TW {
+	Translations$newFeatures$smootherAndMoreStable$zh_TW.internal(this._root);
 
 	final Translations _root; // ignore: unused_field
 
 	// Translations
 
-	/// zh-TW: '校園地圖'
-	String get title => '校園地圖';
+	/// zh-TW: '更流暢、更穩定'
+	String get title => '更流暢、更穩定';
 
-	/// zh-TW: '可查看校園建築物地圖與各樓層平面圖，並可搜尋教室位置或教師名字。'
-	String get description => '可查看校園建築物地圖與各樓層平面圖，並可搜尋教室位置或教師名字。';
-}
-
-// Path: newFeatures.materialDownload
-class Translations$newFeatures$materialDownload$zh_TW {
-	Translations$newFeatures$materialDownload$zh_TW.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// zh-TW: '課程教材下載'
-	String get title => '課程教材下載';
-
-	/// zh-TW: '在課程詳細資料內，現在可瀏覽並下載i學園上的課程教材。'
-	String get description => '在課程詳細資料內，現在可瀏覽並下載i學園上的課程教材。';
-}
-
-// Path: newFeatures.ntutSu
-class Translations$newFeatures$ntutSu$zh_TW {
-	Translations$newFeatures$ntutSu$zh_TW.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// zh-TW: '學生會專區'
-	String get title => '學生會專區';
-
-	/// zh-TW: '提供學生權益相關連結，與學生會一起陪你解決校園大小事。'
-	String get description => '提供學生權益相關連結，與學生會一起陪你解決校園大小事。';
+	/// zh-TW: '我們改善了多處的穩定性與流暢性。現在能正確顯示密碼到期天數，密碼過期時會提示修改密碼。'
+	String get description => '我們改善了多處的穩定性與流暢性。現在能正確顯示密碼到期天數，密碼過期時會提示修改密碼。';
 }
 
 // Path: whatsNew.viewOnGitHub
@@ -2196,17 +2161,12 @@ class Translations$courseTable$detail$materials$saved$zh_TW {
 extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
-			'newFeatures.campusWifi.title' => '自動連接校園Wi-Fi',
-			'newFeatures.campusWifi.iosDescription' => '現在可使用入口帳密自動加入NTUT-802.1X校園Wi-Fi，不必再手動設定。',
-			'newFeatures.campusWifi.androidDescription' => '修正連接NTUT-802.1X校園Wi-Fi時發生的問題，現在可以順利連線。',
-			'newFeatures.androidWidget.title' => '桌面小工具',
-			'newFeatures.androidWidget.description' => '可將最新課表新增到桌面上，方便隨時查看。',
-			'newFeatures.campusMap.title' => '校園地圖',
-			'newFeatures.campusMap.description' => '可查看校園建築物地圖與各樓層平面圖，並可搜尋教室位置或教師名字。',
-			'newFeatures.materialDownload.title' => '課程教材下載',
-			'newFeatures.materialDownload.description' => '在課程詳細資料內，現在可瀏覽並下載i學園上的課程教材。',
-			'newFeatures.ntutSu.title' => '學生會專區',
-			'newFeatures.ntutSu.description' => '提供學生權益相關連結，與學生會一起陪你解決校園大小事。',
+			'newFeatures.courseInfoPanel.title' => '課程資訊面板',
+			'newFeatures.courseInfoPanel.description' => '經過重新設計，現在資訊排列更加清楚直覺。支援點擊複製課程資訊，也能直接在校園地圖上查看上課教室的位置。',
+			'newFeatures.campusMapUpgrade.title' => '校園地圖大升級',
+			'newFeatures.campusMapUpgrade.description' => '現在可以透過校園地圖快速查找生理用品取用處、AED等重要校園設施，也能將地圖上選取的空間以連結分享給他人。此外，搜尋功能現在更加強大，可以直接搜尋建築簡稱，或是教室編號如「三教 201」。',
+			'newFeatures.smootherAndMoreStable.title' => '更流暢、更穩定',
+			'newFeatures.smootherAndMoreStable.description' => '我們改善了多處的穩定性與流暢性。現在能正確顯示密碼到期天數，密碼過期時會提示修改密碼。',
 			'whatsNew.title' => '新功能',
 			'whatsNew.announcement' => 'TAT有新功能',
 			'whatsNew.view' => '檢視',

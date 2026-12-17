@@ -1,20 +1,13 @@
 newFeatures:
-  campusWifi:
-    title: 自動連接校園Wi-Fi
-    iosDescription: 現在可使用入口帳密自動加入NTUT-802.1X校園Wi-Fi，不必再手動設定。
-    androidDescription: 修正連接NTUT-802.1X校園Wi-Fi時發生的問題，現在可以順利連線。
-  androidWidget:
-    title: 桌面小工具
-    description: 可將最新課表新增到桌面上，方便隨時查看。
-  campusMap:
-    title: 校園地圖
-    description: 可查看校園建築物地圖與各樓層平面圖，並可搜尋教室位置或教師名字。
-  materialDownload:
-    title: 課程教材下載
-    description: 在課程詳細資料內，現在可瀏覽並下載i學園上的課程教材。
-  ntutSu:
-    title: 學生會專區
-    description: 提供學生權益相關連結，與學生會一起陪你解決校園大小事。
+  courseInfoPanel:
+    title: 課程資訊面板
+    description: 經過重新設計，現在資訊排列更加清楚直覺。支援點擊複製課程資訊，也能直接在校園地圖上查看上課教室的位置。
+  campusMapUpgrade:
+    title: 校園地圖大升級
+    description: 現在可以透過校園地圖快速查找生理用品取用處、AED等重要校園設施，也能將地圖上選取的空間以連結分享給他人。此外，搜尋功能現在更加強大，可以直接搜尋建築簡稱，或是教室編號如「三教 201」。
+  smootherAndMoreStable:
+    title: 更流暢、更穩定
+    description: 我們改善了多處的穩定性與流暢性。現在能正確顯示密碼到期天數，密碼過期時會提示修改密碼。
 
 whatsNew:
   title: 新功能
