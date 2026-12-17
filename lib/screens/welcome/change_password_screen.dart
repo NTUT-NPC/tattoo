@@ -2,19 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tattoo/i18n/strings.g.dart';
+import 'package:tattoo/repositories/auth_repository.dart';
 import 'package:tattoo/repositories/preferences_repository.dart';
 import 'package:tattoo/router/app_router.dart';
 import 'package:tattoo/screens/welcome/change_password_providers.dart';
 
 class ChangePasswordScreen extends ConsumerStatefulWidget {
-  final bool isExpired;
-  final String? username;
+  final String? loginUsername;
 
   const ChangePasswordScreen({
     super.key,
-    required this.isExpired,
-    this.username,
-  }) : assert(!isExpired || (username != null && username != ''));
+    this.loginUsername,
+  });
 
   @override
   ConsumerState<ChangePasswordScreen> createState() =>
@@ -50,6 +49,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   }
 
   Future<void> _submit() async {
+    final wasSignedIn = ref.read(sessionProvider);
     final currentPassword = _currentPasswordController.text;
     final newPassword = _newPasswordController.text;
     final confirmPassword = _confirmPasswordController.text;
@@ -60,25 +60,34 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           currentPassword: currentPassword,
           newPassword: newPassword,
           confirmPassword: confirmPassword,
-          isExpired: widget.isExpired,
-          username: widget.username,
+          loginUsername: widget.loginUsername,
         );
 
-    if (success && mounted) {
-      if (widget.isExpired) {
-        // A pending widget destination is applied by the router's auth gate,
-        // which redirects away from this landing route while one is held.
-        final landingLocation = await resolveLandingLocation(
-          ref.read(preferencesRepositoryProvider),
-        );
-        if (mounted) context.go(landingLocation);
-      } else {
-        context.pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(t.changePassword.success)),
-        );
-      }
+    if (!success || !mounted) return;
+    final isSignedIn = ref.read(sessionProvider);
+    if (!wasSignedIn && isSignedIn) {
+      final landingLocation = await resolveLandingLocation(
+        ref.read(preferencesRepositoryProvider),
+      );
+      if (mounted) context.go(landingLocation);
+      return;
     }
+
+    final messenger = ScaffoldMessenger.of(context);
+    if (context.canPop()) {
+      context.pop();
+    } else if (!isSignedIn) {
+      context.go(AppRoutes.login);
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          isSignedIn
+              ? t.changePassword.success
+              : t.changePassword.signInWithNewPassword,
+        ),
+      ),
+    );
   }
 
   InputDecoration _inputDecoration(
@@ -119,14 +128,11 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final title = widget.isExpired
-        ? t.changePassword.titleExpired
-        : t.changePassword.title;
     final state = ref.watch(changePasswordProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: Text(t.changePassword.title),
         elevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: theme.textTheme.bodyLarge?.color,
@@ -149,73 +155,36 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (widget.isExpired)
-                              Container(
-                                margin: const EdgeInsets.only(bottom: 24),
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.errorContainer
-                                      .withAlpha(50),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: theme.colorScheme.error.withAlpha(
-                                      100,
-                                    ),
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.warning_amber_rounded,
-                                      color: theme.colorScheme.error,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        t.changePassword.expiredNotice,
-                                        style: TextStyle(
-                                          color: theme
-                                              .colorScheme
-                                              .onErrorContainer,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-
                             // Form fields
                             Column(
                               spacing: 16,
                               children: [
-                                if (!widget.isExpired)
-                                  TextField(
-                                    controller: _currentPasswordController,
-                                    focusNode: _currentPasswordFocusNode,
-                                    enabled: !state.isLoading,
-                                    obscureText: _obscureCurrent,
-                                    textInputAction: TextInputAction.next,
-                                    onSubmitted: (_) =>
-                                        _newPasswordFocusNode.requestFocus(),
-                                    onChanged: (_) => _clearErrors(),
-                                    decoration: _inputDecoration(
-                                      t.changePassword.currentPassword,
-                                      hasError: state.currentHasError,
-                                      suffixIcon: IconButton(
-                                        icon: Icon(
-                                          _obscureCurrent
-                                              ? Icons.visibility_off
-                                              : Icons.visibility,
-                                        ),
-                                        onPressed: () {
-                                          setState(() {
-                                            _obscureCurrent = !_obscureCurrent;
-                                          });
-                                        },
+                                TextField(
+                                  controller: _currentPasswordController,
+                                  focusNode: _currentPasswordFocusNode,
+                                  enabled: !state.isLoading,
+                                  obscureText: _obscureCurrent,
+                                  textInputAction: TextInputAction.next,
+                                  onSubmitted: (_) =>
+                                      _newPasswordFocusNode.requestFocus(),
+                                  onChanged: (_) => _clearErrors(),
+                                  decoration: _inputDecoration(
+                                    t.changePassword.currentPassword,
+                                    hasError: state.currentHasError,
+                                    suffixIcon: IconButton(
+                                      icon: Icon(
+                                        _obscureCurrent
+                                            ? Icons.visibility_off
+                                            : Icons.visibility,
                                       ),
+                                      onPressed: () {
+                                        setState(() {
+                                          _obscureCurrent = !_obscureCurrent;
+                                        });
+                                      },
                                     ),
                                   ),
+                                ),
                                 TextField(
                                   controller: _newPasswordController,
                                   focusNode: _newPasswordFocusNode,

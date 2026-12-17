@@ -202,17 +202,18 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.changePassword,
-        builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>?;
-          final isExpired = extra?['isExpired'] as bool? ?? false;
-          final username = extra?['username'] as String?;
-          return _framed(
-            ChangePasswordScreen(
-              isExpired: isExpired,
-              username: username,
-            ),
-          );
-        },
+        redirect: (context, state) =>
+            container.read(sessionProvider) || state.extra is String
+            ? null
+            : AppRoutes.login,
+        builder: (context, state) => _framed(
+          ChangePasswordScreen(
+            loginUsername: switch (state.extra) {
+              final String username => username,
+              _ => null,
+            },
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.about,

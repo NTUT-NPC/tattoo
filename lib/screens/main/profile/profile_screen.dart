@@ -113,12 +113,7 @@ class ProfileScreen extends ConsumerWidget {
         OptionEntryTile.icon(
           icon: Icons.password,
           title: t.profile.options.changePassword,
-          onTap: () => context.push(
-            AppRoutes.changePassword,
-            extra: {
-              'isExpired': false,
-            },
-          ),
+          onTap: () => context.push(AppRoutes.changePassword),
         ),
       if (ref.pref(PrefKey.showChangeAvatarButton))
         OptionEntryTile.icon(

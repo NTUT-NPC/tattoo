@@ -163,16 +163,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           case .accountLocked:
             _setError(t.login.errors.accountLocked);
           case .passwordExpired:
-            if (mounted) {
-              _setLoading(false);
-              context.push(
-                AppRoutes.changePassword,
-                extra: {
-                  'isExpired': true,
-                  'username': username,
-                },
-              );
-            }
+            _setError(t.login.errors.passwordExpired);
+            _passwordController.clear();
+            context.push(AppRoutes.changePassword, extra: username);
           case .mobileVerificationRequired:
             _setError(t.login.errors.mobileVerificationRequired);
           case _:
