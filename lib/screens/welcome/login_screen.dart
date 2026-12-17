@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tattoo/components/notices.dart';
+import 'package:tattoo/components/secure_screen.dart';
 import 'package:tattoo/i18n/strings.g.dart';
 import 'package:tattoo/models/campus_wifi.dart';
 import 'package:tattoo/models/login_exception.dart';
@@ -289,167 +290,175 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return GestureDetector(
-              behavior: .translucent,
-              onTap: () => FocusScope.of(context).unfocus(),
-              child: SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Center(
-                    child: Padding(
-                      padding: const .all(16.0),
-                      child: Column(
-                        mainAxisSize: .min,
-                        spacing: 24,
-                        children: [
-                          // Welcome title
-                          Text.rich(
-                            TextSpan(
-                              text: '${t.login.welcomeLine1}\n',
-                              children: [
-                                TextSpan(
-                                  text: t.login.welcomeLine2,
-                                  style: TextStyle(
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            style: TextStyle(
-                              fontSize: 48,
-                              fontWeight: .w800,
-                              color: theme.textTheme.bodyLarge?.color,
-                            ),
-                            textAlign: .center,
-                          ),
-
-                          // Login instruction
-                          Text.rich(
-                            t.login.instruction(
-                              portalLink: (text) => TextSpan(
-                                text: text,
-                                style: const TextStyle(
-                                  decoration: .underline,
-                                ),
-                                recognizer: TapGestureRecognizer()
-                                  ..onTap = () => launchUrl(
-                                    .parse('https://nportal.ntut.edu.tw'),
-                                  ),
-                              ),
-                            ),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              fontSize: 16,
-                              height: 1.6,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                            textAlign: .center,
-                          ),
-
-                          // Login form
-                          AutofillGroup(
-                            child: Column(
-                              mainAxisAlignment: .center,
-                              spacing: 16,
-                              children: [
-                                TextField(
-                                  controller: _usernameController,
-                                  focusNode: _usernameFocusNode,
-                                  maxLines: 1,
-                                  enabled: !_isLoading,
-                                  decoration: _inputDecoration(
-                                    t.login.studentId,
-                                    hasError: _usernameHasError,
-                                  ),
-                                  autofillHints: const [AutofillHints.username],
-                                  textInputAction: .next,
-                                  onSubmitted: (_) =>
-                                      _passwordFocusNode.requestFocus(),
-                                  onChanged: (_) => _clearErrors(),
-                                ),
-                                TextField(
-                                  controller: _passwordController,
-                                  focusNode: _passwordFocusNode,
-                                  maxLines: 1,
-                                  enabled: !_isLoading,
-                                  decoration: _inputDecoration(
-                                    t.login.password,
-                                    hasError: _passwordHasError,
-                                  ),
-                                  autofillHints: const [AutofillHints.password],
-                                  obscureText: true,
-                                  textInputAction: .done,
-                                  onSubmitted: (_) => _attemptLogin(),
-                                  onChanged: (_) => _clearErrors(),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // Error message
-                          if (_errorMessage case final errorMessage?)
-                            Text(
-                              errorMessage,
-                              textAlign: .center,
-                              style: TextStyle(
-                                color: theme.colorScheme.error,
-                                fontWeight: .w600,
-                              ),
-                            ),
-
-                          // Login button
-                          SizedBox(
-                            width: .infinity,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: theme.colorScheme.primary,
-                                foregroundColor: theme.colorScheme.onPrimary,
-                              ),
-                              onPressed: _isLoading ? null : _attemptLogin,
-                              child: Padding(
-                                padding: const .all(6.0),
-                                child: _isLoading
-                                    ? SizedBox(
-                                        height: 20,
-                                        width: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: theme.colorScheme.onPrimary,
-                                        ),
-                                      )
-                                    : Text(t.login.loginButton),
-                              ),
-                            ),
-                          ),
-
-                          // Privacy notice
-                          ClearNoticeVertical(
-                            text: t.login.privacyNotice(
-                              privacyPolicy: (text) => TextSpan(
-                                text: text,
-                                style: const TextStyle(
-                                  decoration: .underline,
-                                ),
-                                recognizer: TapGestureRecognizer()
-                                  ..onTap = () => launchUrl(
-                                    .parse(
-                                      t.about.privacyPolicyUrl,
+    return SecureScreen(
+      child: Scaffold(
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return GestureDetector(
+                behavior: .translucent,
+                onTap: () => FocusScope.of(context).unfocus(),
+                child: SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Center(
+                      child: Padding(
+                        padding: const .all(16.0),
+                        child: Column(
+                          mainAxisSize: .min,
+                          spacing: 24,
+                          children: [
+                            // Welcome title
+                            Text.rich(
+                              TextSpan(
+                                text: '${t.login.welcomeLine1}\n',
+                                children: [
+                                  TextSpan(
+                                    text: t.login.welcomeLine2,
+                                    style: TextStyle(
+                                      color: theme.colorScheme.primary,
                                     ),
                                   ),
+                                ],
+                              ),
+                              style: TextStyle(
+                                fontSize: 48,
+                                fontWeight: .w800,
+                                color: theme.textTheme.bodyLarge?.color,
+                              ),
+                              textAlign: .center,
+                            ),
+
+                            // Login instruction
+                            Text.rich(
+                              t.login.instruction(
+                                portalLink: (text) => TextSpan(
+                                  text: text,
+                                  style: const TextStyle(
+                                    decoration: .underline,
+                                  ),
+                                  recognizer: TapGestureRecognizer()
+                                    ..onTap = () => launchUrl(
+                                      .parse('https://nportal.ntut.edu.tw'),
+                                    ),
+                                ),
+                              ),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 16,
+                                height: 1.6,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                              textAlign: .center,
+                            ),
+
+                            // Login form
+                            AutofillGroup(
+                              child: Column(
+                                mainAxisAlignment: .center,
+                                spacing: 16,
+                                children: [
+                                  TextField(
+                                    controller: _usernameController,
+                                    focusNode: _usernameFocusNode,
+                                    maxLines: 1,
+                                    enabled: !_isLoading,
+                                    decoration: _inputDecoration(
+                                      t.login.studentId,
+                                      hasError: _usernameHasError,
+                                    ),
+                                    autofillHints: const [
+                                      AutofillHints.username,
+                                    ],
+                                    textInputAction: .next,
+                                    onSubmitted: (_) =>
+                                        _passwordFocusNode.requestFocus(),
+                                    onChanged: (_) => _clearErrors(),
+                                  ),
+                                  TextField(
+                                    controller: _passwordController,
+                                    focusNode: _passwordFocusNode,
+                                    maxLines: 1,
+                                    enabled: !_isLoading,
+                                    decoration: _inputDecoration(
+                                      t.login.password,
+                                      hasError: _passwordHasError,
+                                    ),
+                                    autofillHints: const [
+                                      AutofillHints.password,
+                                    ],
+                                    obscureText: true,
+                                    textInputAction: .done,
+                                    onSubmitted: (_) => _attemptLogin(),
+                                    onChanged: (_) => _clearErrors(),
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                        ],
+
+                            // Error message
+                            if (_errorMessage case final errorMessage?)
+                              Text(
+                                errorMessage,
+                                textAlign: .center,
+                                style: TextStyle(
+                                  color: theme.colorScheme.error,
+                                  fontWeight: .w600,
+                                ),
+                              ),
+
+                            // Login button
+                            SizedBox(
+                              width: .infinity,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: theme.colorScheme.primary,
+                                  foregroundColor: theme.colorScheme.onPrimary,
+                                ),
+                                onPressed: _isLoading ? null : _attemptLogin,
+                                child: Padding(
+                                  padding: const .all(6.0),
+                                  child: _isLoading
+                                      ? SizedBox(
+                                          height: 20,
+                                          width: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: theme.colorScheme.onPrimary,
+                                          ),
+                                        )
+                                      : Text(t.login.loginButton),
+                                ),
+                              ),
+                            ),
+
+                            // Privacy notice
+                            ClearNoticeVertical(
+                              text: t.login.privacyNotice(
+                                privacyPolicy: (text) => TextSpan(
+                                  text: text,
+                                  style: const TextStyle(
+                                    decoration: .underline,
+                                  ),
+                                  recognizer: TapGestureRecognizer()
+                                    ..onTap = () => launchUrl(
+                                      .parse(
+                                        t.about.privacyPolicyUrl,
+                                      ),
+                                    ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

@@ -21,6 +21,7 @@ import 'package:tattoo/screens/main/profile/preference_providers.dart';
 import 'package:tattoo/services/course_widget_platform.dart';
 import 'package:tattoo/services/demo_mode.dart';
 import 'package:tattoo/services/firebase_service.dart';
+import 'package:tattoo/services/screen_security_platform.dart';
 import 'package:tattoo/services/update_service.dart';
 import 'package:tattoo/utils/auto_spacing.dart';
 import 'package:tattoo/utils/network_error.dart';
@@ -208,6 +209,8 @@ Future<void> main() async {
   // Prewarm the dependency graph before widgets subscribe. Riverpod cannot
   // invalidate its root scope while Flutter is mounting the initial frame.
   container.read(courseRepositoryProvider);
+  // Clear any persisted screen-capture lock left by a previous session.
+  container.read(screenSecurityControllerProvider);
   final landingLocation = await resolveLandingLocation(
     preferencesRepository,
   );

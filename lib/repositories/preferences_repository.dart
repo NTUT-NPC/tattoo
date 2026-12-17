@@ -14,6 +14,17 @@ export 'package:tattoo/utils/pref_type.dart' show PrefType;
 const defaultISchoolPlusNetworkGuideUrl =
     'https://cnc.ntut.edu.tw/p/405-1004-110297.php?Lang=zh-tw';
 
+/// Default value for [PrefKey.protectPasswordScreens].
+///
+/// Disabled in debug builds so `scrcpy` and `adb screencap` continue working
+/// during development; enabled in profile and release builds. Override at
+/// compile time with `--dart-define=PROTECT_PASSWORD_SCREENS=true|false`, or
+/// at runtime via Regedit or Remote Config.
+const bool defaultProtectPasswordScreens = bool.fromEnvironment(
+  'PROTECT_PASSWORD_SCREENS',
+  defaultValue: !kDebugMode,
+);
+
 Uri iSchoolPlusNetworkGuideUri(String configuredUrl) {
   final configured = Uri.tryParse(configuredUrl);
   if (configured != null &&
@@ -61,6 +72,15 @@ enum PrefKey<T> {
   /// Defaults to `kDebugMode` (true in debug, false in release). Can be
   /// overridden via the regedit screen or Remote Config for on-device debugging.
   showErrorDialog<bool>(.boolean, kDebugMode),
+
+  /// Whether screenshot and screen-recording protection is enabled on password
+  /// screens.
+  ///
+  /// Defaults to `!kDebugMode` (false in debug so `scrcpy` works during
+  /// development, true in profile/release). Can be overridden via
+  /// `--dart-define=PROTECT_PASSWORD_SCREENS=true|false`, the regedit screen,
+  /// or Remote Config.
+  protectPasswordScreens<bool>(.boolean, defaultProtectPasswordScreens),
 
   /// Whether the next course schedule carousel is shown on the home screen.
   showCourseSchedule<bool>(.boolean, true),

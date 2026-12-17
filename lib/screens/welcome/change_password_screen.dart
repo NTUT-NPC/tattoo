@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tattoo/components/notices.dart';
+import 'package:tattoo/components/secure_screen.dart';
 import 'package:tattoo/i18n/strings.g.dart';
 import 'package:tattoo/repositories/auth_repository.dart';
 import 'package:tattoo/repositories/preferences_repository.dart';
@@ -132,175 +133,182 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     final theme = Theme.of(context);
     final state = ref.watch(changePasswordProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(t.changePassword.title),
-        elevation: 0,
-        backgroundColor: Colors.transparent,
-        foregroundColor: theme.textTheme.bodyLarge?.color,
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: () => FocusScope.of(context).unfocus(),
-              child: SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // Form fields
-                            Column(
-                              spacing: 16,
-                              children: [
-                                TextField(
-                                  controller: _currentPasswordController,
-                                  focusNode: _currentPasswordFocusNode,
-                                  enabled: !state.isLoading,
-                                  obscureText: _obscureCurrent,
-                                  textInputAction: TextInputAction.next,
-                                  onSubmitted: (_) =>
-                                      _newPasswordFocusNode.requestFocus(),
-                                  onChanged: (_) => _clearErrors(),
-                                  decoration: _inputDecoration(
-                                    t.changePassword.currentPassword,
-                                    hasError: state.currentHasError,
-                                    suffixIcon: IconButton(
-                                      icon: Icon(
-                                        _obscureCurrent
-                                            ? Icons.visibility_off
-                                            : Icons.visibility,
-                                      ),
-                                      onPressed: () {
-                                        setState(() {
-                                          _obscureCurrent = !_obscureCurrent;
-                                        });
-                                      },
-                                    ),
-                                  ),
-                                ),
-                                TextField(
-                                  controller: _newPasswordController,
-                                  focusNode: _newPasswordFocusNode,
-                                  enabled: !state.isLoading,
-                                  obscureText: _obscureNew,
-                                  textInputAction: TextInputAction.next,
-                                  onSubmitted: (_) =>
-                                      _confirmPasswordFocusNode.requestFocus(),
-                                  onChanged: (_) => _clearErrors(),
-                                  decoration: _inputDecoration(
-                                    t.changePassword.newPassword,
-                                    hasError: state.newHasError,
-                                    suffixIcon: IconButton(
-                                      icon: Icon(
-                                        _obscureNew
-                                            ? Icons.visibility_off
-                                            : Icons.visibility,
-                                      ),
-                                      onPressed: () {
-                                        setState(() {
-                                          _obscureNew = !_obscureNew;
-                                        });
-                                      },
-                                    ),
-                                  ),
-                                ),
-                                TextField(
-                                  controller: _confirmPasswordController,
-                                  focusNode: _confirmPasswordFocusNode,
-                                  enabled: !state.isLoading,
-                                  obscureText: _obscureConfirm,
-                                  textInputAction: TextInputAction.done,
-                                  onSubmitted: (_) => _submit(),
-                                  onChanged: (_) => _clearErrors(),
-                                  decoration: _inputDecoration(
-                                    t.changePassword.confirmPassword,
-                                    hasError: state.confirmHasError,
-                                    suffixIcon: IconButton(
-                                      icon: Icon(
-                                        _obscureConfirm
-                                            ? Icons.visibility_off
-                                            : Icons.visibility,
-                                      ),
-                                      onPressed: () {
-                                        setState(() {
-                                          _obscureConfirm = !_obscureConfirm;
-                                        });
-                                      },
-                                    ),
-                                  ),
-                                ),
-                                ClearNotice(
-                                  text: t
-                                      .changePassword
-                                      .passwordRequirement
-                                      .spaced,
-                                ),
-                                BackgroundNotice(
-                                  text:
-                                      t.changePassword.afterChangeNotice.spaced,
-                                  noticeType: .warning,
-                                ),
-                              ],
-                            ),
-
-                            if (state.errorMessage case final errorMessage?)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 24),
-                                child: Text(
-                                  errorMessage,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: theme.colorScheme.error,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-
-                        // Submit Button
-                        Padding(
-                          padding: const EdgeInsets.only(top: 24),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: theme.colorScheme.primary,
-                                foregroundColor: theme.colorScheme.onPrimary,
-                              ),
-                              onPressed: state.isLoading ? null : _submit,
-                              child: Padding(
-                                padding: const EdgeInsets.all(12.0),
-                                child: state.isLoading
-                                    ? SizedBox(
-                                        height: 20,
-                                        width: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: theme.colorScheme.onPrimary,
+    return SecureScreen(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(t.changePassword.title),
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          foregroundColor: theme.textTheme.bodyLarge?.color,
+        ),
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => FocusScope.of(context).unfocus(),
+                child: SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Form fields
+                              Column(
+                                spacing: 16,
+                                children: [
+                                  TextField(
+                                    controller: _currentPasswordController,
+                                    focusNode: _currentPasswordFocusNode,
+                                    enabled: !state.isLoading,
+                                    obscureText: _obscureCurrent,
+                                    textInputAction: TextInputAction.next,
+                                    onSubmitted: (_) =>
+                                        _newPasswordFocusNode.requestFocus(),
+                                    onChanged: (_) => _clearErrors(),
+                                    decoration: _inputDecoration(
+                                      t.changePassword.currentPassword,
+                                      hasError: state.currentHasError,
+                                      suffixIcon: IconButton(
+                                        icon: Icon(
+                                          _obscureCurrent
+                                              ? Icons.visibility_off
+                                              : Icons.visibility,
                                         ),
-                                      )
-                                    : Text(t.changePassword.submit),
+                                        onPressed: () {
+                                          setState(() {
+                                            _obscureCurrent = !_obscureCurrent;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                  TextField(
+                                    controller: _newPasswordController,
+                                    focusNode: _newPasswordFocusNode,
+                                    enabled: !state.isLoading,
+                                    obscureText: _obscureNew,
+                                    textInputAction: TextInputAction.next,
+                                    onSubmitted: (_) =>
+                                        _confirmPasswordFocusNode
+                                            .requestFocus(),
+                                    onChanged: (_) => _clearErrors(),
+                                    decoration: _inputDecoration(
+                                      t.changePassword.newPassword,
+                                      hasError: state.newHasError,
+                                      suffixIcon: IconButton(
+                                        icon: Icon(
+                                          _obscureNew
+                                              ? Icons.visibility_off
+                                              : Icons.visibility,
+                                        ),
+                                        onPressed: () {
+                                          setState(() {
+                                            _obscureNew = !_obscureNew;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                  TextField(
+                                    controller: _confirmPasswordController,
+                                    focusNode: _confirmPasswordFocusNode,
+                                    enabled: !state.isLoading,
+                                    obscureText: _obscureConfirm,
+                                    textInputAction: TextInputAction.done,
+                                    onSubmitted: (_) => _submit(),
+                                    onChanged: (_) => _clearErrors(),
+                                    decoration: _inputDecoration(
+                                      t.changePassword.confirmPassword,
+                                      hasError: state.confirmHasError,
+                                      suffixIcon: IconButton(
+                                        icon: Icon(
+                                          _obscureConfirm
+                                              ? Icons.visibility_off
+                                              : Icons.visibility,
+                                        ),
+                                        onPressed: () {
+                                          setState(() {
+                                            _obscureConfirm = !_obscureConfirm;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                  ClearNotice(
+                                    text: t
+                                        .changePassword
+                                        .passwordRequirement
+                                        .spaced,
+                                  ),
+                                  BackgroundNotice(
+                                    text: t
+                                        .changePassword
+                                        .afterChangeNotice
+                                        .spaced,
+                                    noticeType: .warning,
+                                  ),
+                                ],
+                              ),
+
+                              if (state.errorMessage case final errorMessage?)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 24),
+                                  child: Text(
+                                    errorMessage,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: theme.colorScheme.error,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+
+                          // Submit Button
+                          Padding(
+                            padding: const EdgeInsets.only(top: 24),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: theme.colorScheme.primary,
+                                  foregroundColor: theme.colorScheme.onPrimary,
+                                ),
+                                onPressed: state.isLoading ? null : _submit,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12.0),
+                                  child: state.isLoading
+                                      ? SizedBox(
+                                          height: 20,
+                                          width: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: theme.colorScheme.onPrimary,
+                                          ),
+                                        )
+                                      : Text(t.changePassword.submit),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
