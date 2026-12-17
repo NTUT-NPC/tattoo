@@ -102,6 +102,8 @@ class Translations$whatsNew$zh_TW {
 
 	/// zh-TW: '知道了'
 	String get gotIt => '知道了';
+
+	late final Translations$whatsNew$viewOnGitHub$zh_TW viewOnGitHub = Translations$whatsNew$viewOnGitHub$zh_TW.internal(_root);
 }
 
 // Path: campusMap
@@ -1049,6 +1051,21 @@ class Translations$newFeatures$ntutSu$zh_TW {
 
 	/// zh-TW: '提供學生權益相關連結，與學生會一起陪你解決校園大小事。'
 	String get description => '提供學生權益相關連結，與學生會一起陪你解決校園大小事。';
+}
+
+// Path: whatsNew.viewOnGitHub
+class Translations$whatsNew$viewOnGitHub$zh_TW {
+	Translations$whatsNew$viewOnGitHub$zh_TW.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// zh-TW: '在GitHub上檢視更多'
+	String get title => '在GitHub上檢視更多';
+
+	/// zh-TW: '如果你有GitHub帳號，歡迎幫我們按星星，可以加速開發。'
+	String get description => '如果你有GitHub帳號，歡迎幫我們按星星，可以加速開發。';
 }
 
 // Path: campusMap.facility
@@ -2277,6 +2294,8 @@ extension on Translations {
 			'whatsNew.announcement' => 'TAT有新功能',
 			'whatsNew.view' => '檢視',
 			'whatsNew.gotIt' => '知道了',
+			'whatsNew.viewOnGitHub.title' => '在GitHub上檢視更多',
+			'whatsNew.viewOnGitHub.description' => '如果你有GitHub帳號，歡迎幫我們按星星，可以加速開發。',
 			'campusMap.title' => '校園地圖',
 			'campusMap.selectBuilding' => '選擇建築物',
 			'campusMap.search' => '搜尋',
@@ -2772,10 +2791,10 @@ extension on Translations {
 			'changePassword.errors.failed' => ({required Object error}) => '變更密碼失敗：${error}',
 			'changePassword.errors.invalidLength' => '密碼長度須介於8至14個字元之間',
 			'changePassword.errors.invalidComplexity' => '密碼須包含英文大小寫字母、數字及符號',
-			'changePassword.errors.sameAsUsername' => '密碼不可與學號相同',
-			'changePassword.errors.server.authFailed' => '目前密碼錯誤',
 			_ => null,
 		} ?? switch (path) {
+			'changePassword.errors.sameAsUsername' => '密碼不可與學號相同',
+			'changePassword.errors.server.authFailed' => '目前密碼錯誤',
 			'changePassword.errors.server.minAge' => '密碼於1天內不得再修改',
 			'changePassword.errors.server.historyRepeat' => '密碼不可與前3組重複',
 			'changePassword.errors.server.sameAsUsername' => '密碼不可與學號相同',

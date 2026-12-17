@@ -92,6 +92,7 @@ class _Translations$whatsNew$en_US extends Translations$whatsNew$zh_TW {
 	@override String get announcement => 'TAT has new features';
 	@override String get view => 'View';
 	@override String get gotIt => 'Got it';
+	@override late final _Translations$whatsNew$viewOnGitHub$en_US viewOnGitHub = _Translations$whatsNew$viewOnGitHub$en_US._(_root);
 }
 
 // Path: campusMap
@@ -663,6 +664,17 @@ class _Translations$newFeatures$ntutSu$en_US extends Translations$newFeatures$nt
 	// Translations
 	@override String get title => 'Student Union';
 	@override String get description => 'Find links to student rights resources and get help from the Student Union with everyday campus issues.';
+}
+
+// Path: whatsNew.viewOnGitHub
+class _Translations$whatsNew$viewOnGitHub$en_US extends Translations$whatsNew$viewOnGitHub$zh_TW {
+	_Translations$whatsNew$viewOnGitHub$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+
+	final TranslationsEnUs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'View more on GitHub';
+	@override String get description => 'Have a GitHub account? Give us a star to speed up development.';
 }
 
 // Path: campusMap.facility
@@ -1388,6 +1400,8 @@ extension on TranslationsEnUs {
 			'whatsNew.announcement' => 'TAT has new features',
 			'whatsNew.view' => 'View',
 			'whatsNew.gotIt' => 'Got it',
+			'whatsNew.viewOnGitHub.title' => 'View more on GitHub',
+			'whatsNew.viewOnGitHub.description' => 'Have a GitHub account? Give us a star to speed up development.',
 			'campusMap.title' => 'Campus Map',
 			'campusMap.selectBuilding' => 'Select a building',
 			'campusMap.search' => 'Search',
@@ -1883,10 +1897,10 @@ extension on TranslationsEnUs {
 			'changePassword.errors.failed' => ({required Object error}) => 'Password change failed: ${error}',
 			'changePassword.errors.invalidLength' => 'Password length must be between 8 and 14 characters',
 			'changePassword.errors.invalidComplexity' => 'Password must contain uppercase, lowercase, numbers, and symbols',
-			'changePassword.errors.sameAsUsername' => 'Password cannot be the same as your student ID',
-			'changePassword.errors.server.authFailed' => 'Current password is incorrect',
 			_ => null,
 		} ?? switch (path) {
+			'changePassword.errors.sameAsUsername' => 'Password cannot be the same as your student ID',
+			'changePassword.errors.server.authFailed' => 'Current password is incorrect',
 			'changePassword.errors.server.minAge' => 'Password cannot be changed more than once per day',
 			'changePassword.errors.server.historyRepeat' => 'Password cannot be the same as any of the last 3 passwords used',
 			'changePassword.errors.server.sameAsUsername' => 'Password cannot be the same as your student ID',

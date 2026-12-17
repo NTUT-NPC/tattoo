@@ -21,6 +21,9 @@ whatsNew:
   announcement: TAT has new features
   view: View
   gotIt: Got it
+  viewOnGitHub:
+    title: View more on GitHub
+    description: Have a GitHub account? Give us a star to speed up development.
 
 campusMap:
   title: Campus Map
