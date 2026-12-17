@@ -492,7 +492,7 @@ class _Translations$ntutWifi$en_US extends Translations$ntutWifi$zh_TW {
 	@override String get permissionRequired => 'Allow TAT to control Wi-Fi for automatic setup, or follow the manual guide below.';
 	@override String get compatAvailablePermission => 'Wi-Fi can be set up using compatibility mode. Allow TAT to control Wi-Fi for a better connection experience.';
 	@override String get compatSavedPermission => 'Wi-Fi was last set up using compatibility mode. Allow TAT to control Wi-Fi for a better connection experience.';
-	@override String get compatModeSavedHint => 'Wi-Fi was last set up using compatibility mode.';
+	@override String get compatModeSavedHint => 'Wi-Fi was last set up using compatibility mode. For a better connection experience, first forget NTUT-802.1X in system Wi-Fi settings, then set up the network again here.';
 	@override String get accountLockoutWarning => 'After changing your portal password, promptly update the Wi-Fi password on all your devices to avoid locking your account.';
 	@override late final _Translations$ntutWifi$manualGuide$en_US manualGuide = _Translations$ntutWifi$manualGuide$en_US._(_root);
 	@override String get addConfiguration => 'Enable auto-join';
@@ -1719,7 +1719,7 @@ extension on TranslationsEnUs {
 			'ntutWifi.permissionRequired' => 'Allow TAT to control Wi-Fi for automatic setup, or follow the manual guide below.',
 			'ntutWifi.compatAvailablePermission' => 'Wi-Fi can be set up using compatibility mode. Allow TAT to control Wi-Fi for a better connection experience.',
 			'ntutWifi.compatSavedPermission' => 'Wi-Fi was last set up using compatibility mode. Allow TAT to control Wi-Fi for a better connection experience.',
-			'ntutWifi.compatModeSavedHint' => 'Wi-Fi was last set up using compatibility mode.',
+			'ntutWifi.compatModeSavedHint' => 'Wi-Fi was last set up using compatibility mode. For a better connection experience, first forget NTUT-802.1X in system Wi-Fi settings, then set up the network again here.',
 			'ntutWifi.accountLockoutWarning' => 'After changing your portal password, promptly update the Wi-Fi password on all your devices to avoid locking your account.',
 			'ntutWifi.manualGuide.title' => 'Manual connection guide',
 			'ntutWifi.manualGuide.selectNetwork' => 'Select the network',

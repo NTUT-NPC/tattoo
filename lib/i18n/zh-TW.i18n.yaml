@@ -460,7 +460,7 @@ ntutWifi:
   permissionRequired: 若要使用自動設定，請允許TAT控制Wi-Fi，或依下方教學手動設定。
   compatAvailablePermission: 目前可使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi可獲得更好的連線體驗。
   compatSavedPermission: 上次使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi可獲得更好的連線體驗。
-  compatModeSavedHint: 上次使用相容模式設定Wi-Fi。
+  compatModeSavedHint: 上次使用相容模式設定Wi-Fi。若要獲得更好的連線體驗，請先到系統Wi-Fi設定手動忘記NTUT-802.1X，並在這裡重新設定網路。
   accountLockoutWarning: 更改校園入口網站密碼後，請盡速更新所有裝置的Wi-Fi密碼，避免帳號因自動連線重試鎖定。
   manualGuide:
     title: 手動連線設定教學

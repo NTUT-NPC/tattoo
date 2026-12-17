@@ -753,8 +753,8 @@ class Translations$ntutWifi$zh_TW {
 	/// zh-TW: '上次使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi可獲得更好的連線體驗。'
 	String get compatSavedPermission => '上次使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi可獲得更好的連線體驗。';
 
-	/// zh-TW: '上次使用相容模式設定Wi-Fi。'
-	String get compatModeSavedHint => '上次使用相容模式設定Wi-Fi。';
+	/// zh-TW: '上次使用相容模式設定Wi-Fi。若要獲得更好的連線體驗，請先到系統Wi-Fi設定手動忘記NTUT-802.1X，並在這裡重新設定網路。'
+	String get compatModeSavedHint => '上次使用相容模式設定Wi-Fi。若要獲得更好的連線體驗，請先到系統Wi-Fi設定手動忘記NTUT-802.1X，並在這裡重新設定網路。';
 
 	/// zh-TW: '更改校園入口網站密碼後，請盡速更新所有裝置的Wi-Fi密碼，避免帳號因自動連線重試鎖定。'
 	String get accountLockoutWarning => '更改校園入口網站密碼後，請盡速更新所有裝置的Wi-Fi密碼，避免帳號因自動連線重試鎖定。';
@@ -2578,7 +2578,7 @@ extension on Translations {
 			'ntutWifi.permissionRequired' => '若要使用自動設定，請允許TAT控制Wi-Fi，或依下方教學手動設定。',
 			'ntutWifi.compatAvailablePermission' => '目前可使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi可獲得更好的連線體驗。',
 			'ntutWifi.compatSavedPermission' => '上次使用相容模式設定Wi-Fi。允許TAT控制Wi-Fi可獲得更好的連線體驗。',
-			'ntutWifi.compatModeSavedHint' => '上次使用相容模式設定Wi-Fi。',
+			'ntutWifi.compatModeSavedHint' => '上次使用相容模式設定Wi-Fi。若要獲得更好的連線體驗，請先到系統Wi-Fi設定手動忘記NTUT-802.1X，並在這裡重新設定網路。',
 			'ntutWifi.accountLockoutWarning' => '更改校園入口網站密碼後，請盡速更新所有裝置的Wi-Fi密碼，避免帳號因自動連線重試鎖定。',
 			'ntutWifi.manualGuide.title' => '手動連線設定教學',
 			'ntutWifi.manualGuide.selectNetwork' => '選擇網路',

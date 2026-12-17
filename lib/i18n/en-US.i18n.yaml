@@ -460,7 +460,7 @@ ntutWifi:
   permissionRequired: Allow TAT to control Wi-Fi for automatic setup, or follow the manual guide below.
   compatAvailablePermission: Wi-Fi can be set up using compatibility mode. Allow TAT to control Wi-Fi for a better connection experience.
   compatSavedPermission: Wi-Fi was last set up using compatibility mode. Allow TAT to control Wi-Fi for a better connection experience.
-  compatModeSavedHint: Wi-Fi was last set up using compatibility mode.
+  compatModeSavedHint: Wi-Fi was last set up using compatibility mode. For a better connection experience, first forget NTUT-802.1X in system Wi-Fi settings, then set up the network again here.
   accountLockoutWarning: After changing your portal password, promptly update the Wi-Fi password on all your devices to avoid locking your account.
   manualGuide:
     title: Manual connection guide
