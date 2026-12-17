@@ -597,6 +597,7 @@ class _Translations$changePassword$en_US extends Translations$changePassword$zh_
 
 	// Translations
 	@override String get title => 'Change Password';
+	@override String get expiredNotice => 'Your password has expired. Please change it now.';
 	@override String get currentPassword => 'Current Password';
 	@override String get newPassword => 'New Password';
 	@override String get confirmPassword => 'Confirm New Password';
@@ -1868,6 +1869,7 @@ extension on TranslationsEnUs {
 			'regedit.status.remoteOverride' => 'Forced (Remote)',
 			'regedit.invalidInput' => 'Invalid input',
 			'changePassword.title' => 'Change Password',
+			'changePassword.expiredNotice' => 'Your password has expired. Please change it now.',
 			'changePassword.currentPassword' => 'Current Password',
 			'changePassword.newPassword' => 'New Password',
 			'changePassword.confirmPassword' => 'Confirm New Password',
@@ -1883,9 +1885,9 @@ extension on TranslationsEnUs {
 			'changePassword.errors.invalidComplexity' => 'Password must contain uppercase, lowercase, numbers, and symbols',
 			'changePassword.errors.sameAsUsername' => 'Password cannot be the same as your student ID',
 			'changePassword.errors.server.authFailed' => 'Current password is incorrect',
-			'changePassword.errors.server.minAge' => 'Password cannot be changed more than once per day',
 			_ => null,
 		} ?? switch (path) {
+			'changePassword.errors.server.minAge' => 'Password cannot be changed more than once per day',
 			'changePassword.errors.server.historyRepeat' => 'Password cannot be the same as any of the last 3 passwords used',
 			'changePassword.errors.server.sameAsUsername' => 'Password cannot be the same as your student ID',
 			'changePassword.errors.server.length' => 'Password length must be between 8 and 14 characters',

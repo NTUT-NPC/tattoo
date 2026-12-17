@@ -943,6 +943,9 @@ class Translations$changePassword$zh_TW {
 	/// zh-TW: '變更密碼'
 	String get title => '變更密碼';
 
+	/// zh-TW: '您的密碼已過期，請立即變更'
+	String get expiredNotice => '您的密碼已過期，請立即變更';
+
 	/// zh-TW: '目前密碼'
 	String get currentPassword => '目前密碼';
 
@@ -2755,6 +2758,7 @@ extension on Translations {
 			'regedit.status.remoteOverride' => '強制覆寫（遠端）',
 			'regedit.invalidInput' => '輸入格式錯誤',
 			'changePassword.title' => '變更密碼',
+			'changePassword.expiredNotice' => '您的密碼已過期，請立即變更',
 			'changePassword.currentPassword' => '目前密碼',
 			'changePassword.newPassword' => '新密碼',
 			'changePassword.confirmPassword' => '確認新密碼',
@@ -2770,9 +2774,9 @@ extension on Translations {
 			'changePassword.errors.invalidComplexity' => '密碼須包含英文大小寫字母、數字及符號',
 			'changePassword.errors.sameAsUsername' => '密碼不可與學號相同',
 			'changePassword.errors.server.authFailed' => '目前密碼錯誤',
-			'changePassword.errors.server.minAge' => '密碼於1天內不得再修改',
 			_ => null,
 		} ?? switch (path) {
+			'changePassword.errors.server.minAge' => '密碼於1天內不得再修改',
 			'changePassword.errors.server.historyRepeat' => '密碼不可與前3組重複',
 			'changePassword.errors.server.sameAsUsername' => '密碼不可與學號相同',
 			'changePassword.errors.server.length' => '密碼長度須介於8至14個字元之間',

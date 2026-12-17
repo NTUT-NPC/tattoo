@@ -592,6 +592,7 @@ regedit:
 
 changePassword:
   title: 變更密碼
+  expiredNotice: 您的密碼已過期，請立即變更
   currentPassword: 目前密碼
   newPassword: 新密碼
   confirmPassword: 確認新密碼
