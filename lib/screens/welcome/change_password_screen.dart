@@ -161,6 +161,13 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                             Column(
                               spacing: 16,
                               children: [
+                                // loginUsername is only set when the sign-in
+                                // screen sent us here after an expired password.
+                                if (widget.loginUsername != null)
+                                  BackgroundNotice(
+                                    text: t.changePassword.expiredNotice,
+                                    noticeType: .error,
+                                  ),
                                 TextField(
                                   controller: _currentPasswordController,
                                   focusNode: _currentPasswordFocusNode,

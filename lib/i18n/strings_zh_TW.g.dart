@@ -943,6 +943,9 @@ class Translations$changePassword$zh_TW {
 	/// zh-TW: '變更密碼'
 	String get title => '變更密碼';
 
+	/// zh-TW: '您的密碼已過期，請立即變更'
+	String get expiredNotice => '您的密碼已過期，請立即變更';
+
 	/// zh-TW: '目前密碼'
 	String get currentPassword => '目前密碼';
 
@@ -1189,9 +1192,6 @@ class Translations$login$errors$zh_TW {
 
 	/// zh-TW: '登入失敗次數過多，帳號已被鎖定，請稍後再試'
 	String get accountLocked => '登入失敗次數過多，帳號已被鎖定，請稍後再試';
-
-	/// zh-TW: '密碼已過期，請至校園入口網站變更密碼'
-	String get passwordExpired => '密碼已過期，請至校園入口網站變更密碼';
 
 	/// zh-TW: '需要進行手機驗證，請至校園入口網站完成驗證'
 	String get mobileVerificationRequired => '需要進行手機驗證，請至校園入口網站完成驗證';
@@ -1440,6 +1440,9 @@ class Translations$profile$passwordExpiry$zh_TW {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// zh-TW: '您的密碼已經過期，請盡速更改'
+	String get expired => '您的密碼已經過期，請盡速更改';
 
 	/// zh-TW: '(one) {密碼將在1天後過期} (other) {密碼將在${days}天後過期}'
 	String warning({required num days}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(days,
@@ -2415,7 +2418,6 @@ extension on Translations {
 			'login.errors.loginFailed' => '登入失敗，請確認帳號密碼',
 			'login.errors.wrongCredentials' => '學號或密碼錯誤',
 			'login.errors.accountLocked' => '登入失敗次數過多，帳號已被鎖定，請稍後再試',
-			'login.errors.passwordExpired' => '密碼已過期，請至校園入口網站變更密碼',
 			'login.errors.mobileVerificationRequired' => '需要進行手機驗證，請至校園入口網站完成驗證',
 			'nav.home' => '首頁',
 			'nav.courseTable' => '課表',
@@ -2544,6 +2546,7 @@ extension on Translations {
 			'iSchoolPlus.network.openGuide' => '查看VPN連線說明',
 			'iSchoolPlus.network.openGuideFailed' => '無法開啟VPN連線說明，請稍後再試。',
 			'profile.dataDisclaimer' => '僅供參考，非正式文件',
+			'profile.passwordExpiry.expired' => '您的密碼已經過期，請盡速更改',
 			'profile.passwordExpiry.warning' => ({required num days}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(days, one: '密碼將在1天後過期', other: '密碼將在${days}天後過期', ), 
 			'profile.passwordExpiry.action' => '更改',
 			'profile.sections.accountSettings' => '帳號設定',
@@ -2755,6 +2758,7 @@ extension on Translations {
 			'regedit.status.remoteOverride' => '強制覆寫（遠端）',
 			'regedit.invalidInput' => '輸入格式錯誤',
 			'changePassword.title' => '變更密碼',
+			'changePassword.expiredNotice' => '您的密碼已過期，請立即變更',
 			'changePassword.currentPassword' => '目前密碼',
 			'changePassword.newPassword' => '新密碼',
 			'changePassword.confirmPassword' => '確認新密碼',
@@ -2770,9 +2774,9 @@ extension on Translations {
 			'changePassword.errors.invalidComplexity' => '密碼須包含英文大小寫字母、數字及符號',
 			'changePassword.errors.sameAsUsername' => '密碼不可與學號相同',
 			'changePassword.errors.server.authFailed' => '目前密碼錯誤',
-			'changePassword.errors.server.minAge' => '密碼於1天內不得再修改',
 			_ => null,
 		} ?? switch (path) {
+			'changePassword.errors.server.minAge' => '密碼於1天內不得再修改',
 			'changePassword.errors.server.historyRepeat' => '密碼不可與前3組重複',
 			'changePassword.errors.server.sameAsUsername' => '密碼不可與學號相同',
 			'changePassword.errors.server.length' => '密碼長度須介於8至14個字元之間',

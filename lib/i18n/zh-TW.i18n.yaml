@@ -182,7 +182,6 @@ login:
     loginFailed: 登入失敗，請確認帳號密碼
     wrongCredentials: 學號或密碼錯誤
     accountLocked: 登入失敗次數過多，帳號已被鎖定，請稍後再試
-    passwordExpired: 密碼已過期，請至校園入口網站變更密碼
     mobileVerificationRequired: 需要進行手機驗證，請至校園入口網站完成驗證
 nav:
   home: 首頁
@@ -349,6 +348,7 @@ iSchoolPlus:
 profile:
   dataDisclaimer: 僅供參考，非正式文件
   passwordExpiry:
+    expired: 您的密碼已經過期，請盡速更改
     warning(plural, param=days):
       one: 密碼將在1天後過期
       other: 密碼將在${days}天後過期
@@ -592,6 +592,7 @@ regedit:
 
 changePassword:
   title: 變更密碼
+  expiredNotice: 您的密碼已過期，請立即變更
   currentPassword: 目前密碼
   newPassword: 新密碼
   confirmPassword: 確認新密碼

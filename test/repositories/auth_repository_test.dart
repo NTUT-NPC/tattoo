@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:tattoo/database/database.dart';
+import 'package:tattoo/models/login_exception.dart';
 import 'package:tattoo/repositories/auth_repository.dart';
 import 'package:tattoo/services/portal/mock_portal_service.dart';
 import 'package:tattoo/services/portal/portal_service.dart';
@@ -21,6 +22,7 @@ void main() {
     late AppDatabase database;
     late _RecordingPortalService portalService;
     late List<_CredentialRefreshCall> refreshCalls;
+    late List<LoginException?> sessionDestructions;
     late AuthRepository repository;
     late int courseWidgetClearCalls;
     late Object? courseWidgetClearError;
@@ -34,6 +36,7 @@ void main() {
       database = AppDatabase(NativeDatabase.memory());
       portalService = _RecordingPortalService();
       refreshCalls = [];
+      sessionDestructions = [];
       courseWidgetClearCalls = 0;
       courseWidgetClearError = null;
       repository = AuthRepository(
@@ -47,7 +50,7 @@ void main() {
           if (courseWidgetClearError case final error?) throw error;
         },
         onSessionCreated: _noop,
-        onSessionDestroyed: _noopDestroyed,
+        onSessionDestroyed: ([exception]) => sessionDestructions.add(exception),
         onCredentialsUpdated:
             ({
               required username,
@@ -217,6 +220,37 @@ void main() {
       },
     );
 
+    test('manual login propagates password expiry to the caller', () async {
+      const expired = LoginException(.passwordExpired);
+      portalService.onLogin = (_, _) async => throw expired;
+
+      await expectLater(
+        repository.login('111360109', 'password'),
+        throwsA(same(expired)),
+      );
+      expect(await repository.getLocalUser(), isNull);
+    });
+
+    test(
+      'keeps stored credentials when password expiry blocks restoration',
+      () async {
+        secureStorage.addAll({'username': '111360109', 'password': 'password'});
+        portalService.onLogin = (_, _) async {
+          throw const LoginException(.passwordExpired);
+        };
+
+        expect(await repository.restoreSession(), (
+          user: null,
+          hadStoredLogin: true,
+        ));
+        expect(secureStorage, {
+          'username': '111360109',
+          'password': 'password',
+        });
+        expect(sessionDestructions, isEmpty);
+      },
+    );
+
     group('withAuth SSO', () {
       setUp(() async {
         await repository.login('111360109', 'password');
@@ -228,6 +262,74 @@ void main() {
             );
         portalService.ssoCalls.clear();
         portalService.loginCalls.clear();
+      });
+
+      test(
+        'retries through SSO when Portal reports an expired password',
+        () async {
+          final cachedUser = await repository.getLocalUser();
+          portalService.onLogin = (_, _) async {
+            throw const LoginException(.passwordExpired);
+          };
+          var attempts = 0;
+
+          expect(
+            await repository.withAuth(() async {
+              if (++attempts == 1) {
+                throw const SessionExpiredException('SSO session expired');
+              }
+              return 'retried';
+            }, sso: [.courseService]),
+            'retried',
+          );
+          expect(attempts, 2);
+          expect(portalService.ssoCalls, [
+            PortalServiceCode.courseService.code,
+            PortalServiceCode.courseService.code,
+          ]);
+          expect(await repository.getLocalUser(), cachedUser);
+          expect(secureStorage, {
+            'username': '111360109',
+            'password': 'password',
+          });
+          expect(sessionDestructions, isEmpty);
+        },
+      );
+
+      test('startup prewarm reports an expired Portal password', () async {
+        portalService.onLogin = (_, _) async {
+          throw const LoginException(.passwordExpired);
+        };
+
+        expect(await repository.refreshPortalSession(), isTrue);
+        expect(sessionDestructions, isEmpty);
+      });
+
+      test(
+        'profile refresh continues through SSO after password expiry',
+        () async {
+          portalService.onLogin = (_, _) async {
+            throw const LoginException(.passwordExpired);
+          };
+
+          await repository.refreshUser();
+
+          expect(portalService.ssoCalls, [
+            PortalServiceCode.studentQueryService.code,
+          ]);
+          expect(sessionDestructions, isEmpty);
+        },
+      );
+
+      test('startup prewarm ignores expiry for replaced credentials', () async {
+        portalService.onLogin = (_, _) async {
+          secureStorage['password'] = 'new-password';
+          throw const LoginException(.passwordExpired);
+        };
+
+        expect(await repository.refreshPortalSession(), isFalse);
+        expect(secureStorage['password'], 'new-password');
+        expect(sessionDestructions, isEmpty);
       });
 
       test('preserves a single SSO network error', () async {
@@ -571,5 +673,3 @@ class _FailingRemovePreferencesStore extends InMemorySharedPreferencesStore {
 }
 
 void _noop() {}
-
-void _noopDestroyed([_]) {}

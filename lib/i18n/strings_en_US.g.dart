@@ -597,6 +597,7 @@ class _Translations$changePassword$en_US extends Translations$changePassword$zh_
 
 	// Translations
 	@override String get title => 'Change Password';
+	@override String get expiredNotice => 'Your password has expired. Please change it now.';
 	@override String get currentPassword => 'Current Password';
 	@override String get newPassword => 'New Password';
 	@override String get confirmPassword => 'Confirm New Password';
@@ -753,7 +754,6 @@ class _Translations$login$errors$en_US extends Translations$login$errors$zh_TW {
 	@override String get loginFailed => 'Login failed. Please verify your credentials.';
 	@override String get wrongCredentials => 'Incorrect student ID or password.';
 	@override String get accountLocked => 'Account locked due to too many failed attempts. Please try again later.';
-	@override String get passwordExpired => 'Your password has expired. Please change it on the NTUT portal.';
 	@override String get mobileVerificationRequired => 'Mobile phone verification is required. Please complete it on the NTUT portal.';
 }
 
@@ -909,6 +909,7 @@ class _Translations$profile$passwordExpiry$en_US extends Translations$profile$pa
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
+	@override String get expired => 'Your password has expired. Please change it as soon as possible.';
 	@override String warning({required num days}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(days,
 		one: 'Password expires in 1 day',
 		other: 'Password expires in ${days} days',
@@ -1528,7 +1529,6 @@ extension on TranslationsEnUs {
 			'login.errors.loginFailed' => 'Login failed. Please verify your credentials.',
 			'login.errors.wrongCredentials' => 'Incorrect student ID or password.',
 			'login.errors.accountLocked' => 'Account locked due to too many failed attempts. Please try again later.',
-			'login.errors.passwordExpired' => 'Your password has expired. Please change it on the NTUT portal.',
 			'login.errors.mobileVerificationRequired' => 'Mobile phone verification is required. Please complete it on the NTUT portal.',
 			'nav.home' => 'Home',
 			'nav.courseTable' => 'Courses',
@@ -1657,6 +1657,7 @@ extension on TranslationsEnUs {
 			'iSchoolPlus.network.openGuide' => 'View VPN Instructions',
 			'iSchoolPlus.network.openGuideFailed' => 'Unable to open the VPN instructions. Please try again later.',
 			'profile.dataDisclaimer' => 'Reference only. Not official.',
+			'profile.passwordExpiry.expired' => 'Your password has expired. Please change it as soon as possible.',
 			'profile.passwordExpiry.warning' => ({required num days}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(days, one: 'Password expires in 1 day', other: 'Password expires in ${days} days', ), 
 			'profile.passwordExpiry.action' => 'Change',
 			'profile.sections.accountSettings' => 'Account Settings',
@@ -1868,6 +1869,7 @@ extension on TranslationsEnUs {
 			'regedit.status.remoteOverride' => 'Forced (Remote)',
 			'regedit.invalidInput' => 'Invalid input',
 			'changePassword.title' => 'Change Password',
+			'changePassword.expiredNotice' => 'Your password has expired. Please change it now.',
 			'changePassword.currentPassword' => 'Current Password',
 			'changePassword.newPassword' => 'New Password',
 			'changePassword.confirmPassword' => 'Confirm New Password',
@@ -1883,9 +1885,9 @@ extension on TranslationsEnUs {
 			'changePassword.errors.invalidComplexity' => 'Password must contain uppercase, lowercase, numbers, and symbols',
 			'changePassword.errors.sameAsUsername' => 'Password cannot be the same as your student ID',
 			'changePassword.errors.server.authFailed' => 'Current password is incorrect',
-			'changePassword.errors.server.minAge' => 'Password cannot be changed more than once per day',
 			_ => null,
 		} ?? switch (path) {
+			'changePassword.errors.server.minAge' => 'Password cannot be changed more than once per day',
 			'changePassword.errors.server.historyRepeat' => 'Password cannot be the same as any of the last 3 passwords used',
 			'changePassword.errors.server.sameAsUsername' => 'Password cannot be the same as your student ID',
 			'changePassword.errors.server.length' => 'Password length must be between 8 and 14 characters',
