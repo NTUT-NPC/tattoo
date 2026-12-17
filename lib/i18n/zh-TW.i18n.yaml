@@ -598,6 +598,8 @@ changePassword:
   submit: 變更密碼
   success: 密碼變更成功
   signInWithNewPassword: 密碼已變更，請使用新密碼登入
+  passwordRequirement: 密碼需要介於8到14個字元之間，包含「大小寫英文字母」、「數字」及「符號」，且不得包含帳號ID或與前三組密碼相同。
+  afterChangeNotice: 更改密碼後，請盡速在其他裝置重新登入TAT，並更改Wi-Fi、Email客戶端等密碼，避免因頻繁自動重試導致帳號被鎖定。
   errors:
     emptyFields: 請填寫所有欄位
     mismatch: 兩次輸入的密碼不一致
