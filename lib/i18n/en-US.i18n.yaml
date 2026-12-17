@@ -1,20 +1,13 @@
 newFeatures:
-  campusWifi:
-    title: Auto-connect to campus Wi-Fi
-    iosDescription: Automatically join the NTUT-802.1X campus Wi-Fi with your portal account, no manual setup needed.
-    androidDescription: Fixed issues connecting to the NTUT-802.1X campus Wi-Fi, so you can now connect reliably.
-  androidWidget:
-    title: Home screen widget
-    description: Add your latest timetable to your home screen for easy access anytime.
-  campusMap:
-    title: Campus map
-    description: View campus buildings and floor plans, and search for classrooms or teachers by name.
-  materialDownload:
-    title: Course material downloads
-    description: Browse and download iSchool course materials from the course details.
-  ntutSu:
-    title: Student Union
-    description: Find links to student rights resources and get help from the Student Union with everyday campus issues.
+  courseInfoPanel:
+    title: Redesigned course information panel
+    description: Course details are now clearer and easier to scan. Tap to copy course information, or open the campus map to see where the class meets.
+  campusMapUpgrade:
+    title: A major campus map upgrade
+    description: Quickly find period product pickup points, AEDs, and other important campus facilities, then share a selected place with a link. Search is more powerful too, with building abbreviations and room numbers such as “3rd Academic 201”.
+  smootherAndMoreStable:
+    title: Smoother and more reliable
+    description: Improved scrolling on the timetable and scores pages, campus map search performance, and sign-in reliability. Password expiry days are now more accurate, and you can stay signed in and change an expired password directly in TAT.
 
 whatsNew:
   title: What's New

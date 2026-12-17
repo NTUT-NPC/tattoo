@@ -169,37 +169,19 @@ class WhatsNewFeature {
 List<WhatsNewFeature> currentWhatsNewFeatures() =>
     [
           WhatsNewFeature(
-            icon: Icons.wifi,
-            title: t.newFeatures.campusWifi.title,
-            description: t.newFeatures.campusWifi.iosDescription,
-            availablePlatforms: const {.iOS},
-          ),
-          WhatsNewFeature(
-            icon: Icons.wifi,
-            title: t.newFeatures.campusWifi.title,
-            description: t.newFeatures.campusWifi.androidDescription,
-            availablePlatforms: const {.android},
-          ),
-          WhatsNewFeature(
-            icon: Icons.widgets_outlined,
-            title: t.newFeatures.androidWidget.title,
-            description: t.newFeatures.androidWidget.description,
-            availablePlatforms: const {.android},
+            icon: Icons.info_outline,
+            title: t.newFeatures.courseInfoPanel.title,
+            description: t.newFeatures.courseInfoPanel.description,
           ),
           WhatsNewFeature(
             icon: Icons.map_outlined,
-            title: t.newFeatures.campusMap.title,
-            description: t.newFeatures.campusMap.description,
+            title: t.newFeatures.campusMapUpgrade.title,
+            description: t.newFeatures.campusMapUpgrade.description,
           ),
           WhatsNewFeature(
-            icon: Icons.download_outlined,
-            title: t.newFeatures.materialDownload.title,
-            description: t.newFeatures.materialDownload.description,
-          ),
-          WhatsNewFeature(
-            icon: Icons.groups_outlined,
-            title: t.newFeatures.ntutSu.title,
-            description: t.newFeatures.ntutSu.description,
+            icon: Icons.bolt,
+            title: t.newFeatures.smootherAndMoreStable.title,
+            description: t.newFeatures.smootherAndMoreStable.description,
           ),
         ]
         .where(

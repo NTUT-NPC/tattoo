@@ -74,11 +74,9 @@ class _Translations$newFeatures$en_US extends Translations$newFeatures$zh_TW {
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override late final _Translations$newFeatures$campusWifi$en_US campusWifi = _Translations$newFeatures$campusWifi$en_US._(_root);
-	@override late final _Translations$newFeatures$androidWidget$en_US androidWidget = _Translations$newFeatures$androidWidget$en_US._(_root);
-	@override late final _Translations$newFeatures$campusMap$en_US campusMap = _Translations$newFeatures$campusMap$en_US._(_root);
-	@override late final _Translations$newFeatures$materialDownload$en_US materialDownload = _Translations$newFeatures$materialDownload$en_US._(_root);
-	@override late final _Translations$newFeatures$ntutSu$en_US ntutSu = _Translations$newFeatures$ntutSu$en_US._(_root);
+	@override late final _Translations$newFeatures$courseInfoPanel$en_US courseInfoPanel = _Translations$newFeatures$courseInfoPanel$en_US._(_root);
+	@override late final _Translations$newFeatures$campusMapUpgrade$en_US campusMapUpgrade = _Translations$newFeatures$campusMapUpgrade$en_US._(_root);
+	@override late final _Translations$newFeatures$smootherAndMoreStable$en_US smootherAndMoreStable = _Translations$newFeatures$smootherAndMoreStable$en_US._(_root);
 }
 
 // Path: whatsNew
@@ -608,60 +606,37 @@ class _Translations$changePassword$en_US extends Translations$changePassword$zh_
 	@override late final _Translations$changePassword$errors$en_US errors = _Translations$changePassword$errors$en_US._(_root);
 }
 
-// Path: newFeatures.campusWifi
-class _Translations$newFeatures$campusWifi$en_US extends Translations$newFeatures$campusWifi$zh_TW {
-	_Translations$newFeatures$campusWifi$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+// Path: newFeatures.courseInfoPanel
+class _Translations$newFeatures$courseInfoPanel$en_US extends Translations$newFeatures$courseInfoPanel$zh_TW {
+	_Translations$newFeatures$courseInfoPanel$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
 
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Auto-connect to campus Wi-Fi';
-	@override String get iosDescription => 'Automatically join the NTUT-802.1X campus Wi-Fi with your portal account, no manual setup needed.';
-	@override String get androidDescription => 'Fixed issues connecting to the NTUT-802.1X campus Wi-Fi, so you can now connect reliably.';
+	@override String get title => 'Redesigned course information panel';
+	@override String get description => 'Course details are now clearer and easier to scan. Tap to copy course information, or open the campus map to see where the class meets.';
 }
 
-// Path: newFeatures.androidWidget
-class _Translations$newFeatures$androidWidget$en_US extends Translations$newFeatures$androidWidget$zh_TW {
-	_Translations$newFeatures$androidWidget$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+// Path: newFeatures.campusMapUpgrade
+class _Translations$newFeatures$campusMapUpgrade$en_US extends Translations$newFeatures$campusMapUpgrade$zh_TW {
+	_Translations$newFeatures$campusMapUpgrade$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
 
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Home screen widget';
-	@override String get description => 'Add your latest timetable to your home screen for easy access anytime.';
+	@override String get title => 'A major campus map upgrade';
+	@override String get description => 'Quickly find period product pickup points, AEDs, and other important campus facilities, then share a selected place with a link. Search is more powerful too, with building abbreviations and room numbers such as “3rd Academic 201”.';
 }
 
-// Path: newFeatures.campusMap
-class _Translations$newFeatures$campusMap$en_US extends Translations$newFeatures$campusMap$zh_TW {
-	_Translations$newFeatures$campusMap$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+// Path: newFeatures.smootherAndMoreStable
+class _Translations$newFeatures$smootherAndMoreStable$en_US extends Translations$newFeatures$smootherAndMoreStable$zh_TW {
+	_Translations$newFeatures$smootherAndMoreStable$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
 
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Campus map';
-	@override String get description => 'View campus buildings and floor plans, and search for classrooms or teachers by name.';
-}
-
-// Path: newFeatures.materialDownload
-class _Translations$newFeatures$materialDownload$en_US extends Translations$newFeatures$materialDownload$zh_TW {
-	_Translations$newFeatures$materialDownload$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
-
-	final TranslationsEnUs _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Course material downloads';
-	@override String get description => 'Browse and download iSchool course materials from the course details.';
-}
-
-// Path: newFeatures.ntutSu
-class _Translations$newFeatures$ntutSu$en_US extends Translations$newFeatures$ntutSu$zh_TW {
-	_Translations$newFeatures$ntutSu$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
-
-	final TranslationsEnUs _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Student Union';
-	@override String get description => 'Find links to student rights resources and get help from the Student Union with everyday campus issues.';
+	@override String get title => 'Smoother and more reliable';
+	@override String get description => 'Improved scrolling on the timetable and scores pages, campus map search performance, and sign-in reliability. Password expiry days are now more accurate, and you can stay signed in and change an expired password directly in TAT.';
 }
 
 // Path: whatsNew.viewOnGitHub
@@ -1337,17 +1312,12 @@ class _Translations$courseTable$detail$materials$saved$en_US extends Translation
 extension on TranslationsEnUs {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
-			'newFeatures.campusWifi.title' => 'Auto-connect to campus Wi-Fi',
-			'newFeatures.campusWifi.iosDescription' => 'Automatically join the NTUT-802.1X campus Wi-Fi with your portal account, no manual setup needed.',
-			'newFeatures.campusWifi.androidDescription' => 'Fixed issues connecting to the NTUT-802.1X campus Wi-Fi, so you can now connect reliably.',
-			'newFeatures.androidWidget.title' => 'Home screen widget',
-			'newFeatures.androidWidget.description' => 'Add your latest timetable to your home screen for easy access anytime.',
-			'newFeatures.campusMap.title' => 'Campus map',
-			'newFeatures.campusMap.description' => 'View campus buildings and floor plans, and search for classrooms or teachers by name.',
-			'newFeatures.materialDownload.title' => 'Course material downloads',
-			'newFeatures.materialDownload.description' => 'Browse and download iSchool course materials from the course details.',
-			'newFeatures.ntutSu.title' => 'Student Union',
-			'newFeatures.ntutSu.description' => 'Find links to student rights resources and get help from the Student Union with everyday campus issues.',
+			'newFeatures.courseInfoPanel.title' => 'Redesigned course information panel',
+			'newFeatures.courseInfoPanel.description' => 'Course details are now clearer and easier to scan. Tap to copy course information, or open the campus map to see where the class meets.',
+			'newFeatures.campusMapUpgrade.title' => 'A major campus map upgrade',
+			'newFeatures.campusMapUpgrade.description' => 'Quickly find period product pickup points, AEDs, and other important campus facilities, then share a selected place with a link. Search is more powerful too, with building abbreviations and room numbers such as “3rd Academic 201”.',
+			'newFeatures.smootherAndMoreStable.title' => 'Smoother and more reliable',
+			'newFeatures.smootherAndMoreStable.description' => 'Improved scrolling on the timetable and scores pages, campus map search performance, and sign-in reliability. Password expiry days are now more accurate, and you can stay signed in and change an expired password directly in TAT.',
 			'whatsNew.title' => 'What\'s New',
 			'whatsNew.announcement' => 'TAT has new features',
 			'whatsNew.view' => 'View',

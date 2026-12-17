@@ -2,7 +2,7 @@ name: tattoo
 description: "A modern reimplementation of TAT — the course helper app for Taipei Tech students"
 publish_to: 'none'
 
-version: 2.2.1+5684
+version: 2.3.0+5921
 
 environment:
   sdk: ^3.13.2
