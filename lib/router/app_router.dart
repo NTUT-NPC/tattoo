@@ -271,7 +271,7 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.ntutWifi,
-        builder: (context, state) => const NtutWifiScreen(),
+        builder: (context, state) => _framed(const NtutWifiScreen()),
       ),
       GoRoute(
         path: AppRoutes.campusMap,
