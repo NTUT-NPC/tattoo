@@ -153,6 +153,9 @@ class Translations$campusMap$zh_TW {
 	/// zh-TW: '回正地圖'
 	String get resetOrientation => '回正地圖';
 
+	/// zh-TW: '分享地圖空間'
+	String get shareSpace => '分享地圖空間';
+
 	/// zh-TW: '空間詳細資料'
 	String get roomDetails => '空間詳細資料';
 
@@ -2309,6 +2312,7 @@ extension on Translations {
 			'campusMap.loadFailed' => '無法載入地圖資料，請檢查網路後重試。',
 			'campusMap.refresh' => '更新地圖資料',
 			'campusMap.resetOrientation' => '回正地圖',
+			'campusMap.shareSpace' => '分享地圖空間',
 			'campusMap.roomDetails' => '空間詳細資料',
 			'campusMap.copyId' => '複製ID',
 			'campusMap.copyDetails' => '複製完整資訊',
@@ -2790,9 +2794,9 @@ extension on Translations {
 			'changePassword.errors.mismatch' => '兩次輸入的密碼不一致',
 			'changePassword.errors.failed' => ({required Object error}) => '變更密碼失敗：${error}',
 			'changePassword.errors.invalidLength' => '密碼長度須介於8至14個字元之間',
-			'changePassword.errors.invalidComplexity' => '密碼須包含英文大小寫字母、數字及符號',
 			_ => null,
 		} ?? switch (path) {
+			'changePassword.errors.invalidComplexity' => '密碼須包含英文大小寫字母、數字及符號',
 			'changePassword.errors.sameAsUsername' => '密碼不可與學號相同',
 			'changePassword.errors.server.authFailed' => '目前密碼錯誤',
 			'changePassword.errors.server.minAge' => '密碼於1天內不得再修改',

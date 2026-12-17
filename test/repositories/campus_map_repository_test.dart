@@ -774,6 +774,50 @@ void main() {
     });
 
     test(
+      'opens an exact shared space on a cold cache without the room index',
+      () async {
+        service.roomsByLayer[_layerA] = [_room(_layerA, '101')];
+        service.roomsByLayer[_layerB] = [_room(_layerB, '101')];
+
+        final room = await repository.locateSharedSpace('B2_1F.101');
+
+        expect(room?.buildingCode, 'B2');
+        expect(room?.polygons, isNotEmpty);
+        expect(service.roomCalls, [_layerB]);
+      },
+    );
+
+    test(
+      'a shared space refreshes a fresh catalog missing its floor',
+      () async {
+        await repository.refreshBuildings();
+        service.layers.add((name: _layerA2, buildingCode: 'A1T', floor: '2F'));
+        service.roomsByLayer[_layerA2] = [_room(_layerA2, '201')];
+
+        final room = await repository.locateSharedSpace('A1T_2F.201');
+
+        expect(room?.number, '201');
+        expect(room?.floor.layerName, _layerA2);
+        expect(service.layerCalls, 2);
+        expect(service.roomCalls, [_layerA2]);
+      },
+    );
+
+    test(
+      'does not fetch an unrecognized floor or guess a missing space',
+      () async {
+        await repository.refreshBuildings();
+        service.roomsByLayer[_layerA] = [_room(_layerA, '101')];
+
+        expect(await repository.locateSharedSpace('A1T_1F'), isNull);
+        expect(await repository.locateSharedSpace('XYZ_1F.101'), isNull);
+        expect(await repository.locateSharedSpace('A1T_1F.404'), isNull);
+        expect(service.roomCalls, [_layerA]);
+        expect(service.layerCalls, 2);
+      },
+    );
+
+    test(
       'locateRoom returns cached geometry when stale-floor refresh is offline',
       () async {
         await repository.refreshBuildings();
