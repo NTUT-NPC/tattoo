@@ -55,9 +55,9 @@ class ShowcaseShell extends StatelessWidget {
             hasScrollBody: false,
             child: Padding(
               padding: .fromLTRB(
-                0,
+                16,
                 verticalPadding,
-                0,
+                16,
                 // Extra padding to avoid bottom bar overlap
                 verticalPadding + 16,
               ),
