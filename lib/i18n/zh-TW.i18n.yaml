@@ -21,6 +21,9 @@ whatsNew:
   announcement: TAT有新功能
   view: 檢視
   gotIt: 知道了
+  viewOnGitHub:
+    title: 在GitHub上檢視更多
+    description: 如果你有GitHub帳號，歡迎幫我們按星星，可以加速開發。
 
 campusMap:
   title: 校園地圖

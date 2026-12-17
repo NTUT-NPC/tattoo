@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:tattoo/components/feature_card.dart';
 import 'package:tattoo/components/notices.dart';
 import 'package:tattoo/components/option_entry_tile.dart';
@@ -66,16 +67,19 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
 
         OptionEntryTile.svg(
           svgIconAsset: 'assets/github_logo.svg',
-          title: '在GitHub上檢視更多'.spaced,
-          description: '如果你有GitHub帳號，歡迎幫我們按星星，可以加速開發。'.spaced,
+          title: t.whatsNew.viewOnGitHub.title.spaced,
+          description: t.whatsNew.viewOnGitHub.description.spaced,
           actionIcon: .exitToApp,
-          onTap: () => launchUrl(
-            .parse(
-              'https://github.com/NTUT-NPC/tattoo/releases#release-v2.2.1',
-            ),
-          ),
+          onTap: () async {
+            // Use the plain app version (no build number or suffix).
+            final version = (await PackageInfo.fromPlatform()).version;
+            launchUrl(
+              .parse(
+                'https://github.com/NTUT-NPC/tattoo/releases#release-v$version',
+              ),
+            );
+          },
         ),
-        
       ],
     );
 
