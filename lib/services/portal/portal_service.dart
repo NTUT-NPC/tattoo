@@ -147,13 +147,10 @@ abstract interface class PortalService {
   /// reason (wrong credentials, account locked, password expired, etc.).
   Future<UserDto> login(String username, String password);
 
-  /// If [isExpired] is true, it changes an expired password (using the
-  /// expired/first-time login session). Otherwise, it performs a normal
-  /// password change (from settings) and requires [currentPassword].
+  /// Changes the password using the Portal session for the account.
   Future<void> changePassword({
+    required String currentPassword,
     required String newPassword,
-    String? currentPassword,
-    bool isExpired = false,
   });
 
   /// Downloads a user's avatar from NTUT Portal.

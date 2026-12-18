@@ -87,6 +87,11 @@ final loginExceptionProvider =
       LoginExceptionNotifier.new,
     );
 
+/// Whether the startup Portal login detected an expired password.
+final startupPortalLoginProvider = Provider<Future<bool>>(
+  (ref) => Future.value(false),
+);
+
 /// Provides the [AuthRepository] instance.
 final Provider<AuthRepository> authRepositoryProvider = Provider((ref) {
   return AuthRepository(
@@ -155,7 +160,8 @@ class AuthRepository {
 
   final _ssoCache = <PortalServiceCode>{};
   final _ssoInFlight = <PortalServiceCode, Completer<void>>{};
-  Completer<UserDto>? _reauthenticateInFlight;
+  Future<UserDto>? _reauthenticateInFlight;
+  final _userRefreshes = <int, Future<void>>{};
 
   static const _usernameKey = 'username';
   static const _passwordKey = 'password';
@@ -259,8 +265,10 @@ class AuthRepository {
       ).timeout(_restoreLoginTimeout);
       return (user: user, hadStoredLogin: true);
     } on LoginException catch (exception) {
-      await _clearCredentials();
-      _onSessionDestroyed(exception);
+      if (exception.failure != .passwordExpired) {
+        await _clearCredentials();
+        _onSessionDestroyed(exception);
+      }
       return (user: null, hadStoredLogin: true);
     } catch (error) {
       // Everything else is treated as transient — a network failure, a stalled
@@ -329,6 +337,19 @@ class AuthRepository {
           );
     });
 
+    // Register the refresh before screens can start watching the new user.
+    unawaited(
+      _refreshUserOnce(user, reusePortalSession: true).catchError(
+        (Object error, StackTrace stackTrace) {
+          log(
+            'Failed to refresh student profile after login',
+            name: 'AuthRepository',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        },
+      ),
+    );
     _onSessionCreated();
     if (!isDemo) {
       await _maybeRefreshNtut8021x(
@@ -415,20 +436,49 @@ class AuthRepository {
     }
   }
 
+  /// Prewarms the Portal session and reports whether to show the expiry notice.
+  Future<bool> refreshPortalSession() async {
+    final userBeforeLogin = await getLocalUser();
+    final credentials = await getStoredCredentials();
+    try {
+      await _reauthenticate(
+        propagatePasswordExpiry: true,
+      ).timeout(const Duration(seconds: 10));
+      return false;
+    } on LoginException catch (e) {
+      if (e.failure != .passwordExpired) rethrow;
+      // The credentials or local user row can change while login is in flight.
+      return userBeforeLogin != null &&
+          userBeforeLogin.studentId ==
+              (credentials?.username ?? (_isDemo ? demoUsername : null)) &&
+          await getStoredCredentials() == credentials &&
+          (await getLocalUser())?.id == userBeforeLogin.id;
+    }
+  }
+
   /// Re-authenticates using stored credentials, coalescing concurrent calls.
   ///
-  /// Returns the [UserDto] from the login response. Concurrent callers
-  /// receive the same result.
+  /// An expired password still establishes the Portal session used for SSO.
+  /// Pass [propagatePasswordExpiry] to receive the [LoginException] in that case.
   ///
   /// Throws [_AuthFailedException] if credentials are missing or rejected
   /// (session is already destroyed). Rethrows [DioException] on network
   /// failure.
-  Future<UserDto> _reauthenticate() async {
-    if (_reauthenticateInFlight case final existing?) return existing.future;
-
-    final completer = Completer<UserDto>();
-    _reauthenticateInFlight = completer;
+  Future<void> _reauthenticate({bool propagatePasswordExpiry = false}) async {
+    final login = _reauthenticateInFlight ??= _performReauthentication()
+        .whenComplete(() {
+          _reauthenticateInFlight = null;
+        });
     try {
+      await login;
+    } on LoginException catch (e) {
+      if (propagatePasswordExpiry || e.failure != .passwordExpired) rethrow;
+    }
+  }
+
+  Future<UserDto> _performReauthentication() async {
+    try {
+      final userBeforeLogin = await getLocalUser();
       var username = await _secureStorage.read(key: _usernameKey);
       var password = await _secureStorage.read(key: _passwordKey);
 
@@ -448,22 +498,39 @@ class AuthRepository {
       final userDto = await _portalService.login(username, password);
       _ssoCache.clear();
       _ssoInFlight.clear();
-      completer.complete(userDto);
+      if (userBeforeLogin case final user? when user.studentId == username) {
+        final days = userDto.passwordExpiresInDays;
+        final avatarFilename = userDto.avatarFilename;
+        final email = userDto.email;
+        // A manual login creates a new row, even for the same account.
+        await (_database.update(_database.users)..where((u) {
+              // An unchanged write would notify watchUser() and could retry a failed refresh.
+              final fieldsChanged = Expression.or([
+                u.passwordExpiresInDays.isNotExp(Variable<int>(days)),
+                if (avatarFilename case final filename?)
+                  u.avatarFilename.isNotValue(filename),
+                if (email case final address?) u.email.isNotValue(address),
+              ]);
+              return u.id.equals(user.id) & fieldsChanged;
+            }))
+            .write(
+              UsersCompanion(
+                passwordExpiresInDays: Value(days),
+                avatarFilename: Value.absentIfNull(avatarFilename),
+                email: Value.absentIfNull(email),
+              ),
+            );
+      }
       return userDto;
-    } on DioException catch (e, st) {
-      completer.completeError(e, st);
-      rethrow;
     } on LoginException catch (e) {
+      if (e.failure == .passwordExpired) {
+        _ssoCache.clear();
+        _ssoInFlight.clear();
+        rethrow;
+      }
       await _clearCredentials();
       _onSessionDestroyed(e);
       throw const _AuthFailedException();
-    } on _AuthFailedException {
-      rethrow;
-    } catch (e, st) {
-      completer.completeError(e, st);
-      rethrow;
-    } finally {
-      _reauthenticateInFlight = null;
     }
   }
 
@@ -558,10 +625,9 @@ class AuthRepository {
     }
   }
 
-  /// Refreshes login-level fields (avatar, name, email) via Portal login,
+  /// Refreshes login-level fields (avatar, email, password expiry) via Portal login,
   /// and academic data (profile, registrations) via the student query service.
-  /// The login call also establishes a fresh session for the subsequent SSO
-  /// calls.
+  /// Joins any profile refresh already running for the current user.
   ///
   /// On missing or rejected credentials, destroys the session and returns a
   /// never-completing future (router guard handles redirect).
@@ -570,17 +636,23 @@ class AuthRepository {
     if (user == null) {
       throw StateError('Cannot fetch user profile when not logged in');
     }
+    await _refreshUserOnce(user, reusePortalSession: false);
+  }
 
-    // Re-login to refresh login-level fields and establish a fresh session.
-    // This makes the subsequent withAuth call's inner SSO unlikely to need
-    // re-authentication, since the session was just established.
-    final UserDto userDto;
-    try {
-      userDto = await _reauthenticate();
-    } on _AuthFailedException {
-      return Completer<void>().future;
-    }
+  Future<void> _refreshUserOnce(User user, {required bool reusePortalSession}) {
+    return _userRefreshes.putIfAbsent(user.id, () async {
+      try {
+        if (!reusePortalSession) await _reauthenticate();
+        await _refreshStudentProfile(user);
+      } on _AuthFailedException {
+        return Completer<void>().future;
+      } finally {
+        _userRefreshes.remove(user.id);
+      }
+    });
+  }
 
+  Future<void> _refreshStudentProfile(User user) async {
     final (profile, records) = await withAuth(
       () async {
         final profileFuture = _studentQueryService.getStudentProfile();
@@ -591,23 +663,22 @@ class AuthRepository {
     );
 
     await _database.transaction(() async {
-      await (_database.update(
-        _database.users,
-      )..where((t) => t.id.equals(user.id))).write(
-        UsersCompanion(
-          avatarFilename: Value(userDto.avatarFilename ?? ''),
-          nameZh: Value(userDto.name ?? ''),
-          email: Value(userDto.email ?? ''),
-          passwordExpiresInDays: Value(userDto.passwordExpiresInDays),
-          nameEn: Value(profile.englishName),
-          dateOfBirth: Value(profile.dateOfBirth),
-          programZh: Value(profile.programZh),
-          programEn: Value(profile.programEn),
-          departmentZh: Value(profile.departmentZh),
-          departmentEn: Value(profile.departmentEn),
-          fetchedAt: Value(DateTime.now()),
-        ),
-      );
+      final updated =
+          await (_database.update(
+            _database.users,
+          )..where((t) => t.id.equals(user.id))).write(
+            UsersCompanion(
+              nameZh: Value.absentIfNull(profile.chineseName),
+              nameEn: Value.absentIfNull(profile.englishName),
+              dateOfBirth: Value(profile.dateOfBirth),
+              programZh: Value(profile.programZh),
+              programEn: Value(profile.programEn),
+              departmentZh: Value(profile.departmentZh),
+              departmentEn: Value(profile.departmentEn),
+              fetchedAt: Value(DateTime.now()),
+            ),
+          );
+      if (updated == 0) return;
 
       for (final record in records) {
         if (record.semester.year == null || record.semester.term == null) {
@@ -720,41 +791,60 @@ class AuthRepository {
 
   /// Changes the user's NTUT Portal password.
   ///
-  /// Requires an active session. Updates stored credentials so auto-login
-  /// continues to work, then re-logins to refresh the session and clear
-  /// the password expiry warning.
-  ///
+  /// Pass [loginUsername] when starting from the sign-in screen. Otherwise
+  /// the cached user identifies the account and keeps the existing session.
   Future<void> changePassword(
     String currentPassword,
-    String newPassword,
-  ) async {
-    final user = await _database.select(_database.users).getSingleOrNull();
-    if (user == null) {
-      throw StateError('Cannot change password when not logged in');
+    String newPassword, {
+    String? loginUsername,
+  }) async {
+    final user = loginUsername == null ? await getLocalUser() : null;
+    final username = user?.studentId ?? loginUsername;
+    if (username == null || username.isEmpty) {
+      throw StateError('Missing account for password change');
     }
 
-    await withAuth(
-      () => _portalService.changePassword(
-        currentPassword: currentPassword,
-        newPassword: newPassword,
-      ),
+    if (isDemoCredentials(username, currentPassword)) {
+      if (user == null) await login(username, newPassword);
+      return;
+    }
+
+    try {
+      await _portalService.login(username, currentPassword);
+    } on LoginException catch (e) {
+      // The expiry response still establishes the session used by passwordMdy.
+      if (e.failure != .passwordExpired) rethrow;
+    }
+
+    // The server may have changed the password even if the response is lost
+    // or malformed. Send this request once, outside withAuth's retry path.
+    await _portalService.changePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
     );
 
-    // Update stored credentials so auto-login uses the new password
-    await _secureStorage.write(key: _passwordKey, value: newPassword);
+    if (user == null) {
+      try {
+        await login(username, newPassword);
+      } catch (error) {
+        log(
+          'Sign-in after password change failed (${error.runtimeType})',
+          name: 'AuthRepository',
+        );
+      }
+      return;
+    }
 
+    await _secureStorage.write(key: _passwordKey, value: newPassword);
     await _maybeRefreshNtut8021x(
-      username: user.studentId,
+      username: username,
       password: newPassword,
-      previousUsername: user.studentId,
+      previousUsername: username,
       previousPassword: currentPassword,
     );
-
-    // Best-effort re-login to refresh session and passwordExpiresInDays.
-    // The password is already changed at this point, so don't fail if
-    // the re-login hits a transient error.
+    // A transient refresh failure does not undo the successful change.
     try {
-      final userDto = await _portalService.login(user.studentId, newPassword);
+      final userDto = await _portalService.login(username, newPassword);
       await (_database.update(
         _database.users,
       )..where((u) => u.id.equals(user.id))).write(
@@ -763,29 +853,6 @@ class AuthRepository {
         ),
       );
     } catch (_) {}
-  }
-
-  /// Changes the user's expired NTUT Portal password.
-  ///
-  /// This must be called when the password has expired (e.g. login failed with
-  /// [LoginFailure.passwordExpired]). It uses the established session to
-  /// change the password, writes the new password to secure storage, and
-  /// performs a full login to establish a valid session.
-  Future<void> changeExpiredPassword(
-    String username,
-    String newPassword,
-  ) async {
-    if (username.trim().isEmpty) {
-      throw ArgumentError.value(username, 'username', 'Username is required');
-    }
-
-    await _portalService.changePassword(
-      newPassword: newPassword,
-      isExpired: true,
-    );
-
-    // Perform a full login with the new password to establish a valid session
-    await login(username, newPassword);
   }
 
   /// Watches the user's active registration (where enrollment status is "在學").

@@ -96,6 +96,15 @@ flutter build ipa --flavor production
 
 PR previews and daily releases always build `staging`; the production release workflow always builds `production`.
 
+## Deep Links
+
+Tattoo supports Android App Links and iOS Universal Links using flavor-specific HTTPS hosts:
+
+| Flavor | Link host | Browser landing page | Download fallback |
+| --- | --- | --- | --- |
+| `staging` | `tattoo.ntut.app` | `https://ntut.app/open/tattoo` | `https://ntut.app/beta` |
+| `production` | `tat.ntut.app` | `https://ntut.app/open/tat` | `https://ntut.app/` |
+
 ## Campus Wi-Fi
 
 Campus Wi-Fi setup supports Android and physical iPhones/iPads under the `showWifiButton` flag. It uses securely saved portal credentials; demo mode has no saved password.

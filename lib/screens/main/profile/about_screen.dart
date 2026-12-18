@@ -81,8 +81,8 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           if (context.mounted) context.push(AppRoutes.whatsNew);
         },
       ),
-      OptionEntryTile.icon(
-        icon: Icons.code,
+      OptionEntryTile.svg(
+        svgIconAsset: 'assets/github_logo.svg',
         title: 'GitHub',
         description: t.about.viewSource,
         onTap: () => launchUrl(

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:tattoo/database/database.dart';
+import 'package:tattoo/models/login_exception.dart';
 import 'package:tattoo/repositories/auth_repository.dart';
 import 'package:tattoo/services/portal/mock_portal_service.dart';
 import 'package:tattoo/services/portal/portal_service.dart';
@@ -21,6 +22,7 @@ void main() {
     late AppDatabase database;
     late _RecordingPortalService portalService;
     late List<_CredentialRefreshCall> refreshCalls;
+    late List<LoginException?> sessionDestructions;
     late AuthRepository repository;
     late int courseWidgetClearCalls;
     late Object? courseWidgetClearError;
@@ -34,6 +36,7 @@ void main() {
       database = AppDatabase(NativeDatabase.memory());
       portalService = _RecordingPortalService();
       refreshCalls = [];
+      sessionDestructions = [];
       courseWidgetClearCalls = 0;
       courseWidgetClearError = null;
       repository = AuthRepository(
@@ -47,7 +50,7 @@ void main() {
           if (courseWidgetClearError case final error?) throw error;
         },
         onSessionCreated: _noop,
-        onSessionDestroyed: _noopDestroyed,
+        onSessionDestroyed: ([exception]) => sessionDestructions.add(exception),
         onCredentialsUpdated:
             ({
               required username,
@@ -148,10 +151,188 @@ void main() {
       expect(secureStorage['password'], 'password');
     });
 
-    group('withAuth SSO', () {
-      test('preserves a single SSO network error', () async {
+    test(
+      'login refreshes the student profile using the fresh session',
+      () async {
+        final finishSso = Completer<void>();
+        portalService.onSso = (_) => finishSso.future;
+        portalService.loginResult = (
+          name: 'Portal name',
+          avatarFilename: null,
+          email: null,
+          passwordExpiresInDays: null,
+        );
+
+        final user = await repository.login('111360109', 'password');
+        expect(user.nameZh, 'Portal name');
+        expect(user.fetchedAt, isNull);
+        expect(portalService.ssoCalls, [
+          PortalServiceCode.studentQueryService.code,
+        ]);
+
+        final refresh = repository.refreshUser();
+        await repository.getLocalUser();
+        finishSso.complete();
+        await refresh;
+
+        final updated = await repository.getLocalUser();
+        expect(updated?.nameZh, '王大同');
+        expect(updated?.nameEn, 'Da-Tong Wang');
+        expect(updated?.fetchedAt, isNotNull);
+        expect(portalService.loginCalls, hasLength(1));
+        expect(portalService.ssoCalls, [
+          PortalServiceCode.studentQueryService.code,
+        ]);
+      },
+    );
+
+    test(
+      'concurrent reauthentication shares a Dio error and keeps cached expiry',
+      () async {
+        portalService.loginResult = (
+          name: null,
+          avatarFilename: null,
+          email: null,
+          passwordExpiresInDays: 14,
+        );
         await repository.login('111360109', 'password');
         portalService.loginCalls.clear();
+        portalService.onLogin = (_, _) async {
+          throw DioException.connectionError(
+            requestOptions: RequestOptions(path: 'login.do'),
+            reason: 'network unavailable',
+          );
+        };
+
+        await Future.wait([
+          expectLater(
+            repository.refreshPortalSession(),
+            throwsA(isA<DioException>()),
+          ),
+          expectLater(
+            repository.refreshPortalSession(),
+            throwsA(isA<DioException>()),
+          ),
+        ]);
+
+        expect(portalService.loginCalls, hasLength(1));
+        expect((await repository.getLocalUser())?.passwordExpiresInDays, 14);
+      },
+    );
+
+    test('manual login propagates password expiry to the caller', () async {
+      const expired = LoginException(.passwordExpired);
+      portalService.onLogin = (_, _) async => throw expired;
+
+      await expectLater(
+        repository.login('111360109', 'password'),
+        throwsA(same(expired)),
+      );
+      expect(await repository.getLocalUser(), isNull);
+    });
+
+    test(
+      'keeps stored credentials when password expiry blocks restoration',
+      () async {
+        secureStorage.addAll({'username': '111360109', 'password': 'password'});
+        portalService.onLogin = (_, _) async {
+          throw const LoginException(.passwordExpired);
+        };
+
+        expect(await repository.restoreSession(), (
+          user: null,
+          hadStoredLogin: true,
+        ));
+        expect(secureStorage, {
+          'username': '111360109',
+          'password': 'password',
+        });
+        expect(sessionDestructions, isEmpty);
+      },
+    );
+
+    group('withAuth SSO', () {
+      setUp(() async {
+        await repository.login('111360109', 'password');
+        await database
+            .select(database.users)
+            .watchSingle()
+            .firstWhere(
+              (user) => user.fetchedAt != null,
+            );
+        portalService.ssoCalls.clear();
+        portalService.loginCalls.clear();
+      });
+
+      test(
+        'retries through SSO when Portal reports an expired password',
+        () async {
+          final cachedUser = await repository.getLocalUser();
+          portalService.onLogin = (_, _) async {
+            throw const LoginException(.passwordExpired);
+          };
+          var attempts = 0;
+
+          expect(
+            await repository.withAuth(() async {
+              if (++attempts == 1) {
+                throw const SessionExpiredException('SSO session expired');
+              }
+              return 'retried';
+            }, sso: [.courseService]),
+            'retried',
+          );
+          expect(attempts, 2);
+          expect(portalService.ssoCalls, [
+            PortalServiceCode.courseService.code,
+            PortalServiceCode.courseService.code,
+          ]);
+          expect(await repository.getLocalUser(), cachedUser);
+          expect(secureStorage, {
+            'username': '111360109',
+            'password': 'password',
+          });
+          expect(sessionDestructions, isEmpty);
+        },
+      );
+
+      test('startup prewarm reports an expired Portal password', () async {
+        portalService.onLogin = (_, _) async {
+          throw const LoginException(.passwordExpired);
+        };
+
+        expect(await repository.refreshPortalSession(), isTrue);
+        expect(sessionDestructions, isEmpty);
+      });
+
+      test(
+        'profile refresh continues through SSO after password expiry',
+        () async {
+          portalService.onLogin = (_, _) async {
+            throw const LoginException(.passwordExpired);
+          };
+
+          await repository.refreshUser();
+
+          expect(portalService.ssoCalls, [
+            PortalServiceCode.studentQueryService.code,
+          ]);
+          expect(sessionDestructions, isEmpty);
+        },
+      );
+
+      test('startup prewarm ignores expiry for replaced credentials', () async {
+        portalService.onLogin = (_, _) async {
+          secureStorage['password'] = 'new-password';
+          throw const LoginException(.passwordExpired);
+        };
+
+        expect(await repository.refreshPortalSession(), isFalse);
+        expect(secureStorage['password'], 'new-password');
+        expect(sessionDestructions, isEmpty);
+      });
+
+      test('preserves a single SSO network error', () async {
         final networkError = DioException.connectionError(
           requestOptions: RequestOptions(path: 'ssoIndex.do'),
           reason: 'network unavailable',
@@ -175,8 +356,6 @@ void main() {
       });
 
       test('preserves a network error from parallel SSO', () async {
-        await repository.login('111360109', 'password');
-        portalService.loginCalls.clear();
         final courseSso = Completer<void>();
         final iSchoolPlusSso = Completer<void>();
         final bothStarted = Completer<void>();
@@ -218,7 +397,6 @@ void main() {
       });
 
       test('coalesces concurrent SSO for the same service', () async {
-        await repository.login('111360109', 'password');
         final ssoStarted = Completer<void>();
         final finishSso = Completer<void>();
         portalService.onSso = (_) {
@@ -247,8 +425,6 @@ void main() {
       test(
         'keeps a newer SSO in flight after reauthentication clears the old one',
         () async {
-          await repository.login('111360109', 'password');
-
           final firstSso = Completer<void>();
           final secondSso = Completer<void>();
           final secondSsoStarted = Completer<void>();
@@ -333,8 +509,6 @@ void main() {
       );
 
       test('caches a successful SSO for later calls', () async {
-        await repository.login('111360109', 'password');
-
         expect(
           await repository.withAuth(() async => 'first', sso: [.courseService]),
           'first',
@@ -351,8 +525,6 @@ void main() {
       });
 
       test('still re-authenticates after an expired SSO session', () async {
-        await repository.login('111360109', 'password');
-        portalService.loginCalls.clear();
         var ssoAttempts = 0;
         portalService.onSso = (_) async {
           ssoAttempts++;
@@ -433,12 +605,11 @@ class _RecordingPortalService extends MockPortalService {
 
   @override
   Future<void> changePassword({
+    required String currentPassword,
     required String newPassword,
-    String? currentPassword,
-    bool isExpired = false,
   }) async {
     changePasswordCalls.add(
-      (currentPassword: currentPassword ?? '', newPassword: newPassword),
+      (currentPassword: currentPassword, newPassword: newPassword),
     );
   }
 }
@@ -502,5 +673,3 @@ class _FailingRemovePreferencesStore extends InMemorySharedPreferencesStore {
 }
 
 void _noop() {}
-
-void _noopDestroyed([_]) {}
