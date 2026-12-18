@@ -146,6 +146,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         legacy_material.Material(
           type: legacy_material.MaterialType.transparency,
           child: TableCalendar<CalendarEvent>(
+            // 年月標題與星期列跟隨 App 的語言設定。
+            locale: Localizations.localeOf(context).toString(),
             firstDay: _firstDay,
             lastDay: _lastDay,
             focusedDay: _focusedDay,
