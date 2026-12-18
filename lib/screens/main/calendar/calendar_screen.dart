@@ -7,6 +7,7 @@ import 'package:tattoo/database/database.dart';
 import 'package:tattoo/i18n/strings.g.dart';
 import 'package:tattoo/screens/main/calendar/calendar_providers.dart';
 import 'package:tattoo/utils/auto_spacing.dart';
+import 'package:tattoo/utils/localized.dart';
 
 final _dateFormatter = DateFormat('yyyy-MM-dd');
 
@@ -115,7 +116,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     });
   }
 
-  /// 顯示日期格與事件標記，並依選取日整理列表。
+  /// 讓上方日曆與下方列表共用事件配色，並依選取日整理列表。
   Widget _buildBody(Map<DateTime, List<CalendarEvent>> eventsMap) {
     final theme = Theme.of(context);
     if (!identical(_bars?.events, eventsMap)) {
@@ -127,7 +128,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       _selectedDay.month,
       _selectedDay.day,
     );
-    final selectedEvents = eventsMap[selectedKey] ?? const [];
+    // 下方保留每一筆資料，假日與共用橫條的事件也可以在這裡查看。
+    final selectedEvents = <CalendarEvent>[...?eventsMap[selectedKey]]
+      ..sort(bars.compareAgenda);
 
     return Column(
       children: [
@@ -208,34 +211,183 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           ),
         ),
         const SizedBox(height: 8.0),
-        Expanded(
-          child: ListView.builder(
-            itemCount: selectedEvents.length,
-            itemBuilder: (context, index) {
-              final event = selectedEvents[index];
-              final start = _dateFormatter.format(event.start);
-              final end = _dateFormatter.format(event.displayEndDate);
-              final subtitle = start == end ? start : '$start – $end';
-
-              return ListTile(
-                title: Text((event.title ?? t.general.unknown).spaced),
-                subtitle: Text(subtitle),
-                trailing: switch (event.place) {
-                  final place? => ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 120),
-                    child: Text(
-                      place.spaced,
-                      overflow: .ellipsis,
-                      textAlign: .end,
-                    ),
-                  ),
-                  _ => null,
-                },
-              );
-            },
-          ),
-        ),
+        Expanded(child: _agenda(selectedEvents, bars)),
       ],
+    );
+  }
+
+  /// 下方事件面板：月曆往上滑收成週曆，週曆的列表滑到頂再下拉才展開。
+  Widget _agenda(List<CalendarEvent> events, _CalendarBars bars) {
+    final theme = Theme.of(context);
+    final month = _calendarFormat == CalendarFormat.month;
+    final locale = Localizations.localeOf(context).toString();
+
+    var drag = 0.0;
+    return legacy_material.GestureDetector(
+      behavior: legacy_material.HitTestBehavior.opaque,
+      // 月模式由面板接手手勢；週模式有事件時，讓列表先處理捲動。
+      onVerticalDragStart: (_) => drag = 0,
+      // 累積這次拖曳的垂直位移，向上為負、向下為正。
+      onVerticalDragUpdate: (details) => drag += details.delta.dy,
+      // 放開手指時依位移或甩動速度判斷是否切換月週模式。
+      onVerticalDragEnd: (details) {
+        final speed = details.primaryVelocity ?? 0;
+        if (month && (drag < -32 || speed < -50)) {
+          setState(() => _calendarFormat = CalendarFormat.week);
+        } else if (!month && (drag > 32 || speed > 50)) {
+          setState(() => _calendarFormat = CalendarFormat.month);
+        }
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 6,
+              offset: const Offset(0, -1),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          child:
+              legacy_material.NotificationListener<
+                legacy_material.ScrollNotification
+              >(
+                // Android 會送出超出邊界的通知，iOS 則允許捲動位置暫時小於 0。
+                // 只處理手指下拉，避免列表慣性回彈時誤切回月曆。
+                onNotification: (n) {
+                  if (month || n.depth != 0) return false;
+                  final pull =
+                      n is legacy_material.OverscrollNotification &&
+                      n.dragDetails != null &&
+                      n.overscroll < -10;
+                  final bounce =
+                      n is legacy_material.ScrollUpdateNotification &&
+                      n.dragDetails != null &&
+                      n.metrics.pixels < n.metrics.minScrollExtent - 10;
+                  if (pull || bounce) {
+                    setState(() => _calendarFormat = CalendarFormat.month);
+                  }
+                  return false;
+                },
+                child: legacy_material.ListView.builder(
+                  key: ValueKey((_selectedDay, month)),
+                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+                  physics: month || events.isEmpty
+                      ? const legacy_material.NeverScrollableScrollPhysics()
+                      : null,
+                  itemCount: events.length + 1,
+                  // 第一列顯示選取日期，其餘列依序顯示事件卡片。
+                  itemBuilder: (context, index) {
+                    // 日期標題跟列表一起捲動，螢幕高度不足時也不會擠壓事件卡片。
+                    if (index == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '${_selectedDay.day}',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              DateFormat.E(locale).format(_selectedDay),
+                              style: theme.textTheme.titleMedium,
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    final event = events[index - 1];
+                    return _eventRow(
+                      event,
+                      bars.eventColor(
+                        event,
+                        theme.brightness == Brightness.dark,
+                      ),
+                    );
+                  },
+                ),
+              ),
+        ),
+      ),
+    );
+  }
+
+  /// 唯讀校曆：左側色條對應上方標記，右側保留完整標題、起訖時間與地點。
+  Widget _eventRow(CalendarEvent event, Color color) {
+    final theme = Theme.of(context);
+    final start = event.start;
+    final end = event.displayEndDate.isBefore(start)
+        ? start
+        : event.displayEndDate;
+    final first = _dateFormatter.format(start);
+    final last = _dateFormatter.format(end);
+    final time = DateFormat.Hm();
+    final timeLabel = event.allDay
+        ? '${localized("全天", "All day")} · ${first == last ? first : "$first – $last"}'
+        : first == last
+        ? '$first · ${time.format(start)} – ${time.format(end)}'
+        : '$first ${time.format(start)} – $last ${time.format(end)}';
+    final place = event.place?.trim();
+    final title = event.title?.trim();
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.12)),
+      ),
+      child: Stack(
+        children: [
+          // 色條上下各留 14，長標題換行時跟著卡片高度延伸。
+          Positioned(
+            left: 14,
+            top: 14,
+            bottom: 14,
+            width: 3.5,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(30, 16, 12, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  (title == null || title.isEmpty ? t.general.unknown : title)
+                      .spaced,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15.5,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  place == null || place.isEmpty
+                      ? timeLabel
+                      : '$timeLabel · ${place.spaced}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.2,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -414,6 +566,15 @@ class _CalendarBars {
     <= 18 => 4,
     _ => 5,
   };
+
+  /// 下方列表：跨日較長的排前面，再依全天、開始時間、校方 ID 排序。
+  int compareAgenda(CalendarEvent a, CalendarEvent b) {
+    final span = _duration(b).compareTo(_duration(a));
+    if (span != 0) return span;
+    if (a.allDay != b.allDay) return a.allDay ? -1 : 1;
+    final start = a.start.compareTo(b.start);
+    return start != 0 ? start : a.portalId.compareTo(b.portalId);
+  }
 
   // 先開始的事件先佔位，同日起始時優先排列跨日較長的事件。
   /// 起訖日相同時用 portalId 固定順序，避免重新載入後換排。
