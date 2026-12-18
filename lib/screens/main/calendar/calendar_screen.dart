@@ -46,6 +46,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   _CalendarBars? _bars;
 
   CalendarFormat _calendarFormat = CalendarFormat.month;
+  double _agendaPull = 0;
   DateTime _focusedDay = .now();
   DateTime _selectedDay = .now();
   DateTimeRange _range = _threeMonthWindow(.now());
@@ -262,10 +263,17 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 // 只處理手指下拉，避免列表慣性回彈時誤切回月曆。
                 onNotification: (n) {
                   if (month || n.depth != 0) return false;
-                  final pull =
-                      n is legacy_material.OverscrollNotification &&
+                  if (n is legacy_material.ScrollStartNotification ||
+                      n is legacy_material.ScrollEndNotification) {
+                    _agendaPull = 0;
+                  }
+                  var pull = false;
+                  if (n is legacy_material.OverscrollNotification &&
                       n.dragDetails != null &&
-                      n.overscroll < -10;
+                      n.overscroll < 0) {
+                    _agendaPull -= n.overscroll;
+                    pull = _agendaPull > 10;
+                  }
                   final bounce =
                       n is legacy_material.ScrollUpdateNotification &&
                       n.dragDetails != null &&
