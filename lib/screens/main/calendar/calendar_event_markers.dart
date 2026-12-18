@@ -1,7 +1,11 @@
 part of 'calendar_screen.dart';
 
 /// 一週的排版結果：每天每列放的事件，以及每天因為放不下而被藏起來的事件數。
-typedef _WeekLayout = ({List<List<CalendarEvent?>> rows, List<int> hidden});
+typedef _WeekLayout = ({
+  List<List<CalendarEvent?>> rows,
+  List<List<CalendarEvent>> dots,
+  List<int> hidden,
+});
 
 /// 管理同一批校曆事件的配色、假日判斷及各週的橫條位置。
 ///
@@ -162,8 +166,9 @@ class _CalendarBars {
             )
             .toList()
           ..sort(_compareBars);
-    // 每天最多 5 個標記，避免格子塞爆。
+    // 每天共用 5 排，單日事件由第一筆占一排，其餘圓點排在同一列。
     final rows = List.generate(7, (_) => List<CalendarEvent?>.filled(5, null));
+    final dots = List.generate(7, (_) => <CalendarEvent>[]);
     // 放不下的事件不畫橫條，改在它跨過的每一天記一筆，用來顯示提示點。
     final hidden = List.filled(7, 0);
     for (final event in sorted) {
@@ -171,6 +176,16 @@ class _CalendarBars {
       final first = days.indexWhere((d) => isSameDay(d, event.start));
       final end = _endDay(event);
       final last = days.indexWhere((d) => isSameDay(d, end));
+      // 用實際起訖日判斷，避免把本週只露出一天的跨日橫條當成圓點。
+      final singleDay = first >= 0 && first == last;
+      if (singleDay && dots[first].isNotEmpty) {
+        if (dots[first].length < 5) {
+          dots[first].add(event);
+        } else {
+          hidden[first]++;
+        }
+        continue;
+      }
       final from = first < 0 ? 0 : first;
       final to = last < 0 ? 7 : last + 1;
       final cells = rows.sublist(from, to);
@@ -180,6 +195,7 @@ class _CalendarBars {
         for (final cell in cells) {
           cell[row] = event;
         }
+        if (singleDay) dots[first].add(event);
         placed = true;
         break;
       }
@@ -189,7 +205,7 @@ class _CalendarBars {
         }
       }
     }
-    return (rows: rows, hidden: hidden);
+    return (rows: rows, dots: dots, hidden: hidden);
   }
 
   static const _palette = [
@@ -214,6 +230,7 @@ class _CalendarBars {
     final column = day.weekday % 7;
     final sunday = DateTime(day.year, day.month, day.day - column);
     final week = _weeks.putIfAbsent(sunday, () => _layout(sunday));
+    final dots = week.dots[column];
     return Positioned.fill(
       top: 23,
       child: Column(
@@ -221,6 +238,23 @@ class _CalendarBars {
           for (final event in week.rows[column])
             if (event == null)
               const SizedBox(height: 5)
+            else if (event == dots.firstOrNull)
+              // 單日圓點水平置中，每筆沿用下方事件卡片的顏色。
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 3,
+                children: [
+                  for (final dot in dots)
+                    Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: eventColor(dot, dark),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
+              )
             else
               _bar(
                 eventColor(event, dark),
@@ -255,7 +289,7 @@ class _CalendarBars {
               height: 5,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                // 開始日與單日事件畫實心，只有跨日事件的結束日畫空心。
+                // 跨日事件的開始日畫實心，結束日畫空心。
                 color: start ? color : null,
                 border: Border.all(color: color, width: 1.3),
               ),
