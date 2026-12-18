@@ -54,7 +54,12 @@ Future<void> main() async {
     }
   }
 
-  final container = ProviderContainer();
+  final startupPortalLogin = Completer<bool>();
+  final container = ProviderContainer(
+    overrides: [
+      startupPortalLoginProvider.overrideWithValue(startupPortalLogin.future),
+    ],
+  );
   final pendingWidgetRoute = await container
       .read(courseWidgetPlatformProvider)
       .takePendingRoute();
@@ -228,8 +233,54 @@ Future<void> main() async {
       ),
     ),
   );
-  WidgetsBinding.instance.addPostFrameCallback((_) {
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
     unawaited(firebaseService.startBackgroundUpdates());
+    var passwordExpired = false;
+    try {
+      // restoreSession already logged in if it returned a user.
+      if (user != null &&
+          user.studentId != demoUsername &&
+          !hadStoredLogin &&
+          container.read(sessionProvider)) {
+        passwordExpired = await container
+            .read(authRepositoryProvider)
+            .refreshPortalSession();
+      }
+    } catch (error, stackTrace) {
+      log(
+        'Startup portal login ended with ${error.runtimeType}',
+        name: 'AuthRepository',
+        stackTrace: stackTrace,
+      );
+    } finally {
+      startupPortalLogin.complete(passwordExpired);
+    }
+    if (!passwordExpired ||
+        !container.read(sessionProvider) ||
+        router.state.matchedLocation == AppRoutes.changePassword) {
+      return;
+    }
+
+    final messenger = rootScaffoldMessengerKey.currentState;
+    if (messenger == null) return;
+    messenger.clearSnackBars();
+    final snackbar = messenger.showSnackBar(
+      SnackBar(
+        content: Text(t.profile.passwordExpiry.expired),
+        action: SnackBarAction(
+          label: t.profile.passwordExpiry.action,
+          onPressed: () {
+            if (container.read(sessionProvider)) {
+              router.push(AppRoutes.changePassword);
+            }
+          },
+        ),
+      ),
+    );
+    final subscription = container.listen(sessionProvider, (_, signedIn) {
+      if (!signedIn) messenger.clearSnackBars();
+    });
+    unawaited(snackbar.closed.then((_) => subscription.close()));
   });
 }
 

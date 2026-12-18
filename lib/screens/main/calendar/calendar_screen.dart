@@ -40,13 +40,18 @@ class CalendarScreen extends ConsumerStatefulWidget {
 
 /// 管理選取日、目前顯示的日期、月週模式及事件查詢範圍。
 class _CalendarScreenState extends ConsumerState<CalendarScreen> {
+  // 事件列表下拉展開月曆的距離門檻。
+  static const double _expandThreshold = 15;
+
+  // Android 列表到頂後，手指在這次拖曳中繼續下拉的距離。
+  double _pullDistance = 0;
+
   static const _yearSpan = 5;
 
   // 同一批快取資料只排一次。切換日期、月週或深色模式時沿用原本的配色。
   _CalendarBars? _bars;
 
   CalendarFormat _calendarFormat = CalendarFormat.month;
-  double _agendaPull = 0;
   DateTime _focusedDay = .now();
   DateTime _selectedDay = .now();
   DateTimeRange _range = _threeMonthWindow(.now());
@@ -263,22 +268,29 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 // 只處理手指下拉，避免列表慣性回彈時誤切回月曆。
                 onNotification: (n) {
                   if (month || n.depth != 0) return false;
+                  // 每次拖曳分開計算，往回捲離頂端時也要歸零。
                   if (n is legacy_material.ScrollStartNotification ||
-                      n is legacy_material.ScrollEndNotification) {
-                    _agendaPull = 0;
+                      n is legacy_material.ScrollEndNotification ||
+                      n.metrics.pixels > n.metrics.minScrollExtent) {
+                    _pullDistance = 0;
+                    return false;
                   }
-                  var pull = false;
+
+                  // Android 每次只回報當下超出邊界的距離，慢慢下拉也要累計。
                   if (n is legacy_material.OverscrollNotification &&
                       n.dragDetails != null &&
                       n.overscroll < 0) {
-                    _agendaPull -= n.overscroll;
-                    pull = _agendaPull > 10;
+                    _pullDistance -= n.overscroll;
                   }
+
+                  // iOS 直接用列表超出頂端的彈性位移判斷。
                   final bounce =
                       n is legacy_material.ScrollUpdateNotification &&
                       n.dragDetails != null &&
-                      n.metrics.pixels < n.metrics.minScrollExtent - 10;
-                  if (pull || bounce) {
+                      n.metrics.pixels <
+                          n.metrics.minScrollExtent - _expandThreshold;
+                  if (_pullDistance > _expandThreshold || bounce) {
+                    _pullDistance = 0;
                     setState(() => _calendarFormat = CalendarFormat.month);
                   }
                   return false;

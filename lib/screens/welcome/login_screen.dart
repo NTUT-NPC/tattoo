@@ -46,7 +46,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ref.read(loginExceptionProvider.notifier).set(null);
     });
     final message = switch (exception.failure) {
-      .passwordExpired => t.login.errors.passwordExpired,
       .credentialsMissing ||
       .wrongCredentials ||
       .unknown => t.errors.credentialsInvalid,
@@ -143,12 +142,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
       }
       if (!mounted) return;
-      // A pending widget destination is applied by the router's auth gate,
-      // which redirects away from this landing route while one is held.
+      // Session refresh may already have opened an incoming link.
       final landingLocation = await resolveLandingLocation(
         ref.read(preferencesRepositoryProvider),
       );
-      if (mounted) context.go(landingLocation);
+      if (mounted &&
+          GoRouter.of(context).state.matchedLocation == AppRoutes.login) {
+        context.go(landingLocation);
+      }
     } on DioException {
       if (mounted) _setError(t.errors.connectionFailed);
     } on LoginException catch (e) {
@@ -163,16 +164,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           case .accountLocked:
             _setError(t.login.errors.accountLocked);
           case .passwordExpired:
-            if (mounted) {
-              _setLoading(false);
-              context.push(
-                AppRoutes.changePassword,
-                extra: {
-                  'isExpired': true,
-                  'username': username,
-                },
-              );
-            }
+            _passwordController.clear();
+            _setLoading(false);
+            context.push(AppRoutes.changePassword, extra: username);
           case .mobileVerificationRequired:
             _setError(t.login.errors.mobileVerificationRequired);
           case _:

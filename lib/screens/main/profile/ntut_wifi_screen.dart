@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tattoo/components/feature_card.dart';
 import 'package:tattoo/components/notices.dart';
+import 'package:tattoo/components/section_header.dart';
 import 'package:tattoo/i18n/strings.g.dart';
 import 'package:tattoo/models/campus_wifi.dart';
 import 'package:tattoo/repositories/campus_wifi_repository.dart';
-import 'package:tattoo/screens/main/profile/ntut_wifi_android_guide.dart';
-import 'package:tattoo/screens/main/profile/ntut_wifi_ios_guide.dart';
 import 'package:tattoo/shells/showcase_shell.dart';
 import 'package:tattoo/utils/auto_spacing.dart';
 
@@ -28,10 +28,8 @@ class _NtutWifiScreenState extends ConsumerState<NtutWifiScreen> {
   bool _isProvisioning = false;
   bool _isSavingCompat = false;
   bool _isRemoving = false;
-  Ntut8021xRemovalStatus? _lastRemovalStatus;
 
   bool get _isBusy => _isProvisioning || _isSavingCompat || _isRemoving;
-  Ntut8021xProvisioningResult? _lastProvisioningResult;
   late final AppLifecycleListener _lifecycleListener;
 
   @override
@@ -39,7 +37,6 @@ class _NtutWifiScreenState extends ConsumerState<NtutWifiScreen> {
     super.initState();
     _lifecycleListener = AppLifecycleListener(
       onResume: () {
-        setState(() => _lastProvisioningResult = null);
         ref.invalidate(ntutWifiAssistantProvider);
       },
     );
@@ -81,65 +78,40 @@ class _NtutWifiScreenState extends ConsumerState<NtutWifiScreen> {
         .read(campusWifiRepositoryProvider)
         .openWifiPermissionSettings();
     if (!mounted || opened) return;
-    _showMessage(t.ntutWifi.openSettingsFailed);
+    _showMessage(t.ntutWifi.openPermissionSettingsFailed);
   }
 
-  Future<void> _runProvisioning() async {
+  Future<void> _runProvisioning({required bool saveToSystem}) async {
     if (_isBusy) return;
     setState(() {
-      _isProvisioning = true;
-      _lastRemovalStatus = null;
+      _isProvisioning = !saveToSystem;
+      _isSavingCompat = saveToSystem;
     });
     Ntut8021xProvisioningResult? result;
+    final repository = ref.read(campusWifiRepositoryProvider);
     try {
-      result = await ref
-          .read(campusWifiRepositoryProvider)
-          .provisionNtut8021x();
+      result = saveToSystem
+          ? await repository.saveNtut8021xToSystem()
+          : await repository.provisionNtut8021x();
     } catch (_) {
       result = null;
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isProvisioning = false;
-          _lastProvisioningResult = result;
-        });
-      }
     }
     if (!mounted) return;
-    ref.invalidate(ntutWifiAssistantProvider);
-    _showMessage(switch (result) {
-      final result? => _provisioningSnackBarMessage(result),
-      null => t.ntutWifi.provisioning.failed,
-    });
-  }
 
-  Future<void> _saveNtut8021xToSystem() async {
-    if (_isBusy) return;
-    setState(() {
-      _isSavingCompat = true;
-      _lastRemovalStatus = null;
-    });
-    Ntut8021xProvisioningResult? result;
+    // Use the refreshed state so a retry is suggested only if setup is available.
+    Ntut8021xAssistantData? updatedData;
+    ref.invalidate(ntutWifiAssistantProvider);
     try {
-      result = await ref
-          .read(campusWifiRepositoryProvider)
-          .saveNtut8021xToSystem();
+      updatedData = await ref.read(ntutWifiAssistantProvider.future);
     } catch (_) {
-      result = null;
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isSavingCompat = false;
-          _lastProvisioningResult = result;
-        });
-      }
+      // The page already displays the load error.
     }
     if (!mounted) return;
-    ref.invalidate(ntutWifiAssistantProvider);
-    _showMessage(switch (result) {
-      final result? => _provisioningSnackBarMessage(result),
-      null => t.ntutWifi.provisioning.compatFailed,
+    setState(() {
+      _isProvisioning = false;
+      _isSavingCompat = false;
     });
+    _showMessage(_provisioningSnackBarMessage(result?.status, updatedData));
   }
 
   Future<void> _removeNtut8021x(CampusWifiCapabilities capabilities) async {
@@ -176,10 +148,6 @@ class _NtutWifiScreenState extends ConsumerState<NtutWifiScreen> {
       return;
     }
 
-    setState(() {
-      _lastProvisioningResult = null;
-      _lastRemovalStatus = null;
-    });
     Ntut8021xRemovalStatus status;
     try {
       status = await ref.read(campusWifiRepositoryProvider).removeNtut8021x();
@@ -187,12 +155,22 @@ class _NtutWifiScreenState extends ConsumerState<NtutWifiScreen> {
       status = .failed;
     }
     if (!mounted) return;
-    setState(() {
-      _isRemoving = false;
-      _lastRemovalStatus = status;
-    });
+    setState(() => _isRemoving = false);
     ref.invalidate(ntutWifiAssistantProvider);
-    _showMessage(_removalSnackBarMessage(status));
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(t.ntutWifi.removal.title.spaced),
+        content: Text(_removalMessage(status).spaced),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(t.general.ok.spaced),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showMessage(String message) {
@@ -201,22 +179,38 @@ class _NtutWifiScreenState extends ConsumerState<NtutWifiScreen> {
       ..showSnackBar(SnackBar(content: Text(message.spaced)));
   }
 
-  String _provisioningSnackBarMessage(Ntut8021xProvisioningResult result) {
-    return switch (result.status) {
-      .success => t.ntutWifi.provisioning.success,
-      .configured => t.ntutWifi.ios.configured,
-      .cancelled => t.ntutWifi.ios.cancelled,
-      .alreadyAssociated => t.ntutWifi.ios.alreadyAssociated,
-      .successPendingWifi => t.ntutWifi.provisioning.successPendingWifi,
-      .approvalPending => t.ntutWifi.provisioning.approvalPending,
-      .approvalRejected => t.ntutWifi.provisioning.approvalRejected,
-      .validationUnavailable => t.ntutWifi.provisioning.validationUnavailable,
-      .unsupportedPlatform => t.ntutWifi.provisioning.unsupportedPlatform,
-      .failed => t.ntutWifi.provisioning.failed,
-      .compatSuccess => t.ntutWifi.provisioning.compatSuccess,
-      .compatAlreadyExists => t.ntutWifi.provisioning.compatAlreadyExists,
-      .compatCancelled => t.ntutWifi.provisioning.compatCancelled,
-      .compatFailed => t.ntutWifi.provisioning.compatFailed,
+  String _provisioningSnackBarMessage(
+    Ntut8021xProvisioningStatus? status,
+    Ntut8021xAssistantData? data,
+  ) {
+    final wifi = t.ntutWifi;
+    final feedback = wifi.setupFeedback;
+    final canRetry =
+        data != null &&
+        _hasSetupCredentials(data) &&
+        (data.canProvisionAutomatically || data.canUseCompatMode);
+    return switch (status) {
+      .success => wifi.provisioning.success,
+      .configured => wifi.ios.configured,
+      .cancelled || .compatCancelled => feedback.cancelled,
+      .alreadyAssociated => wifi.ios.alreadyAssociated,
+      .successPendingWifi => wifi.provisioning.successPendingWifi,
+      .approvalPending => wifi.provisioning.approvalPending,
+      .approvalRejected when data?.capabilities.canSaveToSystem == true =>
+        canRetry
+            ? feedback.approvalRejectedRetry
+            : feedback.approvalRejectedManual,
+      .approvalRejected
+          when data?.capabilities.canProvisionAutomatically == true =>
+        wifi.provisioning.approvalRejected,
+      .approvalRejected => feedback.approvalRejectedManual,
+      .validationUnavailable => wifi.provisioning.validationUnavailable,
+      .unsupportedPlatform => wifi.provisioning.unsupportedPlatform,
+      .failed ||
+      .compatFailed ||
+      null => canRetry ? feedback.failedRetry : wifi.provisioning.failed,
+      .compatSuccess => feedback.compatSuccess,
+      .compatAlreadyExists => feedback.compatAlreadyExists,
     };
   }
 
@@ -233,15 +227,15 @@ class _NtutWifiScreenState extends ConsumerState<NtutWifiScreen> {
             isProvisioning: _isProvisioning,
             isSavingCompat: _isSavingCompat,
             isRemoving: _isRemoving,
-            removalStatus: _lastRemovalStatus,
             onRemove: value.canRemoveConfiguration
                 ? () => _removeNtut8021x(value.capabilities)
                 : null,
-            onProvision: value.canProvisionAutomatically
-                ? _runProvisioning
+            onProvision:
+                _hasSetupCredentials(value) && value.canProvisionAutomatically
+                ? () => _runProvisioning(saveToSystem: false)
                 : null,
             onRetryCompat: value.canUseCompatMode
-                ? _saveNtut8021xToSystem
+                ? () => _runProvisioning(saveToSystem: true)
                 : null,
             onCopyIdentity: value.canCopyIdentity
                 ? () => _copyText(value.identity!)
@@ -256,8 +250,9 @@ class _NtutWifiScreenState extends ConsumerState<NtutWifiScreen> {
                 : null,
             onOpenWifiPermissionSettings:
                 value.capabilities.androidSdkInt != null &&
-                    (value.capabilities.isSuggestionPermissionDisallowed ||
-                        _lastProvisioningResult?.status == .approvalRejected)
+                    value.capabilities.isSupported &&
+                    value.capabilities.canProvisionAutomatically &&
+                    value.capabilities.isSuggestionPermissionDisallowed
                 ? _openWifiPermissionSettings
                 : null,
           ),
@@ -277,6 +272,9 @@ class _NtutWifiScreenState extends ConsumerState<NtutWifiScreen> {
   }
 }
 
+bool _hasSetupCredentials(Ntut8021xAssistantData data) =>
+    data.canCopyIdentity && data.canCopyPassword;
+
 String _removalMessage(Ntut8021xRemovalStatus status) {
   return switch (status) {
     .removed => t.ntutWifi.removal.removed,
@@ -287,23 +285,12 @@ String _removalMessage(Ntut8021xRemovalStatus status) {
   };
 }
 
-String _removalSnackBarMessage(Ntut8021xRemovalStatus status) {
-  return switch (status) {
-    .removed => t.ntutWifi.removal.snackbar.removed,
-    .removalRequested => t.ntutWifi.removal.snackbar.requested,
-    .manualRemovalRequired => t.ntutWifi.removal.snackbar.manualRequired,
-    .unsupportedPlatform => t.ntutWifi.removal.snackbar.unsupported,
-    .failed => t.ntutWifi.removal.snackbar.failed,
-  };
-}
-
 class _AssistantBody extends StatelessWidget {
   const _AssistantBody({
     required this.data,
     required this.isProvisioning,
     required this.isSavingCompat,
     required this.isRemoving,
-    this.removalStatus,
     this.onRemove,
     this.onProvision,
     this.onRetryCompat,
@@ -317,7 +304,6 @@ class _AssistantBody extends StatelessWidget {
   final bool isProvisioning;
   final bool isSavingCompat;
   final bool isRemoving;
-  final Ntut8021xRemovalStatus? removalStatus;
   final VoidCallback? onRemove;
   final VoidCallback? onProvision;
   final VoidCallback? onRetryCompat;
@@ -331,206 +317,426 @@ class _AssistantBody extends StatelessWidget {
     final theme = Theme.of(context);
     final isIos = theme.platform == .iOS;
     final isBusy = isProvisioning || isSavingCompat || isRemoving;
-    final guide = t.ntutWifi.manualGuide;
-
+    final capabilities = data.capabilities;
+    final setupAction = onRetryCompat ?? onProvision;
+    // The repository can return normal mode before credentials are available.
+    final missingCredentials =
+        data.status == .notLoggedIn ||
+        data.status == .credentialsMissing ||
+        (data.status == .ready && !_hasSetupCredentials(data));
+    final hasSetupWithoutCredentials =
+        missingCredentials &&
+        capabilities.isSupported &&
+        (capabilities.isSuggestionPermissionDisallowed
+            ? capabilities.canSaveToSystem
+            : capabilities.canProvisionAutomatically ||
+                  (data.pendingPromptReason != null &&
+                      capabilities.canSaveToSystem));
+    final showAutoSetup = setupAction != null || hasSetupWithoutCredentials;
+    final showPrimaryButton = showAutoSetup || onOpenWifiSettings != null;
+    final automaticUpdate =
+        !isIos &&
+        data.lastProvisioningMode != .compat &&
+        data.screenMode != .compatRetry &&
+        !capabilities.isSuggestionPermissionDisallowed &&
+        !(missingCredentials &&
+            data.pendingPromptReason != null &&
+            capabilities.canSaveToSystem);
+    // Explain the available setup options based on this device's capabilities.
+    final subtitle = switch (capabilities) {
+      _ when showAutoSetup => t.ntutWifi.description,
+      _ when isIos => t.ntutWifi.ios.deviceRequired,
+      _ when capabilities.isLegacyAndroidManualOnly =>
+        t.ntutWifi.legacyManualOnly,
+      _ when onOpenWifiPermissionSettings != null =>
+        t.ntutWifi.manualOnlyPermission,
+      _ => t.ntutWifi.unsupportedPlatform,
+    };
+    final statusNotice = _statusNotice(
+      missingCredentials: missingCredentials,
+      canSetUp: setupAction != null,
+      isBusy: isBusy,
+    );
+    final manualStatusNotice = showAutoSetup ? null : statusNotice;
+    final lockoutNotice = BackgroundNotice(
+      text: t.ntutWifi.accountLockoutWarning.spaced,
+      noticeType: .warning,
+    );
+    final autoSetupSection = showAutoSetup
+        ? _WifiAutoSetupSection(
+            automaticUpdate: automaticUpdate,
+            isIos: isIos,
+            isBusy: isBusy,
+            statusNotice: statusNotice,
+            onOpenWifiSettings: onOpenWifiSettings,
+          )
+        : null;
+    final manualGuide = _NtutWifiManualGuide(
+      platform: theme.platform,
+      isBusy: isBusy,
+      onCopyIdentity: onCopyIdentity,
+      onCopyPassword: onCopyPassword,
+      onOpenWifiSettings: onOpenWifiSettings,
+    );
+    final bottomActions = showPrimaryButton || onRemove != null
+        ? _WifiBottomActions(
+            isBusy: isBusy,
+            isProvisioning: isProvisioning,
+            isSavingCompat: isSavingCompat,
+            isRemoving: isRemoving,
+            showAutoSetup: showAutoSetup,
+            showPrimaryButton: showPrimaryButton,
+            primaryAction: showAutoSetup ? setupAction : onOpenWifiSettings,
+            onRemove: onRemove,
+          )
+        : null;
     return Stack(
       children: [
         ShowcaseShell(
           icon: Icon(Icons.wifi, color: theme.colorScheme.primary),
           title: t.ntutWifi.connectTitle.spaced,
-          subtitle: t.ntutWifi.description.spaced,
+          subtitle: subtitle.spaced,
           body: Column(
-            crossAxisAlignment: .stretch,
+            mainAxisSize: .min,
+            crossAxisAlignment: .center,
             spacing: 8,
             children: [
-              if (isIos && !data.capabilities.canProvisionAutomatically)
-                BackgroundNotice(
-                  text: t.ntutWifi.ios.deviceRequired.spaced,
-                  noticeType: .warning,
-                ),
-              if (data.status != .ready)
-                BackgroundNotice(
-                  text: _statusMessage(data, isIos: isIos).spaced,
-                  noticeType: _statusNoticeType(data.status),
-                ),
-              if (onOpenWifiPermissionSettings case final onOpen?)
-                BackgroundNotice(
-                  text: t.ntutWifi.permissionRequired.spaced,
-                  noticeType: .warning,
-                  action: TextButton.icon(
-                    onPressed: isBusy ? null : onOpen,
-                    icon: const Icon(Icons.settings_outlined),
-                    label: Text(
-                      t.ntutWifi.actions.openWifiPermissionSettings.spaced,
-                    ),
-                  ),
-                ),
-              if (_modeNoticeMessage(data, isIos: isIos) case final message?)
-                BackgroundNotice(
-                  text: message.spaced,
-                  noticeType: _modeNoticeType(data),
-                ),
-              if (removalStatus case final status?)
-                BackgroundNotice(
-                  text: _removalMessage(status).spaced,
-                  noticeType: switch (status) {
-                    .failed || .unsupportedPlatform => .error,
-                    .manualRemovalRequired || .removalRequested => .warning,
-                    .removed => .info,
-                  },
-                ),
-              switch (theme.platform) {
-                .iOS => NtutWifiIosGuide(
-                  onCopyIdentity: onCopyIdentity,
-                  onCopyPassword: onCopyPassword,
-                ),
-                _ => NtutWifiAndroidGuide(
-                  androidSdkInt: data.capabilities.androidSdkInt,
-                  onCopyIdentity: onCopyIdentity,
-                  onCopyPassword: onCopyPassword,
-                ),
-              },
-              if (!data.canRemoveConfiguration &&
-                  (data.lastProvisioningMode == .compat ||
-                      data.screenMode == .manualOnly ||
-                      data.canUseCompatMode))
-                Padding(
-                  padding: const .symmetric(horizontal: 24),
-                  child: Text(
-                    guide.removeManually.spaced,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              if (onOpenWifiSettings case final onOpen?)
-                TextButton.icon(
-                  onPressed: isBusy ? null : onOpen,
-                  icon: const Icon(Icons.settings_outlined),
-                  label: Text(t.ntutWifi.actions.openWifiSettings.spaced),
-                ),
+              ?manualStatusNotice,
+              lockoutNotice,
+              ?autoSetupSection,
+              manualGuide,
             ],
           ),
-          // ShowcaseShell reserves room for one button; make room for the
-          // remove button too so the last content can scroll clear of it.
-          footer: SizedBox(height: onRemove == null ? 0 : 56),
+          // Keep the final guide content scrollable above the fixed actions.
+          footer: SizedBox(
+            height: bottomActions == null
+                ? 0
+                : onRemove == null
+                ? 56
+                : 112,
+          ),
         ),
+        if (bottomActions case final actions?)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: actions,
+          ),
+      ],
+    );
+  }
 
-        // Bottom buttons with gradient fade
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: SafeArea(
-            top: false,
-            child: Container(
-              width: .infinity,
-              padding: const .only(top: 16),
+  Widget? _statusNotice({
+    required bool missingCredentials,
+    required bool canSetUp,
+    required bool isBusy,
+  }) {
+    if (missingCredentials) {
+      return BackgroundNotice(
+        text:
+            (data.status == .notLoggedIn
+                    ? t.ntutWifi.notLoggedIn
+                    : t.ntutWifi.credentialsMissing)
+                .spaced,
+        noticeType: .warning,
+      );
+    }
+
+    final pending = data.pendingPromptReason;
+    final usedCompat = data.lastProvisioningMode == .compat;
+    final permissionAction = onOpenWifiPermissionSettings;
+    if (pending != null || permissionAction != null) {
+      final (message, noticeType) = switch (pending) {
+        _? when !canSetUp => (
+          t.ntutWifi.manualUpdateRequired,
+          NoticeType.warning,
+        ),
+        .credentialChanged => (
+          t.ntutWifi.compatUpdateRequired,
+          NoticeType.warning,
+        ),
+        .suggestionFallbackRequired => (
+          t.ntutWifi.suggestionFallbackRequired,
+          NoticeType.warning,
+        ),
+        null when !canSetUp => (
+          t.ntutWifi.permissionRequired,
+          NoticeType.warning,
+        ),
+        null when usedCompat => (
+          t.ntutWifi.compatSavedPermission,
+          NoticeType.info,
+        ),
+        null => (t.ntutWifi.compatAvailablePermission, NoticeType.info),
+      };
+      final showPermissionAction =
+          permissionAction != null && (pending == null || !canSetUp);
+      return BackgroundNotice(
+        text: message.spaced,
+        noticeType: noticeType,
+        action: showPermissionAction
+            ? TextButton.icon(
+                onPressed: isBusy ? null : permissionAction,
+                icon: const Icon(Icons.settings_outlined),
+                label: Text(
+                  t.ntutWifi.actions.openWifiPermissionSettings.spaced,
+                ),
+              )
+            : null,
+      );
+    }
+
+    return usedCompat
+        ? ClearNotice(text: t.ntutWifi.compatModeSavedHint.spaced)
+        : null;
+  }
+}
+
+class _WifiAutoSetupSection extends StatelessWidget {
+  const _WifiAutoSetupSection({
+    required this.automaticUpdate,
+    required this.isIos,
+    required this.isBusy,
+    required this.statusNotice,
+    required this.onOpenWifiSettings,
+  });
+
+  final bool automaticUpdate;
+  final bool isIos;
+  final bool isBusy;
+  final Widget? statusNotice;
+  final VoidCallback? onOpenWifiSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final autoSetup = t.ntutWifi.autoSetup;
+
+    return Column(
+      crossAxisAlignment: .center,
+      spacing: 8,
+      children: [
+        SectionHeader(title: autoSetup.title.spaced),
+        ?statusNotice,
+        FeatureCard(
+          icon: Icons.sync,
+          title:
+              (automaticUpdate
+                      ? autoSetup.automaticUpdateTitle
+                      : autoSetup.confirmUpdateTitle)
+                  .spaced,
+          description:
+              (automaticUpdate
+                      ? autoSetup.automaticUpdateDescription
+                      : autoSetup.confirmUpdateDescription)
+                  .spaced,
+        ),
+        FeatureCard(
+          icon: Icons.wifi_off,
+          title: autoSetup.avoidAutoJoinTitle.spaced,
+          description:
+              (isIos
+                      ? '${autoSetup.avoidAutoJoinDescription} ${autoSetup.iosSettingsHint}'
+                      : autoSetup.avoidAutoJoinDescription)
+                  .spaced,
+        ),
+        if (onOpenWifiSettings case final onOpen?)
+          TextButton.icon(
+            onPressed: isBusy ? null : onOpen,
+            icon: const Icon(Icons.settings_outlined),
+            label: Text(t.ntutWifi.actions.openWifiSettings.spaced),
+          ),
+      ],
+    );
+  }
+}
+
+class _WifiBottomActions extends StatelessWidget {
+  const _WifiBottomActions({
+    required this.isBusy,
+    required this.isProvisioning,
+    required this.isSavingCompat,
+    required this.isRemoving,
+    required this.showAutoSetup,
+    required this.showPrimaryButton,
+    required this.primaryAction,
+    required this.onRemove,
+  });
+
+  final bool isBusy;
+  final bool isProvisioning;
+  final bool isSavingCompat;
+  final bool isRemoving;
+  final bool showAutoSetup;
+  final bool showPrimaryButton;
+  final VoidCallback? primaryAction;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final wifi = t.ntutWifi;
+    final buttons = [
+      if (showPrimaryButton)
+        FilledButton(
+          onPressed: isBusy ? null : primaryAction,
+          child: Padding(
+            padding: const .all(6),
+            child: isProvisioning || isSavingCompat
+                ? const _ButtonProgress()
+                : Text(
+                    (showAutoSetup
+                            ? wifi.addConfiguration
+                            : wifi.actions.openWifiSettings)
+                        .spaced,
+                  ),
+          ),
+        ),
+      if (onRemove case final remove?)
+        OutlinedButton(
+          onPressed: isBusy ? null : remove,
+          child: Padding(
+            padding: const .all(6),
+            child: isRemoving
+                ? const _ButtonProgress()
+                : Text(wifi.removeConfiguration.spaced),
+          ),
+        ),
+    ];
+
+    final backgroundColor = Theme.of(context).scaffoldBackgroundColor;
+    return Stack(
+      clipBehavior: .none,
+      children: [
+        Positioned.fill(
+          top: -(buttons.length == 1 ? 24.0 : 48.0),
+          child: IgnorePointer(
+            child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: .bottomCenter,
                   end: .topCenter,
                   colors: [
-                    theme.scaffoldBackgroundColor,
-                    theme.scaffoldBackgroundColor,
-                    theme.scaffoldBackgroundColor.withValues(alpha: 0),
+                    backgroundColor,
+                    backgroundColor,
+                    backgroundColor.withValues(alpha: 0),
                   ],
                   stops: const [0.0, 0.6, 1.0],
-                ),
-              ),
-              child: Padding(
-                padding: const .fromLTRB(16, 8, 16, 0),
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  mainAxisSize: .min,
-                  spacing: 8,
-                  children: [
-                    FilledButton(
-                      onPressed: isBusy ? null : onRetryCompat ?? onProvision,
-                      child: Padding(
-                        padding: const .all(6),
-                        child: isProvisioning || isSavingCompat
-                            ? const _ButtonProgress()
-                            : Text(t.ntutWifi.addConfiguration.spaced),
-                      ),
-                    ),
-                    if (onRemove case final onRemove?)
-                      OutlinedButton(
-                        onPressed: isBusy ? null : onRemove,
-                        child: Padding(
-                          padding: const .all(6),
-                          child: isRemoving
-                              ? const _ButtonProgress()
-                              : Text(t.ntutWifi.removeConfiguration.spaced),
-                        ),
-                      ),
-                  ],
                 ),
               ),
             ),
           ),
         ),
+        Padding(
+          padding: const .fromLTRB(16, 8, 16, 0),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            mainAxisSize: .min,
+            spacing: 8,
+            children: buttons,
+          ),
+        ),
       ],
     );
   }
+}
 
-  String _statusMessage(Ntut8021xAssistantData data, {required bool isIos}) {
-    return switch (data.status) {
-      .ready =>
-        '${isIos ? t.ntutWifi.ios.intro : t.ntutWifi.intro}\n${t.ntutWifi.accountHint}',
-      .notLoggedIn => t.ntutWifi.notLoggedIn,
-      .credentialsMissing =>
-        '${t.ntutWifi.credentialsMissing}\n${t.ntutWifi.accountHint}',
-      .unsupportedPlatform => t.ntutWifi.unsupportedPlatform,
+class _NtutWifiManualGuide extends StatelessWidget {
+  const _NtutWifiManualGuide({
+    required this.platform,
+    required this.isBusy,
+    this.onCopyIdentity,
+    this.onCopyPassword,
+    this.onOpenWifiSettings,
+  });
+
+  final TargetPlatform platform;
+  final bool isBusy;
+  final VoidCallback? onCopyIdentity;
+  final VoidCallback? onCopyPassword;
+  final VoidCallback? onOpenWifiSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final openSettingsDescription = switch (platform) {
+      .iOS => t.ntutWifi.manualGuide.openIos,
+      // Default to Android instructions for every non-iOS platform.
+      _ => t.ntutWifi.manualGuide.openAndroid,
     };
-  }
-
-  NoticeType _statusNoticeType(Ntut8021xAssistantStatus status) {
-    return switch (status) {
-      .ready => .info,
-      .notLoggedIn || .credentialsMissing => .warning,
-      .unsupportedPlatform => .error,
+    final connectDescription = switch (platform) {
+      .iOS => t.ntutWifi.manualGuide.trustIos,
+      // Default to Android instructions for every non-iOS platform.
+      _ => t.ntutWifi.manualGuide.configureAndroid,
     };
-  }
 
-  String? _modeNoticeMessage(
-    Ntut8021xAssistantData data, {
-    required bool isIos,
-  }) {
-    if (data.status != .ready) return null;
-
-    if (data.capabilities.isLegacyAndroidManualOnly) {
-      return t.ntutWifi.legacyManualOnly;
-    }
-
-    if (data.pendingCompatPromptReason == .credentialChanged) {
-      return isIos
-          ? t.ntutWifi.ios.updateRequired
-          : t.ntutWifi.compatUpdateRequired;
-    }
-
-    if (data.pendingCompatPromptReason == .suggestionFallbackRequired) {
-      return t.ntutWifi.suggestionFallbackRequired;
-    }
-
-    if (data.lastProvisioningMode == .compat) {
-      return t.ntutWifi.compatModeSavedHint;
-    }
-
-    return null;
-  }
-
-  NoticeType _modeNoticeType(Ntut8021xAssistantData data) {
-    if (data.capabilities.isLegacyAndroidManualOnly ||
-        data.screenMode == .permissionRequired) {
-      return .warning;
-    }
-
-    if (data.pendingCompatPromptReason != null) {
-      return .warning;
-    }
-
-    return .info;
+    return Column(
+      crossAxisAlignment: .center,
+      spacing: 8,
+      children: [
+        SectionHeader(title: t.ntutWifi.manualGuide.title.spaced),
+        FeatureCard(
+          icon: Icons.wifi_find,
+          title: t.ntutWifi.manualGuide.selectNetwork.spaced,
+          description: openSettingsDescription.spaced,
+        ),
+        if (platform == .iOS)
+          Text(
+            t.ntutWifi.autoSetup.iosSettingsHint.spaced,
+            textAlign: .center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          )
+        // Default to the Android Wi-Fi settings action for non-iOS platforms.
+        else if (onOpenWifiSettings case final onOpen?)
+          TextButton.icon(
+            onPressed: isBusy ? null : onOpen,
+            icon: const Icon(Icons.settings_outlined),
+            label: Text(t.ntutWifi.actions.openWifiSettings.spaced),
+          ),
+        FeatureCard(
+          icon: Icons.person_outline,
+          title: t.ntutWifi.manualGuide.enterAccount.spaced,
+          description: t.ntutWifi.manualGuide.accountHint.spaced,
+        ),
+        Wrap(
+          alignment: .center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (onCopyIdentity case final onCopy?)
+              TextButton.icon(
+                onPressed: onCopy,
+                icon: const Icon(Icons.content_copy),
+                label: Text(t.ntutWifi.manualGuide.copyIdentity.spaced),
+              ),
+            if (onCopyPassword case final onCopy?)
+              TextButton.icon(
+                onPressed: onCopy,
+                icon: const Icon(Icons.content_copy),
+                label: Text(t.ntutWifi.manualGuide.copyPassword.spaced),
+              ),
+          ],
+        ),
+        if (platform == .iOS)
+          FeatureCard(
+            icon: Icons.verified_user_outlined,
+            title: t.ntutWifi.manualGuide.iosJoin.spaced,
+            description: connectDescription.spaced,
+          )
+        // Default to the Android authentication setup card for non-iOS platforms.
+        else
+          FeatureCard(
+            icon: Icons.verified_user_outlined,
+            title: t.ntutWifi.manualGuide.connect.spaced,
+            description: connectDescription.spaced,
+          ),
+        FeatureCard(
+          icon: Icons.sync,
+          title: t.ntutWifi.manualGuide.passwordChangeTitle.spaced,
+          description: t.ntutWifi.manualGuide.passwordChangeHint.spaced,
+        ),
+      ],
+    );
   }
 }
 

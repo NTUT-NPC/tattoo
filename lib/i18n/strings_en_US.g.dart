@@ -74,11 +74,9 @@ class _Translations$newFeatures$en_US extends Translations$newFeatures$zh_TW {
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override late final _Translations$newFeatures$campusWifi$en_US campusWifi = _Translations$newFeatures$campusWifi$en_US._(_root);
-	@override late final _Translations$newFeatures$androidWidget$en_US androidWidget = _Translations$newFeatures$androidWidget$en_US._(_root);
-	@override late final _Translations$newFeatures$campusMap$en_US campusMap = _Translations$newFeatures$campusMap$en_US._(_root);
-	@override late final _Translations$newFeatures$materialDownload$en_US materialDownload = _Translations$newFeatures$materialDownload$en_US._(_root);
-	@override late final _Translations$newFeatures$ntutSu$en_US ntutSu = _Translations$newFeatures$ntutSu$en_US._(_root);
+	@override late final _Translations$newFeatures$courseInfoPanel$en_US courseInfoPanel = _Translations$newFeatures$courseInfoPanel$en_US._(_root);
+	@override late final _Translations$newFeatures$campusMapUpgrade$en_US campusMapUpgrade = _Translations$newFeatures$campusMapUpgrade$en_US._(_root);
+	@override late final _Translations$newFeatures$smootherAndMoreStable$en_US smootherAndMoreStable = _Translations$newFeatures$smootherAndMoreStable$en_US._(_root);
 }
 
 // Path: whatsNew
@@ -92,6 +90,7 @@ class _Translations$whatsNew$en_US extends Translations$whatsNew$zh_TW {
 	@override String get announcement => 'TAT has new features';
 	@override String get view => 'View';
 	@override String get gotIt => 'Got it';
+	@override late final _Translations$whatsNew$viewOnGitHub$en_US viewOnGitHub = _Translations$whatsNew$viewOnGitHub$en_US._(_root);
 }
 
 // Path: campusMap
@@ -114,6 +113,7 @@ class _Translations$campusMap$en_US extends Translations$campusMap$zh_TW {
 	@override String get loadFailed => 'Map data could not be loaded. Check your connection and try again.';
 	@override String get refresh => 'Refresh map data';
 	@override String get resetOrientation => 'Reset map orientation';
+	@override String get shareSpace => 'Share map space';
 	@override String get roomDetails => 'Space details';
 	@override String get copyId => 'Copy ID';
 	@override String get copyDetails => 'Copy details';
@@ -475,38 +475,35 @@ class _Translations$ntutWifi$en_US extends Translations$ntutWifi$zh_TW {
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get permissionRequired => 'Wi-Fi control permission was denied. Allow TAT to control Wi-Fi in settings, then return and try again.';
+	@override String get title => 'NTUT-802.1X';
 	@override String get connectTitle => 'Connect to campus WiFi';
 	@override String get description => 'Follow the manual connection guide below, or use the button at the bottom to set up NTUT-802.1X automatically.';
-	@override String get addConfiguration => 'Enable auto-join';
-	@override String get removeConfiguration => 'Remove auto-join configuration';
-	@override late final _Translations$ntutWifi$manualGuide$en_US manualGuide = _Translations$ntutWifi$manualGuide$en_US._(_root);
-	@override String get title => 'NTUT-802.1X';
-	@override String get entryDescription => 'Automatically add NTUT-802.1X with your saved portal credentials';
-	@override String get intro => 'Add NTUT-802.1X with your saved portal credentials.';
-	@override String get accountHint => 'Use your student or staff ID directly. Do not append @ntut.edu.tw.';
-	@override String androidVersion({required Object sdkInt}) => 'Android API ${sdkInt}';
-	@override String get unsupportedPlatform => 'Automatic Wi-Fi setup is unavailable on this device.';
+	@override String get manualOnlyPermission => 'NTUT-802.1X can currently only be set up manually.';
+	@override String get legacyManualOnly => 'This Android version only supports manual setup. Follow the guide below to connect to campus Wi-Fi.';
+	@override String get unsupportedPlatform => 'This device only supports manual setup. Follow the guide below to connect to campus Wi-Fi.';
+	@override late final _Translations$ntutWifi$autoSetup$en_US autoSetup = _Translations$ntutWifi$autoSetup$en_US._(_root);
 	@override String get notLoggedIn => 'Sign in to use your portal credentials.';
 	@override String get credentialsMissing => 'Sign in again to save your portal password.';
-	@override String get olderAndroidWarning => 'Field names may differ on Android 10 and 11.';
+	@override String get manualUpdateRequired => 'TAT cannot update your Wi-Fi configuration. Update it manually in system Wi-Fi settings.';
+	@override String get compatUpdateRequired => 'Your portal credentials changed. Set up Wi-Fi again to update them.';
+	@override String get suggestionFallbackRequired => 'Automatic setup did not finish. Try again or follow the manual guide below.';
+	@override String get permissionRequired => 'Allow TAT to control Wi-Fi for automatic setup, or follow the manual guide below.';
+	@override String get compatAvailablePermission => 'Wi-Fi can be set up using compatibility mode. Allow TAT to control Wi-Fi for a better connection experience.';
+	@override String get compatSavedPermission => 'Wi-Fi was last set up using compatibility mode. Allow TAT to control Wi-Fi for a better connection experience.';
+	@override String get compatModeSavedHint => 'Wi-Fi was last set up using compatibility mode. For a better connection experience, first forget NTUT-802.1X in system Wi-Fi settings, then set up the network again here.';
+	@override String get accountLockoutWarning => 'After changing your portal password, promptly update the Wi-Fi password on all your devices to avoid locking your account.';
+	@override late final _Translations$ntutWifi$manualGuide$en_US manualGuide = _Translations$ntutWifi$manualGuide$en_US._(_root);
+	@override String get addConfiguration => 'Enable auto-join';
+	@override String get removeConfiguration => 'Remove auto-join configuration';
+	@override late final _Translations$ntutWifi$actions$en_US actions = _Translations$ntutWifi$actions$en_US._(_root);
 	@override String get copyFailed => 'Copy failed';
 	@override String get openSettingsFailed => 'Unable to open Wi-Fi settings';
 	@override String get openPanelFailed => 'Unable to open the Wi-Fi quick panel';
-	@override String get systemCertificatesHint => 'Uses system certificates, domain ntut.edu.tw, and PEAP/GTC.';
-	@override String get automaticProvisionUnavailable => 'Use the manual settings below.';
-	@override String get compatModeSavedHint => 'Saved to system Wi-Fi. Update it here if your password changes.';
-	@override String get compatUpdateRequired => 'Your password changed. Update the saved Wi-Fi configuration.';
-	@override String get suggestionFallbackRequired => 'Automatic update failed. Use compatibility mode.';
-	@override String get legacyManualOnly => 'Android 9 and earlier require manual setup.';
+	@override String get openPermissionSettingsFailed => 'Unable to open permission settings';
+	@override late final _Translations$ntutWifi$setupFeedback$en_US setupFeedback = _Translations$ntutWifi$setupFeedback$en_US._(_root);
+	@override late final _Translations$ntutWifi$provisioning$en_US provisioning = _Translations$ntutWifi$provisioning$en_US._(_root);
 	@override late final _Translations$ntutWifi$removal$en_US removal = _Translations$ntutWifi$removal$en_US._(_root);
 	@override late final _Translations$ntutWifi$ios$en_US ios = _Translations$ntutWifi$ios$en_US._(_root);
-	@override late final _Translations$ntutWifi$sections$en_US sections = _Translations$ntutWifi$sections$en_US._(_root);
-	@override late final _Translations$ntutWifi$actions$en_US actions = _Translations$ntutWifi$actions$en_US._(_root);
-	@override late final _Translations$ntutWifi$fields$en_US fields = _Translations$ntutWifi$fields$en_US._(_root);
-	@override late final _Translations$ntutWifi$fieldValues$en_US fieldValues = _Translations$ntutWifi$fieldValues$en_US._(_root);
-	@override late final _Translations$ntutWifi$fallbackSteps$en_US fallbackSteps = _Translations$ntutWifi$fallbackSteps$en_US._(_root);
-	@override late final _Translations$ntutWifi$provisioning$en_US provisioning = _Translations$ntutWifi$provisioning$en_US._(_root);
 	@override late final _Translations$ntutWifi$compatPrompt$en_US compatPrompt = _Translations$ntutWifi$compatPrompt$en_US._(_root);
 }
 
@@ -597,70 +594,60 @@ class _Translations$changePassword$en_US extends Translations$changePassword$zh_
 
 	// Translations
 	@override String get title => 'Change Password';
-	@override String get titleExpired => 'Change Expired Password';
-	@override String get expiredNotice => 'Your password has expired. Please set a new password to continue.';
+	@override String get expiredNotice => 'Your password has expired. Please change it now.';
 	@override String get currentPassword => 'Current Password';
 	@override String get newPassword => 'New Password';
 	@override String get confirmPassword => 'Confirm New Password';
 	@override String get submit => 'Change Password';
 	@override String get success => 'Password changed successfully';
+	@override String get signInWithNewPassword => 'Password changed. Sign in with your new password.';
+	@override String get passwordRequirement => 'Passwords must be 8 to 14 characters and include uppercase and lowercase letters, a number, and a symbol. They must not contain your account ID or match any of your previous three passwords.';
+	@override String get afterChangeNotice => 'After changing your password, promptly sign in again on your other devices and update saved passwords in Wi-Fi, email clients, and other apps. Repeated automatic retries may lock your account.';
 	@override late final _Translations$changePassword$errors$en_US errors = _Translations$changePassword$errors$en_US._(_root);
 }
 
-// Path: newFeatures.campusWifi
-class _Translations$newFeatures$campusWifi$en_US extends Translations$newFeatures$campusWifi$zh_TW {
-	_Translations$newFeatures$campusWifi$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+// Path: newFeatures.courseInfoPanel
+class _Translations$newFeatures$courseInfoPanel$en_US extends Translations$newFeatures$courseInfoPanel$zh_TW {
+	_Translations$newFeatures$courseInfoPanel$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
 
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Auto-connect to campus Wi-Fi';
-	@override String get iosDescription => 'Automatically join the NTUT-802.1X campus Wi-Fi with your portal account, no manual setup needed.';
-	@override String get androidDescription => 'Fixed issues connecting to the NTUT-802.1X campus Wi-Fi, so you can now connect reliably.';
+	@override String get title => 'Redesigned course information panel';
+	@override String get description => 'Course details are now clearer and easier to scan. Tap to copy course information, or open the campus map to see where the class meets.';
 }
 
-// Path: newFeatures.androidWidget
-class _Translations$newFeatures$androidWidget$en_US extends Translations$newFeatures$androidWidget$zh_TW {
-	_Translations$newFeatures$androidWidget$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+// Path: newFeatures.campusMapUpgrade
+class _Translations$newFeatures$campusMapUpgrade$en_US extends Translations$newFeatures$campusMapUpgrade$zh_TW {
+	_Translations$newFeatures$campusMapUpgrade$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
 
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Home screen widget';
-	@override String get description => 'Add your latest timetable to your home screen for easy access anytime.';
+	@override String get title => 'A major campus map upgrade';
+	@override String get description => 'Quickly find period product pickup points, AEDs, and other important campus facilities, then share a selected place with a link. Search is more powerful too, with building abbreviations and room numbers such as “3rd Academic 201”.';
 }
 
-// Path: newFeatures.campusMap
-class _Translations$newFeatures$campusMap$en_US extends Translations$newFeatures$campusMap$zh_TW {
-	_Translations$newFeatures$campusMap$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+// Path: newFeatures.smootherAndMoreStable
+class _Translations$newFeatures$smootherAndMoreStable$en_US extends Translations$newFeatures$smootherAndMoreStable$zh_TW {
+	_Translations$newFeatures$smootherAndMoreStable$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
 
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Campus map';
-	@override String get description => 'View campus buildings and floor plans, and search for classrooms or teachers by name.';
+	@override String get title => 'Smoother and more reliable';
+	@override String get description => 'Improved scrolling on the timetable and scores pages, campus map search performance, and sign-in reliability. Password expiry days are now more accurate, and you can stay signed in and change an expired password directly in TAT.';
 }
 
-// Path: newFeatures.materialDownload
-class _Translations$newFeatures$materialDownload$en_US extends Translations$newFeatures$materialDownload$zh_TW {
-	_Translations$newFeatures$materialDownload$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+// Path: whatsNew.viewOnGitHub
+class _Translations$whatsNew$viewOnGitHub$en_US extends Translations$whatsNew$viewOnGitHub$zh_TW {
+	_Translations$whatsNew$viewOnGitHub$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
 
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Course material downloads';
-	@override String get description => 'Browse and download iSchool course materials from the course details.';
-}
-
-// Path: newFeatures.ntutSu
-class _Translations$newFeatures$ntutSu$en_US extends Translations$newFeatures$ntutSu$zh_TW {
-	_Translations$newFeatures$ntutSu$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
-
-	final TranslationsEnUs _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Student Union';
-	@override String get description => 'Find links to student rights resources and get help from the Student Union with everyday campus issues.';
+	@override String get title => 'View more on GitHub';
+	@override String get description => 'Have a GitHub account? Give us a star to speed up development.';
 }
 
 // Path: campusMap.facility
@@ -752,7 +739,6 @@ class _Translations$login$errors$en_US extends Translations$login$errors$zh_TW {
 	@override String get loginFailed => 'Login failed. Please verify your credentials.';
 	@override String get wrongCredentials => 'Incorrect student ID or password.';
 	@override String get accountLocked => 'Account locked due to too many failed attempts. Please try again later.';
-	@override String get passwordExpired => 'Your password has expired. Please change it on the NTUT portal.';
 	@override String get mobileVerificationRequired => 'Mobile phone verification is required. Please complete it on the NTUT portal.';
 }
 
@@ -908,6 +894,7 @@ class _Translations$profile$passwordExpiry$en_US extends Translations$profile$pa
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
+	@override String get expired => 'Your password has expired. Please change it as soon as possible.';
 	@override String warning({required num days}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(days,
 		one: 'Password expires in 1 day',
 		other: 'Password expires in ${days} days',
@@ -1008,6 +995,23 @@ class _Translations$scanner$guide$en_US extends Translations$scanner$guide$zh_TW
 	@override String get button => 'Got it';
 }
 
+// Path: ntutWifi.autoSetup
+class _Translations$ntutWifi$autoSetup$en_US extends Translations$ntutWifi$autoSetup$zh_TW {
+	_Translations$ntutWifi$autoSetup$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+
+	final TranslationsEnUs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Automatic connection setup';
+	@override String get automaticUpdateTitle => 'Update your Wi-Fi password automatically';
+	@override String get automaticUpdateDescription => 'After setting up Wi-Fi with TAT, sign in to TAT again when your campus portal password changes to update your Wi-Fi configuration automatically.';
+	@override String get confirmUpdateTitle => 'Update your Wi-Fi password';
+	@override String get confirmUpdateDescription => 'After setting up Wi-Fi with TAT, sign in to TAT again when your campus portal password changes and follow the prompt to update your Wi-Fi configuration.';
+	@override String get avoidAutoJoinTitle => 'Avoid unexpected connections';
+	@override String get avoidAutoJoinDescription => 'To prevent your device from joining campus Wi-Fi automatically, turn off auto-join in system Wi-Fi settings and connect manually when needed.';
+	@override String get iosSettingsHint => 'Go to Settings → Wi-Fi.';
+}
+
 // Path: ntutWifi.manualGuide
 class _Translations$ntutWifi$manualGuide$en_US extends Translations$ntutWifi$manualGuide$zh_TW {
 	_Translations$ntutWifi$manualGuide$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
@@ -1016,68 +1020,19 @@ class _Translations$ntutWifi$manualGuide$en_US extends Translations$ntutWifi$man
 
 	// Translations
 	@override String get title => 'Manual connection guide';
-	@override String get selectNetwork => '1. Select the network';
+	@override String get selectNetwork => 'Select the network';
 	@override String get openAndroid => 'Open Wi-Fi settings and select NTUT-802.1X.';
 	@override String get openIos => 'Go to Settings → Wi-Fi and select NTUT-802.1X.';
-	@override String get enterAccount => '2. Enter your portal credentials';
-	@override String get connect => '3. Confirm and connect';
-	@override String get configureAndroid => 'Choose PEAP, GTC and system certificates. Set the domain to ntut.edu.tw, then connect.';
-	@override String get configureOlderAndroid => 'Use PEAP, GTC, system certificates and the domain ntut.edu.tw. Field names may vary by version.';
+	@override String get enterAccount => 'Enter your portal credentials';
+	@override String get accountHint => 'Use your student or staff ID directly. Do not append @ntut.edu.tw.';
 	@override String get copyIdentity => 'Copy username';
 	@override String get copyPassword => 'Copy password';
-	@override String get removeManually => 'To remove this network, forget it in system Wi-Fi settings.';
-	@override String get trustIos => 'Tap Join. If prompted about a certificate, verify that it belongs to the campus server at ntut.edu.tw before trusting it.';
-}
-
-// Path: ntutWifi.removal
-class _Translations$ntutWifi$removal$en_US extends Translations$ntutWifi$removal$zh_TW {
-	_Translations$ntutWifi$removal$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
-
-	final TranslationsEnUs _root; // ignore: unused_field
-
-	// Translations
-	@override String get button => 'Remove NTUT-802.1X configuration';
-	@override String get title => 'Remove NTUT-802.1X?';
-	@override late final _Translations$ntutWifi$removal$confirmation$en_US confirmation = _Translations$ntutWifi$removal$confirmation$en_US._(_root);
-	@override String get confirm => 'Remove configuration';
-	@override String get removing => 'Removing configuration…';
-	@override String get removed => 'TAT\'s suggestions were removed and automatic updates are off. Forget manually saved networks in Wi-Fi settings.';
-	@override String get requested => 'Removal requested and automatic updates are off. Check Settings > Wi-Fi to confirm.';
-	@override String get manualRequired => 'Automatic updates are off. Forget the saved network in Wi-Fi settings.';
-	@override String get unsupported => 'Forget the network manually in Wi-Fi settings.';
-	@override String get failed => 'Removal failed. Try again or forget the network in Wi-Fi settings.';
-	@override late final _Translations$ntutWifi$removal$snackbar$en_US snackbar = _Translations$ntutWifi$removal$snackbar$en_US._(_root);
-}
-
-// Path: ntutWifi.ios
-class _Translations$ntutWifi$ios$en_US extends Translations$ntutWifi$ios$zh_TW {
-	_Translations$ntutWifi$ios$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
-
-	final TranslationsEnUs _root; // ignore: unused_field
-
-	// Translations
-	@override String get intro => 'Join NTUT-802.1X with your saved portal credentials and approve the system prompt.';
-	@override String get connect => 'Connect to NTUT-802.1X';
-	@override String get certificatesHint => 'Uses PEAP and system-trusted certificates for ntut.edu.tw.';
-	@override String get deviceRequired => 'Automatic setup requires a physical iPhone or iPad.';
-	@override String get configured => 'Configuration saved. Check Settings > Wi-Fi for connection status.';
-	@override String get cancelled => 'Request cancelled.';
-	@override String get alreadyAssociated => 'Already connected. Check the saved credentials in Settings > Wi-Fi.';
-	@override String get updateRequired => 'Your credentials changed. Connect again to update them.';
-	@override String get openSettings => '1. Open Settings > Wi-Fi.';
-	@override String get enterCredentials => '3. Enter your credentials. Only trust the campus server\'s certificate.';
-}
-
-// Path: ntutWifi.sections
-class _Translations$ntutWifi$sections$en_US extends Translations$ntutWifi$sections$zh_TW {
-	_Translations$ntutWifi$sections$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
-
-	final TranslationsEnUs _root; // ignore: unused_field
-
-	// Translations
-	@override String get quickActions => 'Quick Actions';
-	@override String get recommendedSettings => 'Recommended Settings';
-	@override String get fallback => 'Manual Fallback';
+	@override String get connect => 'Choose the correct settings and connect';
+	@override String get configureAndroid => 'For the CA certificate, select “Use system certificates”; set the domain to ntut.edu.tw; choose PEAP as the EAP method and GTC for Phase 2 authentication. Some settings may require tapping “View more”.';
+	@override String get iosJoin => 'Join campus Wi-Fi';
+	@override String get trustIos => 'Tap Join. If prompted about a certificate, verify that it is for ntut.edu.tw before trusting it.';
+	@override String get passwordChangeTitle => 'Update passwords manually';
+	@override String get passwordChangeHint => 'After changing your campus portal password, promptly update the Wi-Fi password on all your devices to avoid account lockout caused by repeated automatic retries.';
 }
 
 // Path: ntutWifi.actions
@@ -1087,53 +1042,23 @@ class _Translations$ntutWifi$actions$en_US extends Translations$ntutWifi$actions
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get autoProvision => 'Add NTUT-802.1X Automatically';
-	@override String get autoProvisioning => 'Adding NTUT-802.1X…';
-	@override String get retryCompatProvision => 'Retry with Compat Mode';
-	@override String get updateCompatProvision => 'Update with Compat Mode';
 	@override String get openWifiSettings => 'Open Wi-Fi Settings';
-	@override String get openWifiPanel => 'Open Wi-Fi Panel';
 	@override String get openWifiPermissionSettings => 'Open permission settings';
 }
 
-// Path: ntutWifi.fields
-class _Translations$ntutWifi$fields$en_US extends Translations$ntutWifi$fields$zh_TW {
-	_Translations$ntutWifi$fields$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+// Path: ntutWifi.setupFeedback
+class _Translations$ntutWifi$setupFeedback$en_US extends Translations$ntutWifi$setupFeedback$zh_TW {
+	_Translations$ntutWifi$setupFeedback$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
 
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get ssid => 'Network name';
-	@override String get eapMethod => 'EAP method';
-	@override String get phase2Auth => 'Phase 2 authentication';
-	@override String get identity => 'Identity';
-	@override String get password => 'Password';
-	@override String get caCertificate => 'CA certificate';
-	@override String get domain => 'Domain';
-}
-
-// Path: ntutWifi.fieldValues
-class _Translations$ntutWifi$fieldValues$en_US extends Translations$ntutWifi$fieldValues$zh_TW {
-	_Translations$ntutWifi$fieldValues$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
-
-	final TranslationsEnUs _root; // ignore: unused_field
-
-	// Translations
-	@override String get passwordSaved => 'Saved on this device and ready to copy';
-	@override String get passwordUnavailable => 'Sign in again to copy the password';
-	@override String get systemCertificates => 'Use system certificates';
-}
-
-// Path: ntutWifi.fallbackSteps
-class _Translations$ntutWifi$fallbackSteps$en_US extends Translations$ntutWifi$fallbackSteps$zh_TW {
-	_Translations$ntutWifi$fallbackSteps$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
-
-	final TranslationsEnUs _root; // ignore: unused_field
-
-	// Translations
-	@override String get openSettings => '1. Open Wi-Fi settings or the Wi-Fi quick panel.';
-	@override String get selectNetwork => '2. Choose or add NTUT-802.1X.';
-	@override String get useDisplayedValues => '3. Fill in the SSID, PEAP, GTC, identity, password, and domain shown below.';
+	@override String get approvalRejectedRetry => 'Wi-Fi control permission was denied. Try again or set up Wi-Fi manually.';
+	@override String get approvalRejectedManual => 'Wi-Fi control permission was denied. Follow the manual guide.';
+	@override String get failedRetry => 'Setup failed. Try again or set up Wi-Fi manually.';
+	@override String get cancelled => 'Setup cancelled.';
+	@override String get compatSuccess => 'Wi-Fi configuration saved. Check the connection in system settings.';
+	@override String get compatAlreadyExists => 'This network already exists. Check the saved credentials in Wi-Fi settings.';
 }
 
 // Path: ntutWifi.provisioning
@@ -1143,17 +1068,47 @@ class _Translations$ntutWifi$provisioning$en_US extends Translations$ntutWifi$pr
 	final TranslationsEnUs _root; // ignore: unused_field
 
 	// Translations
-	@override String get success => 'NTUT-802.1X added.';
-	@override String get successPendingWifi => 'Network added. Turn on Wi-Fi to connect.';
-	@override String get approvalPending => 'Awaiting Wi-Fi suggestion approval.';
-	@override String get approvalRejected => 'Allow TAT in Wi-Fi control settings.';
-	@override String get validationUnavailable => 'Use manual setup on this device.';
+	@override String get success => 'Wi-Fi network suggestion added.';
+	@override String get successPendingWifi => 'Network suggestion added. Turn on Wi-Fi.';
+	@override String get approvalPending => 'Approve the Wi-Fi setup request from your device.';
+	@override String get approvalRejected => 'Allow TAT in Wi-Fi control settings or set up Wi-Fi manually.';
+	@override String get validationUnavailable => 'Wi-Fi setup could not be completed. Follow the manual guide.';
 	@override String get unsupportedPlatform => 'Automatic setup is unavailable.';
 	@override String get failed => 'Setup failed. Try manual setup.';
 	@override String get compatSuccess => 'Wi-Fi configuration saved.';
 	@override String get compatAlreadyExists => 'Network already saved. Check its password in Wi-Fi settings.';
 	@override String get compatCancelled => 'Update cancelled.';
 	@override String get compatFailed => 'Update failed. Try manual setup.';
+}
+
+// Path: ntutWifi.removal
+class _Translations$ntutWifi$removal$en_US extends Translations$ntutWifi$removal$zh_TW {
+	_Translations$ntutWifi$removal$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+
+	final TranslationsEnUs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Remove NTUT-802.1X?';
+	@override late final _Translations$ntutWifi$removal$confirmation$en_US confirmation = _Translations$ntutWifi$removal$confirmation$en_US._(_root);
+	@override String get confirm => 'Remove configuration';
+	@override String get removed => 'TAT\'s suggestions were removed and automatic updates are off. Forget manually saved networks in Wi-Fi settings.';
+	@override String get requested => 'Removal requested and automatic updates are off. Check Settings > Wi-Fi to confirm.';
+	@override String get manualRequired => 'Automatic updates are off. Forget the saved network in Wi-Fi settings.';
+	@override String get unsupported => 'Forget the network manually in Wi-Fi settings.';
+	@override String get failed => 'Removal failed. Try again or forget the network in Wi-Fi settings.';
+}
+
+// Path: ntutWifi.ios
+class _Translations$ntutWifi$ios$en_US extends Translations$ntutWifi$ios$zh_TW {
+	_Translations$ntutWifi$ios$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
+
+	final TranslationsEnUs _root; // ignore: unused_field
+
+	// Translations
+	@override String get deviceRequired => 'Automatic setup requires a physical iPhone or iPad.';
+	@override String get configured => 'Configuration saved. Check Settings > Wi-Fi for connection status.';
+	@override String get cancelled => 'Request cancelled.';
+	@override String get alreadyAssociated => 'Already connected. Check the saved credentials in Settings > Wi-Fi.';
 }
 
 // Path: ntutWifi.compatPrompt
@@ -1323,20 +1278,6 @@ class _Translations$ntutWifi$removal$confirmation$en_US extends Translations$ntu
 	@override String get ios => 'Request removal of TAT\'s configuration and stop automatic updates? This may disconnect Wi-Fi. Configurations added elsewhere remain unchanged.';
 }
 
-// Path: ntutWifi.removal.snackbar
-class _Translations$ntutWifi$removal$snackbar$en_US extends Translations$ntutWifi$removal$snackbar$zh_TW {
-	_Translations$ntutWifi$removal$snackbar$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
-
-	final TranslationsEnUs _root; // ignore: unused_field
-
-	// Translations
-	@override String get removed => 'Network suggestions removed';
-	@override String get requested => 'Removal requested';
-	@override String get manualRequired => 'Forget the saved network in Wi-Fi settings';
-	@override String get unsupported => 'Manual removal required';
-	@override String get failed => 'Removal failed';
-}
-
 // Path: changePassword.errors.server
 class _Translations$changePassword$errors$server$en_US extends Translations$changePassword$errors$server$zh_TW {
 	_Translations$changePassword$errors$server$en_US._(TranslationsEnUs root) : this._root = root, super.internal(root);
@@ -1371,21 +1312,18 @@ class _Translations$courseTable$detail$materials$saved$en_US extends Translation
 extension on TranslationsEnUs {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
-			'newFeatures.campusWifi.title' => 'Auto-connect to campus Wi-Fi',
-			'newFeatures.campusWifi.iosDescription' => 'Automatically join the NTUT-802.1X campus Wi-Fi with your portal account, no manual setup needed.',
-			'newFeatures.campusWifi.androidDescription' => 'Fixed issues connecting to the NTUT-802.1X campus Wi-Fi, so you can now connect reliably.',
-			'newFeatures.androidWidget.title' => 'Home screen widget',
-			'newFeatures.androidWidget.description' => 'Add your latest timetable to your home screen for easy access anytime.',
-			'newFeatures.campusMap.title' => 'Campus map',
-			'newFeatures.campusMap.description' => 'View campus buildings and floor plans, and search for classrooms or teachers by name.',
-			'newFeatures.materialDownload.title' => 'Course material downloads',
-			'newFeatures.materialDownload.description' => 'Browse and download iSchool course materials from the course details.',
-			'newFeatures.ntutSu.title' => 'Student Union',
-			'newFeatures.ntutSu.description' => 'Find links to student rights resources and get help from the Student Union with everyday campus issues.',
+			'newFeatures.courseInfoPanel.title' => 'Redesigned course information panel',
+			'newFeatures.courseInfoPanel.description' => 'Course details are now clearer and easier to scan. Tap to copy course information, or open the campus map to see where the class meets.',
+			'newFeatures.campusMapUpgrade.title' => 'A major campus map upgrade',
+			'newFeatures.campusMapUpgrade.description' => 'Quickly find period product pickup points, AEDs, and other important campus facilities, then share a selected place with a link. Search is more powerful too, with building abbreviations and room numbers such as “3rd Academic 201”.',
+			'newFeatures.smootherAndMoreStable.title' => 'Smoother and more reliable',
+			'newFeatures.smootherAndMoreStable.description' => 'Improved scrolling on the timetable and scores pages, campus map search performance, and sign-in reliability. Password expiry days are now more accurate, and you can stay signed in and change an expired password directly in TAT.',
 			'whatsNew.title' => 'What\'s New',
 			'whatsNew.announcement' => 'TAT has new features',
 			'whatsNew.view' => 'View',
 			'whatsNew.gotIt' => 'Got it',
+			'whatsNew.viewOnGitHub.title' => 'View more on GitHub',
+			'whatsNew.viewOnGitHub.description' => 'Have a GitHub account? Give us a star to speed up development.',
 			'campusMap.title' => 'Campus Map',
 			'campusMap.selectBuilding' => 'Select a building',
 			'campusMap.search' => 'Search',
@@ -1399,6 +1337,7 @@ extension on TranslationsEnUs {
 			'campusMap.loadFailed' => 'Map data could not be loaded. Check your connection and try again.',
 			'campusMap.refresh' => 'Refresh map data',
 			'campusMap.resetOrientation' => 'Reset map orientation',
+			'campusMap.shareSpace' => 'Share map space',
 			'campusMap.roomDetails' => 'Space details',
 			'campusMap.copyId' => 'Copy ID',
 			'campusMap.copyDetails' => 'Copy details',
@@ -1527,7 +1466,6 @@ extension on TranslationsEnUs {
 			'login.errors.loginFailed' => 'Login failed. Please verify your credentials.',
 			'login.errors.wrongCredentials' => 'Incorrect student ID or password.',
 			'login.errors.accountLocked' => 'Account locked due to too many failed attempts. Please try again later.',
-			'login.errors.passwordExpired' => 'Your password has expired. Please change it on the NTUT portal.',
 			'login.errors.mobileVerificationRequired' => 'Mobile phone verification is required. Please complete it on the NTUT portal.',
 			'nav.home' => 'Home',
 			'nav.courseTable' => 'Courses',
@@ -1656,6 +1594,7 @@ extension on TranslationsEnUs {
 			'iSchoolPlus.network.openGuide' => 'View VPN Instructions',
 			'iSchoolPlus.network.openGuideFailed' => 'Unable to open the VPN instructions. Please try again later.',
 			'profile.dataDisclaimer' => 'Reference only. Not official.',
+			'profile.passwordExpiry.expired' => 'Your password has expired. Please change it as soon as possible.',
 			'profile.passwordExpiry.warning' => ({required num days}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(days, one: 'Password expires in 1 day', other: 'Password expires in ${days} days', ), 
 			'profile.passwordExpiry.action' => 'Change',
 			'profile.sections.accountSettings' => 'Account Settings',
@@ -1728,102 +1667,83 @@ extension on TranslationsEnUs {
 			'scanner.guide.step3' => '3. Click "Scan QR code"',
 			'scanner.guide.button' => 'Got it',
 			'scanner.invalidUrl' => 'Invalid URL',
-			'ntutWifi.permissionRequired' => 'Wi-Fi control permission was denied. Allow TAT to control Wi-Fi in settings, then return and try again.',
+			'ntutWifi.title' => 'NTUT-802.1X',
 			'ntutWifi.connectTitle' => 'Connect to campus WiFi',
 			'ntutWifi.description' => 'Follow the manual connection guide below, or use the button at the bottom to set up NTUT-802.1X automatically.',
-			'ntutWifi.addConfiguration' => 'Enable auto-join',
-			'ntutWifi.removeConfiguration' => 'Remove auto-join configuration',
-			'ntutWifi.manualGuide.title' => 'Manual connection guide',
-			'ntutWifi.manualGuide.selectNetwork' => '1. Select the network',
-			'ntutWifi.manualGuide.openAndroid' => 'Open Wi-Fi settings and select NTUT-802.1X.',
-			'ntutWifi.manualGuide.openIos' => 'Go to Settings → Wi-Fi and select NTUT-802.1X.',
-			'ntutWifi.manualGuide.enterAccount' => '2. Enter your portal credentials',
-			'ntutWifi.manualGuide.connect' => '3. Confirm and connect',
-			'ntutWifi.manualGuide.configureAndroid' => 'Choose PEAP, GTC and system certificates. Set the domain to ntut.edu.tw, then connect.',
-			'ntutWifi.manualGuide.configureOlderAndroid' => 'Use PEAP, GTC, system certificates and the domain ntut.edu.tw. Field names may vary by version.',
-			'ntutWifi.manualGuide.copyIdentity' => 'Copy username',
-			'ntutWifi.manualGuide.copyPassword' => 'Copy password',
-			'ntutWifi.manualGuide.removeManually' => 'To remove this network, forget it in system Wi-Fi settings.',
-			'ntutWifi.manualGuide.trustIos' => 'Tap Join. If prompted about a certificate, verify that it belongs to the campus server at ntut.edu.tw before trusting it.',
-			'ntutWifi.title' => 'NTUT-802.1X',
-			'ntutWifi.entryDescription' => 'Automatically add NTUT-802.1X with your saved portal credentials',
-			'ntutWifi.intro' => 'Add NTUT-802.1X with your saved portal credentials.',
-			'ntutWifi.accountHint' => 'Use your student or staff ID directly. Do not append @ntut.edu.tw.',
-			'ntutWifi.androidVersion' => ({required Object sdkInt}) => 'Android API ${sdkInt}',
-			'ntutWifi.unsupportedPlatform' => 'Automatic Wi-Fi setup is unavailable on this device.',
+			'ntutWifi.manualOnlyPermission' => 'NTUT-802.1X can currently only be set up manually.',
+			'ntutWifi.legacyManualOnly' => 'This Android version only supports manual setup. Follow the guide below to connect to campus Wi-Fi.',
+			'ntutWifi.unsupportedPlatform' => 'This device only supports manual setup. Follow the guide below to connect to campus Wi-Fi.',
+			'ntutWifi.autoSetup.title' => 'Automatic connection setup',
+			'ntutWifi.autoSetup.automaticUpdateTitle' => 'Update your Wi-Fi password automatically',
+			'ntutWifi.autoSetup.automaticUpdateDescription' => 'After setting up Wi-Fi with TAT, sign in to TAT again when your campus portal password changes to update your Wi-Fi configuration automatically.',
+			'ntutWifi.autoSetup.confirmUpdateTitle' => 'Update your Wi-Fi password',
+			'ntutWifi.autoSetup.confirmUpdateDescription' => 'After setting up Wi-Fi with TAT, sign in to TAT again when your campus portal password changes and follow the prompt to update your Wi-Fi configuration.',
+			'ntutWifi.autoSetup.avoidAutoJoinTitle' => 'Avoid unexpected connections',
+			'ntutWifi.autoSetup.avoidAutoJoinDescription' => 'To prevent your device from joining campus Wi-Fi automatically, turn off auto-join in system Wi-Fi settings and connect manually when needed.',
+			'ntutWifi.autoSetup.iosSettingsHint' => 'Go to Settings → Wi-Fi.',
 			'ntutWifi.notLoggedIn' => 'Sign in to use your portal credentials.',
 			'ntutWifi.credentialsMissing' => 'Sign in again to save your portal password.',
-			'ntutWifi.olderAndroidWarning' => 'Field names may differ on Android 10 and 11.',
+			'ntutWifi.manualUpdateRequired' => 'TAT cannot update your Wi-Fi configuration. Update it manually in system Wi-Fi settings.',
+			'ntutWifi.compatUpdateRequired' => 'Your portal credentials changed. Set up Wi-Fi again to update them.',
+			'ntutWifi.suggestionFallbackRequired' => 'Automatic setup did not finish. Try again or follow the manual guide below.',
+			'ntutWifi.permissionRequired' => 'Allow TAT to control Wi-Fi for automatic setup, or follow the manual guide below.',
+			'ntutWifi.compatAvailablePermission' => 'Wi-Fi can be set up using compatibility mode. Allow TAT to control Wi-Fi for a better connection experience.',
+			'ntutWifi.compatSavedPermission' => 'Wi-Fi was last set up using compatibility mode. Allow TAT to control Wi-Fi for a better connection experience.',
+			'ntutWifi.compatModeSavedHint' => 'Wi-Fi was last set up using compatibility mode. For a better connection experience, first forget NTUT-802.1X in system Wi-Fi settings, then set up the network again here.',
+			'ntutWifi.accountLockoutWarning' => 'After changing your portal password, promptly update the Wi-Fi password on all your devices to avoid locking your account.',
+			'ntutWifi.manualGuide.title' => 'Manual connection guide',
+			'ntutWifi.manualGuide.selectNetwork' => 'Select the network',
+			'ntutWifi.manualGuide.openAndroid' => 'Open Wi-Fi settings and select NTUT-802.1X.',
+			'ntutWifi.manualGuide.openIos' => 'Go to Settings → Wi-Fi and select NTUT-802.1X.',
+			'ntutWifi.manualGuide.enterAccount' => 'Enter your portal credentials',
+			'ntutWifi.manualGuide.accountHint' => 'Use your student or staff ID directly. Do not append @ntut.edu.tw.',
+			'ntutWifi.manualGuide.copyIdentity' => 'Copy username',
+			'ntutWifi.manualGuide.copyPassword' => 'Copy password',
+			'ntutWifi.manualGuide.connect' => 'Choose the correct settings and connect',
+			'ntutWifi.manualGuide.configureAndroid' => 'For the CA certificate, select “Use system certificates”; set the domain to ntut.edu.tw; choose PEAP as the EAP method and GTC for Phase 2 authentication. Some settings may require tapping “View more”.',
+			'ntutWifi.manualGuide.iosJoin' => 'Join campus Wi-Fi',
+			'ntutWifi.manualGuide.trustIos' => 'Tap Join. If prompted about a certificate, verify that it is for ntut.edu.tw before trusting it.',
+			'ntutWifi.manualGuide.passwordChangeTitle' => 'Update passwords manually',
+			'ntutWifi.manualGuide.passwordChangeHint' => 'After changing your campus portal password, promptly update the Wi-Fi password on all your devices to avoid account lockout caused by repeated automatic retries.',
+			'ntutWifi.addConfiguration' => 'Enable auto-join',
+			'ntutWifi.removeConfiguration' => 'Remove auto-join configuration',
+			'ntutWifi.actions.openWifiSettings' => 'Open Wi-Fi Settings',
+			'ntutWifi.actions.openWifiPermissionSettings' => 'Open permission settings',
 			'ntutWifi.copyFailed' => 'Copy failed',
 			'ntutWifi.openSettingsFailed' => 'Unable to open Wi-Fi settings',
 			'ntutWifi.openPanelFailed' => 'Unable to open the Wi-Fi quick panel',
-			'ntutWifi.systemCertificatesHint' => 'Uses system certificates, domain ntut.edu.tw, and PEAP/GTC.',
-			'ntutWifi.automaticProvisionUnavailable' => 'Use the manual settings below.',
-			'ntutWifi.compatModeSavedHint' => 'Saved to system Wi-Fi. Update it here if your password changes.',
-			'ntutWifi.compatUpdateRequired' => 'Your password changed. Update the saved Wi-Fi configuration.',
-			'ntutWifi.suggestionFallbackRequired' => 'Automatic update failed. Use compatibility mode.',
-			'ntutWifi.legacyManualOnly' => 'Android 9 and earlier require manual setup.',
-			'ntutWifi.removal.button' => 'Remove NTUT-802.1X configuration',
-			'ntutWifi.removal.title' => 'Remove NTUT-802.1X?',
-			'ntutWifi.removal.confirmation.android10' => 'Remove TAT\'s network suggestions and stop automatic updates? This may disconnect Wi-Fi. Manually saved networks must be forgotten in Wi-Fi settings.',
-			'ntutWifi.removal.confirmation.android' => 'Remove TAT\'s network suggestions and stop automatic updates? This may disconnect Wi-Fi. Compatibility-mode or manually saved networks must be forgotten in Wi-Fi settings.',
-			'ntutWifi.removal.confirmation.ios' => 'Request removal of TAT\'s configuration and stop automatic updates? This may disconnect Wi-Fi. Configurations added elsewhere remain unchanged.',
-			'ntutWifi.removal.confirm' => 'Remove configuration',
-			'ntutWifi.removal.removing' => 'Removing configuration…',
-			'ntutWifi.removal.removed' => 'TAT\'s suggestions were removed and automatic updates are off. Forget manually saved networks in Wi-Fi settings.',
-			'ntutWifi.removal.requested' => 'Removal requested and automatic updates are off. Check Settings > Wi-Fi to confirm.',
-			'ntutWifi.removal.manualRequired' => 'Automatic updates are off. Forget the saved network in Wi-Fi settings.',
-			'ntutWifi.removal.unsupported' => 'Forget the network manually in Wi-Fi settings.',
-			'ntutWifi.removal.failed' => 'Removal failed. Try again or forget the network in Wi-Fi settings.',
-			'ntutWifi.removal.snackbar.removed' => 'Network suggestions removed',
-			'ntutWifi.removal.snackbar.requested' => 'Removal requested',
-			'ntutWifi.removal.snackbar.manualRequired' => 'Forget the saved network in Wi-Fi settings',
-			'ntutWifi.removal.snackbar.unsupported' => 'Manual removal required',
-			'ntutWifi.removal.snackbar.failed' => 'Removal failed',
-			'ntutWifi.ios.intro' => 'Join NTUT-802.1X with your saved portal credentials and approve the system prompt.',
-			'ntutWifi.ios.connect' => 'Connect to NTUT-802.1X',
-			'ntutWifi.ios.certificatesHint' => 'Uses PEAP and system-trusted certificates for ntut.edu.tw.',
-			'ntutWifi.ios.deviceRequired' => 'Automatic setup requires a physical iPhone or iPad.',
-			'ntutWifi.ios.configured' => 'Configuration saved. Check Settings > Wi-Fi for connection status.',
-			'ntutWifi.ios.cancelled' => 'Request cancelled.',
-			'ntutWifi.ios.alreadyAssociated' => 'Already connected. Check the saved credentials in Settings > Wi-Fi.',
-			'ntutWifi.ios.updateRequired' => 'Your credentials changed. Connect again to update them.',
-			'ntutWifi.ios.openSettings' => '1. Open Settings > Wi-Fi.',
-			'ntutWifi.ios.enterCredentials' => '3. Enter your credentials. Only trust the campus server\'s certificate.',
-			'ntutWifi.sections.quickActions' => 'Quick Actions',
-			'ntutWifi.sections.recommendedSettings' => 'Recommended Settings',
-			'ntutWifi.sections.fallback' => 'Manual Fallback',
-			'ntutWifi.actions.autoProvision' => 'Add NTUT-802.1X Automatically',
-			'ntutWifi.actions.autoProvisioning' => 'Adding NTUT-802.1X…',
-			'ntutWifi.actions.retryCompatProvision' => 'Retry with Compat Mode',
-			'ntutWifi.actions.updateCompatProvision' => 'Update with Compat Mode',
-			'ntutWifi.actions.openWifiSettings' => 'Open Wi-Fi Settings',
-			'ntutWifi.actions.openWifiPanel' => 'Open Wi-Fi Panel',
-			'ntutWifi.actions.openWifiPermissionSettings' => 'Open permission settings',
-			'ntutWifi.fields.ssid' => 'Network name',
-			'ntutWifi.fields.eapMethod' => 'EAP method',
-			'ntutWifi.fields.phase2Auth' => 'Phase 2 authentication',
-			'ntutWifi.fields.identity' => 'Identity',
-			'ntutWifi.fields.password' => 'Password',
-			'ntutWifi.fields.caCertificate' => 'CA certificate',
-			'ntutWifi.fields.domain' => 'Domain',
-			'ntutWifi.fieldValues.passwordSaved' => 'Saved on this device and ready to copy',
-			'ntutWifi.fieldValues.passwordUnavailable' => 'Sign in again to copy the password',
-			'ntutWifi.fieldValues.systemCertificates' => 'Use system certificates',
-			'ntutWifi.fallbackSteps.openSettings' => '1. Open Wi-Fi settings or the Wi-Fi quick panel.',
-			'ntutWifi.fallbackSteps.selectNetwork' => '2. Choose or add NTUT-802.1X.',
-			'ntutWifi.fallbackSteps.useDisplayedValues' => '3. Fill in the SSID, PEAP, GTC, identity, password, and domain shown below.',
-			'ntutWifi.provisioning.success' => 'NTUT-802.1X added.',
-			'ntutWifi.provisioning.successPendingWifi' => 'Network added. Turn on Wi-Fi to connect.',
-			'ntutWifi.provisioning.approvalPending' => 'Awaiting Wi-Fi suggestion approval.',
-			'ntutWifi.provisioning.approvalRejected' => 'Allow TAT in Wi-Fi control settings.',
-			'ntutWifi.provisioning.validationUnavailable' => 'Use manual setup on this device.',
+			'ntutWifi.openPermissionSettingsFailed' => 'Unable to open permission settings',
+			'ntutWifi.setupFeedback.approvalRejectedRetry' => 'Wi-Fi control permission was denied. Try again or set up Wi-Fi manually.',
+			'ntutWifi.setupFeedback.approvalRejectedManual' => 'Wi-Fi control permission was denied. Follow the manual guide.',
+			'ntutWifi.setupFeedback.failedRetry' => 'Setup failed. Try again or set up Wi-Fi manually.',
+			'ntutWifi.setupFeedback.cancelled' => 'Setup cancelled.',
+			'ntutWifi.setupFeedback.compatSuccess' => 'Wi-Fi configuration saved. Check the connection in system settings.',
+			'ntutWifi.setupFeedback.compatAlreadyExists' => 'This network already exists. Check the saved credentials in Wi-Fi settings.',
+			'ntutWifi.provisioning.success' => 'Wi-Fi network suggestion added.',
+			'ntutWifi.provisioning.successPendingWifi' => 'Network suggestion added. Turn on Wi-Fi.',
+			'ntutWifi.provisioning.approvalPending' => 'Approve the Wi-Fi setup request from your device.',
+			'ntutWifi.provisioning.approvalRejected' => 'Allow TAT in Wi-Fi control settings or set up Wi-Fi manually.',
+			'ntutWifi.provisioning.validationUnavailable' => 'Wi-Fi setup could not be completed. Follow the manual guide.',
 			'ntutWifi.provisioning.unsupportedPlatform' => 'Automatic setup is unavailable.',
 			'ntutWifi.provisioning.failed' => 'Setup failed. Try manual setup.',
 			'ntutWifi.provisioning.compatSuccess' => 'Wi-Fi configuration saved.',
 			'ntutWifi.provisioning.compatAlreadyExists' => 'Network already saved. Check its password in Wi-Fi settings.',
 			'ntutWifi.provisioning.compatCancelled' => 'Update cancelled.',
 			'ntutWifi.provisioning.compatFailed' => 'Update failed. Try manual setup.',
+			'ntutWifi.removal.title' => 'Remove NTUT-802.1X?',
+			'ntutWifi.removal.confirmation.android10' => 'Remove TAT\'s network suggestions and stop automatic updates? This may disconnect Wi-Fi. Manually saved networks must be forgotten in Wi-Fi settings.',
+			'ntutWifi.removal.confirmation.android' => 'Remove TAT\'s network suggestions and stop automatic updates? This may disconnect Wi-Fi. Compatibility-mode or manually saved networks must be forgotten in Wi-Fi settings.',
+			'ntutWifi.removal.confirmation.ios' => 'Request removal of TAT\'s configuration and stop automatic updates? This may disconnect Wi-Fi. Configurations added elsewhere remain unchanged.',
+			'ntutWifi.removal.confirm' => 'Remove configuration',
+			'ntutWifi.removal.removed' => 'TAT\'s suggestions were removed and automatic updates are off. Forget manually saved networks in Wi-Fi settings.',
+			'ntutWifi.removal.requested' => 'Removal requested and automatic updates are off. Check Settings > Wi-Fi to confirm.',
+			'ntutWifi.removal.manualRequired' => 'Automatic updates are off. Forget the saved network in Wi-Fi settings.',
+			'ntutWifi.removal.unsupported' => 'Forget the network manually in Wi-Fi settings.',
+			'ntutWifi.removal.failed' => 'Removal failed. Try again or forget the network in Wi-Fi settings.',
+			'ntutWifi.ios.deviceRequired' => 'Automatic setup requires a physical iPhone or iPad.',
+			'ntutWifi.ios.configured' => 'Configuration saved. Check Settings > Wi-Fi for connection status.',
+			'ntutWifi.ios.cancelled' => 'Request cancelled.',
+			'ntutWifi.ios.alreadyAssociated' => 'Already connected. Check the saved credentials in Settings > Wi-Fi.',
 			'ntutWifi.compatPrompt.title' => 'Update NTUT-802.1X',
 			'ntutWifi.compatPrompt.updateNow' => 'Update now',
 			'ntutWifi.compatPrompt.later' => 'Later',
@@ -1867,13 +1787,15 @@ extension on TranslationsEnUs {
 			'regedit.status.remoteOverride' => 'Forced (Remote)',
 			'regedit.invalidInput' => 'Invalid input',
 			'changePassword.title' => 'Change Password',
-			'changePassword.titleExpired' => 'Change Expired Password',
-			'changePassword.expiredNotice' => 'Your password has expired. Please set a new password to continue.',
+			'changePassword.expiredNotice' => 'Your password has expired. Please change it now.',
 			'changePassword.currentPassword' => 'Current Password',
 			'changePassword.newPassword' => 'New Password',
 			'changePassword.confirmPassword' => 'Confirm New Password',
 			'changePassword.submit' => 'Change Password',
 			'changePassword.success' => 'Password changed successfully',
+			'changePassword.signInWithNewPassword' => 'Password changed. Sign in with your new password.',
+			'changePassword.passwordRequirement' => 'Passwords must be 8 to 14 characters and include uppercase and lowercase letters, a number, and a symbol. They must not contain your account ID or match any of your previous three passwords.',
+			'changePassword.afterChangeNotice' => 'After changing your password, promptly sign in again on your other devices and update saved passwords in Wi-Fi, email clients, and other apps. Repeated automatic retries may lock your account.',
 			'changePassword.errors.emptyFields' => 'Please fill in all fields',
 			'changePassword.errors.mismatch' => 'New passwords do not match',
 			'changePassword.errors.failed' => ({required Object error}) => 'Password change failed: ${error}',
@@ -1883,8 +1805,6 @@ extension on TranslationsEnUs {
 			'changePassword.errors.server.authFailed' => 'Current password is incorrect',
 			'changePassword.errors.server.minAge' => 'Password cannot be changed more than once per day',
 			'changePassword.errors.server.historyRepeat' => 'Password cannot be the same as any of the last 3 passwords used',
-			_ => null,
-		} ?? switch (path) {
 			'changePassword.errors.server.sameAsUsername' => 'Password cannot be the same as your student ID',
 			'changePassword.errors.server.length' => 'Password length must be between 8 and 14 characters',
 			'changePassword.errors.server.complexity' => 'Password must contain uppercase, lowercase, numbers, and symbols',

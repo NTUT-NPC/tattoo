@@ -31,9 +31,11 @@ android {
         create("staging") {
             applicationId = "club.ntut.tattoo"
             resValue("string", "app_name", "Tattoo")
+            manifestPlaceholders["appLinkHost"] = "tattoo.ntut.app"
         }
         create("production") {
             resValue("string", "app_name", "TAT")
+            manifestPlaceholders["appLinkHost"] = "tat.ntut.app"
         }
     }
 
