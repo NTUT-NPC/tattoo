@@ -5,7 +5,7 @@ publish_to: 'none'
 version: 2.3.0+5921
 
 environment:
-  sdk: ^3.13.2
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
