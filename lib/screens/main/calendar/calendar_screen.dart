@@ -1,3 +1,5 @@
+// TableCalendar's ink effects require a legacy Material ancestor.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy_material;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
