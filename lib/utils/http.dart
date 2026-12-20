@@ -8,7 +8,6 @@ import 'package:dio/src/transformers/util/consolidate_bytes.dart'; // ignore: im
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:dio_redirect_interceptor/dio_redirect_interceptor.dart';
 import 'package:intl/intl.dart';
-import 'package:native_dio_adapter/native_dio_adapter.dart';
 import 'package:tattoo/services/firebase_service.dart';
 
 export 'package:dio/dio.dart';
@@ -43,13 +42,7 @@ class HttpsInterceptor extends Interceptor {
 /// [Interceptor] to filter out invalid Set-Cookie headers from responses.
 ///
 /// [ISchoolPlusService] sets cookies with invalid names, causing parsing errors.
-///
-/// [NativeAdapter] (Cronet/URLSession) comma-joins multiple Set-Cookie values
-/// into a single header entry. This interceptor splits them before validation
-/// so that one invalid cookie doesn't take down the entire Set-Cookie header.
 class InvalidCookieFilter extends Interceptor {
-  static final _setCookieReg = RegExp(r',(?=[^;,]+?=)');
-
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     final setCookieHeaders = response.headers[HttpHeaders.setCookieHeader];
@@ -59,9 +52,7 @@ class InvalidCookieFilter extends Interceptor {
     }
 
     final validCookies = <String>[];
-    for (final cookie in setCookieHeaders.expand(
-      (h) => h.split(_setCookieReg),
-    )) {
+    for (final cookie in setCookieHeaders) {
       if (cookie.isEmpty) continue;
       final trimmed = cookie.trimLeft();
       try {
@@ -217,27 +208,7 @@ class ClientIdentifierInterceptor extends Interceptor {
   }
 }
 
-/// Strips null-valued headers that [CookieManager] injects.
-///
-/// `dio_cookie_manager` explicitly sets `Cookie: null` when no cookies exist
-/// for a URL. Native HTTP adapters forward this as the literal header
-/// `Cookie: null`, which NTUT's BigIP ASM flags as bot behavior (HTTP 403).
-class NullHeaderInterceptor extends Interceptor {
-  @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    options.headers.removeWhere(
-      (_, value) => value == null || value.toString() == 'null',
-    );
-    handler.next(options);
-  }
-}
-
 /// Creates a new Dio instance with configured interceptors.
-///
-/// On Android and iOS, HTTPS requests ride on the platform's native TLS stack
-/// via [NativeAdapter] (Cronet on Android, URLSession on iOS). Campus Wi-Fi
-/// has a TLS DPI that RSTs connections whose ClientHello fingerprint isn't on
-/// its allowlist; dart:io's BoringSSL fails, but Cronet and URLSession pass.
 ///
 /// Cookies are shared across clients via the global [cookieJar] by default.
 /// Set [useCookies] to false for public requests that must remain isolated from
@@ -249,18 +220,9 @@ Dio createDio({bool useCookies = true}) {
       followRedirects: false,
     );
 
-  if (Platform.isAndroid || Platform.isIOS) {
-    dio.httpClientAdapter = NativeAdapter(
-      createCupertinoConfiguration: () =>
-          URLSessionConfiguration.defaultSessionConfiguration()
-            ..httpShouldSetCookies = false,
-    );
-  }
-
   dio.interceptors.addAll([
     HttpsInterceptor(), // Enforce HTTPS
     if (useCookies) _RedirectCookieManager(cookieJar), // Store cookies
-    NullHeaderInterceptor(), // Strip Cookie: null from dio_cookie_manager
     ClientIdentifierInterceptor(), // Identify app on campus Wi-Fi
     LogInterceptor(), // Log requests and responses
     RedirectInterceptor(

@@ -56,7 +56,6 @@ jobs:
           --build-number "${{ inputs.build_number }}"
           --no-pub
           --dart-define=USE_FIREBASE=true
-          --dart-define=cronetHttpNoPlay=true
           --dart-define="VERSION_SUFFIX=${{ inputs.version_suffix }}"
           --dart-define="STORE_URL=${{ vars.ANDROID_STORE_URL }}"
 

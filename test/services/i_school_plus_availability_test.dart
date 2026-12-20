@@ -1,4 +1,3 @@
-import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tattoo/services/i_school_plus/ntut_i_school_plus_service.dart';
 import 'package:tattoo/utils/http.dart';
@@ -73,11 +72,4 @@ void main() {
     },
     timeout: const Timeout(Duration(seconds: 7)),
   );
-
-  test('cookie-free Dio neither reads nor writes authenticated cookies', () {
-    final dio = createDio(useCookies: false);
-
-    expect(dio.interceptors.whereType<CookieManager>(), isEmpty);
-    expect(dio.interceptors.whereType<NullHeaderInterceptor>(), hasLength(1));
-  });
 }
