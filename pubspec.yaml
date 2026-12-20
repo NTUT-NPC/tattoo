@@ -11,7 +11,6 @@ dependencies:
   flutter:
     sdk: flutter
   dio: ^5.11.1
-  native_dio_adapter: ^1.8.0
   cookie_jar: ^4.0.9
   dio_cookie_manager: ^3.5.0
   html: ^0.15.8

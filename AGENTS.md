@@ -150,11 +150,7 @@ MVVM pattern with Riverpod for DI and reactive state (manual providers, no codeg
 
 **Session Lifecycle:** `sessionProvider` (`Notifier<bool>`) drives auth state. `true` = authenticated, `false` = unauthenticated. Router guard watches it for redirect. Repository providers `ref.watch(sessionProvider)` to be recreated with fresh state when the session ends. Startup normally restores the stored `Users` row; if schema recreation removed it, `AuthRepository.restoreSession()` revalidates secure credentials, then old TAT's plaintext `UserDataJsonKey`, and rebuilds the row. Successful migration and logout delete the legacy payload. Transient network failures retain credentials and open login for retry. On auth failure, `withAuth` destroys the session and returns a never-completing `Completer<T>().future` — session-scoped providers are already being disposed by the time callers would stall, so the hanging future is harmless. Callers only need to handle `DioException` for network failures.
 
-**Campus Wi-Fi TLS DPI Bypass:** `native_dio_adapter` routes HTTPS through Cronet (Android) and URLSession (iOS), whose TLS ClientHello fingerprints pass campus DPI. Dart's default BoringSSL gets RST'd. Only active on Android/iOS — desktop and web use dart:io's default client.
-
-**NullHeaderInterceptor:** `dio_cookie_manager` injects `Cookie: null` when no cookies exist for a domain. NTUT's BigIP ASM flags this as bot behavior (HTTP 403). The interceptor strips null-value Cookie headers before requests are sent.
-
-**InvalidCookieFilter:** iSchool+ returns malformed cookies. Additionally, NativeAdapter (Cronet/URLSession) comma-joins multiple Set-Cookie values into a single header entry. The interceptor splits them before validation so one invalid cookie doesn't discard valid ones.
+**InvalidCookieFilter:** iSchool+ returns malformed cookies. The interceptor drops invalid `Set-Cookie` values while preserving valid cookies from the same response.
 
 **I-School Plus selected course:** `goto_course.php` changes mutable server-side session state. The Service serializes each course-scoped operation from course selection through its final dependent HTTP request, including roster and material calls. A failed course switch or expired session invalidates the cached selected ID. Keep this protocol synchronization in the Service, not CourseRepository.
 

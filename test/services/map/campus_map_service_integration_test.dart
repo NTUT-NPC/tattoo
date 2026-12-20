@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tattoo/screens/main/map/campus_map_tile_provider.dart';
+import 'package:http/http.dart';
 import 'package:tattoo/services/map/campus_map_service.dart';
 import 'package:tattoo/services/map/ntut_campus_map_service.dart';
 
@@ -13,10 +13,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'OSM tiles load through the tile HTTP client with cache metadata',
+    'OSM serves decodable tiles with cache metadata to the standard HTTP client',
     () async {
       await HttpOverrides.runWithHttpOverrides(() async {
-        final client = CampusMapTileProvider.createHttpClient();
+        final client = Client();
         try {
           final response = await client.get(
             Uri.parse('https://tile.openstreetmap.org/0/0/0.png'),
