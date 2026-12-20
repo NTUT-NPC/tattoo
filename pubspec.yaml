@@ -54,7 +54,7 @@ dependencies:
   latlong2: ^0.10.1
   dart_polylabel2: ^1.0.0
   http: ^1.7.0
-  xml: ^7.2.0
+  xml: ^7.0.1
   share_plus: ^13.3.1
   smooth_sheets: 1.4.0
 
