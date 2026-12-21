@@ -12,6 +12,7 @@ import 'package:tattoo/utils/localized.dart';
 part 'calendar_event_markers.dart';
 
 final _dateFormatter = DateFormat('yyyy-MM-dd');
+final _monthDayFormatter = DateFormat('MM-dd');
 
 /// 依聚焦日期取得前月、當月與次月的查詢範圍，包含起點、不包含終點。
 ///
@@ -69,7 +70,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 34,
+        title: Text(t.nav.calendar),
         actions: [
           IconButton(
             // 日期方框只負責顯示今天的日期，點擊範圍由 IconButton 提供。
@@ -350,8 +351,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final end = event.displayEndDate.isBefore(start)
         ? start
         : event.displayEndDate;
-    final first = _dateFormatter.format(start);
-    final last = _dateFormatter.format(end);
+    // 同一年內的事件省略年份，跨年才顯示。
+    final dateFormatter = start.year == end.year
+        ? _monthDayFormatter
+        : _dateFormatter;
+    final first = dateFormatter.format(start);
+    final last = dateFormatter.format(end);
     final time = DateFormat.Hm();
     final timeLabel = event.allDay
         ? '${localized("全天", "All day")} · ${first == last ? first : "$first – $last"}'
