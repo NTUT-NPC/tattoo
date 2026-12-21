@@ -7,7 +7,6 @@ import 'package:tattoo/database/database.dart';
 import 'package:tattoo/i18n/strings.g.dart';
 import 'package:tattoo/screens/main/calendar/calendar_providers.dart';
 import 'package:tattoo/utils/auto_spacing.dart';
-import 'package:tattoo/utils/localized.dart';
 
 part 'calendar_event_markers.dart';
 
@@ -327,7 +326,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final last = dateFormatter.format(end);
     final time = DateFormat.Hm();
     final timeLabel = event.allDay
-        ? '${localized("全天", "All day")} · ${first == last ? first : "$first – $last"}'
+        ? '全天 · ${first == last ? first : "$first – $last"}'
         : first == last
         ? '$first · ${time.format(start)} – ${time.format(end)}'
         : '$first ${time.format(start)} – $last ${time.format(end)}';
