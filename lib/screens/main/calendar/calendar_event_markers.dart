@@ -12,7 +12,6 @@ typedef _WeekLayout = ({
 /// Keep each event on the same row throughout a week, without reordering
 /// the provider's lists used by the agenda.
 class _CalendarBars {
-  /// 依校方事件 ID 去重，辨識假日與共線事件，再為重疊的事件分配顏色。
   _CalendarBars(this.events) {
     // 同一事件會出現在多天，依校方 ID 去重後，整個三個月視窗一起分色。
     // 不按週重新分色，跨週事件即使換排，上下兩區仍共用同一個顏色。
@@ -75,7 +74,6 @@ class _CalendarBars {
     r'(?:遇例假補假|補假|調整放假|放假一天)?|中秋假|調整放假|功能性調整放假|除夕前一日遇上班日調整放假)$',
   );
 
-  /// 當天只要有一筆符合假日規則的全天事件，日期就標紅。
   bool isHoliday(DateTime day) =>
       events[_day(day)]?.any((e) => _holidays.contains(e.portalId)) ?? false;
 
@@ -84,7 +82,6 @@ class _CalendarBars {
   static final _course = RegExp('預選|選課|加選|退選|撤選');
   static final _fee = RegExp('註冊|學雜費|學費|繳費');
 
-  /// 依標題辨識考試、選課或繳費類別，未匹配者歸入同一個其他類別。
   int _category(String title) {
     if (_exam.hasMatch(title)) return 1;
     if (_course.hasMatch(title)) return 2;
@@ -114,7 +111,6 @@ class _CalendarBars {
     _ => 5,
   };
 
-  /// 下方列表：跨日較長的排前面，再依全天、開始時間、校方 ID 排序。
   int compareAgenda(CalendarEvent a, CalendarEvent b) {
     final span = _duration(b).compareTo(_duration(a));
     if (span != 0) return span;
@@ -123,7 +119,6 @@ class _CalendarBars {
     return start != 0 ? start : a.portalId.compareTo(b.portalId);
   }
 
-  // 先開始的事件先佔位，同日起始時優先排列跨日較長的事件。
   /// 起訖日相同時用 portalId 固定順序，避免重新載入後換排。
   int _compareBars(CalendarEvent a, CalendarEvent b) {
     final start = _day(a.start).compareTo(_day(b.start));
@@ -135,7 +130,6 @@ class _CalendarBars {
   final Map<DateTime, List<CalendarEvent>> events;
   final _weeks = <DateTime, _WeekLayout>{};
 
-  /// 去除時分秒，讓日期與事件資料表的本地午夜索引一致。
   DateTime _day(DateTime date) => DateTime(date.year, date.month, date.day);
 
   /// 與 Provider 的分日規則一致：結束日早於開始日時，只顯示在開始日。
@@ -151,7 +145,6 @@ class _CalendarBars {
       7,
       (i) => DateTime(sunday.year, sunday.month, sunday.day + i),
     );
-    // 去重複：同一個跨日事件會出現在多天，用 portalId 只排一次。
     final unique = {
       for (final day in days)
         for (final event in events[day] ?? const <CalendarEvent>[])
@@ -177,8 +170,8 @@ class _CalendarBars {
       final end = _endDay(event);
       final last = days.indexWhere((d) => isSameDay(d, end));
       // 用實際起訖日判斷，避免把本週只露出一天的跨日橫條當成圓點。
-      final singleDay = first >= 0 && first == last;
-      if (singleDay && dots[first].isNotEmpty) {
+      final isSingleDay = first >= 0 && first == last;
+      if (isSingleDay && dots[first].isNotEmpty) {
         if (dots[first].length < 5) {
           dots[first].add(event);
         } else {
@@ -189,17 +182,17 @@ class _CalendarBars {
       final from = first < 0 ? 0 : first;
       final to = last < 0 ? 7 : last + 1;
       final cells = rows.sublist(from, to);
-      var placed = false;
+      var isPlaced = false;
       for (var row = 0; row < 5; row++) {
         if (cells.any((cell) => cell[row] != null)) continue;
         for (final cell in cells) {
           cell[row] = event;
         }
-        if (singleDay) dots[first].add(event);
-        placed = true;
+        if (isSingleDay) dots[first].add(event);
+        isPlaced = true;
         break;
       }
-      if (!placed) {
+      if (!isPlaced) {
         for (var i = from; i < to; i++) {
           hidden[i]++;
         }
@@ -217,15 +210,13 @@ class _CalendarBars {
     Color(0xFF27B5C8),
   ];
 
-  /// 取得橫條和列表共用的顏色，假日固定用紅色，其餘顏色在深色模式下提亮。
-  Color eventColor(CalendarEvent event, bool dark) {
+  Color eventColor(CalendarEvent event, bool isDark) {
     if (_holidays.contains(event.portalId)) return _weekendColor;
     final color = _palette[_colors[event.portalId]!];
-    return dark ? Color.lerp(color, Colors.white, 0.24)! : color;
+    return isDark ? Color.lerp(color, Colors.white, 0.24)! : color;
   }
 
-  /// 依日期取得當週排版，繪製當天最多五排標記及超量提示點。
-  Widget render(DateTime day, {required bool dark}) {
+  Widget render(DateTime day, {required bool isDark}) {
     // 週日為週首（第 0 欄），週六為週末（第 6 欄）。
     final column = day.weekday % 7;
     final sunday = DateTime(day.year, day.month, day.day - column);
@@ -239,9 +230,8 @@ class _CalendarBars {
             if (event == null)
               const SizedBox(height: 5)
             else if (event == dots.firstOrNull)
-              // 單日圓點水平置中，每筆沿用下方事件卡片的顏色。
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: .center,
                 spacing: 3,
                 children: [
                   for (final dot in dots)
@@ -249,26 +239,25 @@ class _CalendarBars {
                       width: 5,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: eventColor(dot, dark),
-                        shape: BoxShape.circle,
+                        color: eventColor(dot, isDark),
+                        shape: .circle,
                       ),
                     ),
                 ],
               )
             else
               _bar(
-                eventColor(event, dark),
+                eventColor(event, isDark),
                 isSameDay(day, event.start),
                 isSameDay(day, _endDay(event)),
               ),
-          // 這天有事件放不下時，在橫條下方畫一個灰點提示。
           if (week.hidden[column] > 0)
             Container(
               width: 4,
               height: 4,
               decoration: const BoxDecoration(
                 color: Colors.grey,
-                shape: BoxShape.circle,
+                shape: .circle,
               ),
             ),
         ],
@@ -277,24 +266,24 @@ class _CalendarBars {
   }
 
   /// 日期格中央是事件的真正起訖點，跨週時線段延伸到格子邊緣，不補畫端點。
-  Widget _bar(Color color, bool start, bool end) {
+  Widget _bar(Color color, bool isStart, bool isEnd) {
     return SizedBox(
       height: 5,
       child: Row(
         children: [
-          Expanded(child: Container(height: 2, color: start ? null : color)),
-          if (start || end)
+          Expanded(child: Container(height: 2, color: isStart ? null : color)),
+          if (isStart || isEnd)
             Container(
               width: 5,
               height: 5,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
+                shape: .circle,
                 // 跨日事件的開始日畫實心，結束日畫空心。
-                color: start ? color : null,
-                border: Border.all(color: color, width: 1.3),
+                color: isStart ? color : null,
+                border: .all(color: color, width: 1.3),
               ),
             ),
-          Expanded(child: Container(height: 2, color: end ? null : color)),
+          Expanded(child: Container(height: 2, color: isEnd ? null : color)),
         ],
       ),
     );
